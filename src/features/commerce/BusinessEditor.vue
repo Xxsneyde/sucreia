@@ -19,6 +19,8 @@ import {
 import ImageField from '@/components/images/ImageField.vue';
 import PageTitle from '@/components/PageTitle.vue';
 import PhoneField from '@/components/PhoneField.vue';
+import { useToast } from '@/lib/toast';
+import { LIMITS, lengthProblem } from '@/domain/limits';
 
 // Datos del negocio: el emprendedor llena sus datos y fotos, y su página pública sale con el
 // diseño de la presentación (features/explore/BusinessPage.vue). Un negocio nuevo se registra
@@ -30,6 +32,7 @@ const store = computed(
 const d = computed(() => store.value?.draft);
 const message = ref('');
 const busy = ref(false);
+const toast = useToast();
 
 function set(patch: Partial<StoreDesign>) {
   if (!store.value || !d.value) return;
@@ -53,7 +56,20 @@ const highlights = computed(() => {
   while (list.length < 4) list.push('');
   return list.slice(0, 4);
 });
-const errors = computed(() => (d.value ? publicationErrors(d.value) : []));
+/** Largo de los campos principales (mínimo y máximo de caracteres). */
+const fieldErrors = computed(() =>
+  d.value
+    ? [
+        lengthProblem(d.value.name, LIMITS.businessName, 'el nombre del negocio'),
+        lengthProblem(d.value.description, LIMITS.businessDescription, 'la descripción corta'),
+        lengthProblem(d.value.address, LIMITS.businessAddress, 'la dirección'),
+      ].filter(Boolean)
+    : [],
+);
+const errors = computed(() =>
+  d.value ? [...new Set([...fieldErrors.value, ...publicationErrors(d.value)])] : [],
+);
+const count = (text: string | undefined) => [...(text ?? '').trim()].length;
 const changed = computed(
   () =>
     !!store.value?.published &&
@@ -71,9 +87,14 @@ async function publish() {
     const result = await studio.publish(store.value.id);
     if (!result.published) {
       message.value = 'Solicitud enviada. Administración revisará tu negocio antes de publicarlo.';
+      toast.info(
+        'Enviado a revisión',
+        'La administración revisará tu negocio antes de publicarlo.',
+      );
       return;
     }
     message.value = 'Tu negocio está publicado. Así lo ven los clientes en SucreIA.';
+    toast.success('¡Publicado con éxito!', 'Tus clientes ya ven los cambios en tu página.');
   } catch (e) {
     message.value = (e as Error).message;
   } finally {
@@ -174,10 +195,12 @@ const invalidSocial = (id: SocialNetwork) => !!d.value?.[id]?.trim() && !socialU
           >Nombre del negocio<input
             :value="d.name"
             required
-            maxlength="80"
+            :minlength="LIMITS.businessName[0]"
+            :maxlength="LIMITS.businessName[1]"
             @blur="set({ name: sentenceCase(d.name) })"
             @input="set({ name: ($event.target as HTMLInputElement).value })"
-        /></label>
+          /><span class="be-count">{{ count(d.name) }}/{{ LIMITS.businessName[1] }}</span></label
+        >
         <div class="be-two">
           <label
             >Sector
@@ -232,12 +255,16 @@ const invalidSocial = (id: SocialNetwork) => !!d.value?.[id]?.trim() && !socialU
           >Descripción corta
           <textarea
             :value="d.description"
-            maxlength="220"
+            :minlength="LIMITS.businessDescription[0]"
+            :maxlength="LIMITS.businessDescription[1]"
             placeholder="Ej.: Repostería artesanal, pasabocas y tortas personalizadas en Sincelejo."
             @input="set({ description: ($event.target as HTMLTextAreaElement).value })"
           />
           <span class="field-help"
-            >Aparece en la portada de tu página y en los resultados de búsqueda.</span
+            >Aparece en la portada de tu página y en los resultados de búsqueda. Entre
+            {{ LIMITS.businessDescription[0] }} y {{ LIMITS.businessDescription[1] }} caracteres ({{
+              count(d.description)
+            }}).</span
           ></label
         >
         <div class="be-two">
@@ -357,7 +384,8 @@ const invalidSocial = (id: SocialNetwork) => !!d.value?.[id]?.trim() && !socialU
         <label
           >Dirección<input
             :value="d.address"
-            maxlength="160"
+            :minlength="LIMITS.businessAddress[0]"
+            :maxlength="LIMITS.businessAddress[1]"
             placeholder="Cra. 19 # 24-56"
             @input="set({ address: ($event.target as HTMLInputElement).value })"
         /></label>
@@ -495,6 +523,12 @@ const invalidSocial = (id: SocialNetwork) => !!d.value?.[id]?.trim() && !socialU
   border-radius: 12px;
   min-height: 42px;
   padding: 0 10px;
+}
+.be-count {
+  color: var(--muted);
+  justify-self: end;
+  font-size: 12px;
+  font-weight: 500;
 }
 .be-errors {
   color: #b45309;

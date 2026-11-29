@@ -12,11 +12,21 @@ test('confirmar la cuenta, completar el perfil y recuperar la contraseña desde 
   await other.close();
 
   const email = `cuenta-${crypto.randomUUID()}@ejemplo.co`;
-  await register(page, email, 'cliente');
+  // Los datos personales se dan al registrarse; una cédula solo puede tener una cuenta.
+  await register(page, email, 'cliente', 'Compradora de prueba', taken);
+  await expect(page.getByRole('alert')).toContainText(
+    'Ya hay una cuenta registrada con esa cédula',
+  );
+  await page.getByLabel('Número de cédula').fill(cedula());
+  await page.getByRole('button', { name: 'Crear mi cuenta' }).click();
+  // Después solo falta confirmar la cuenta e ingresar.
+  await expect(page).toHaveURL(/ingresar\/?\?registrado=1/);
+  await expect(page.getByRole('status').first()).toContainText('Tu cuenta quedó creada');
+  // Sin confirmar, ingresar lleva a «Confirma tu correo».
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).last().click();
   await expect(page).toHaveURL(/verificar-correo/);
   await expect(page.getByRole('heading', { name: 'Confirma tu correo.' })).toBeVisible();
-  await expect(page.getByText(email)).toBeVisible();
-  // Sin confirmar, la plataforma devuelve a este paso.
   await page.goto('/buscar');
   await expect(page).toHaveURL(/verificar-correo/);
 
@@ -33,26 +43,12 @@ test('confirmar la cuenta, completar el perfil y recuperar la contraseña desde 
   await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).last().click();
 
-  await expect(page).toHaveURL(/completar-perfil/);
-  await expect(page.getByRole('heading', { name: 'Completa tus datos.' })).toBeVisible();
-  // Sin perfil completo tampoco se entra a la plataforma.
-  await page.goto('/pedidos');
-  await expect(page).toHaveURL(/completar-perfil/);
-  await page.getByLabel('Nombre completo').fill('Compradora de prueba');
-  await page.getByLabel('Número de cédula').fill(taken);
-  await page.getByLabel('Dirección').fill('Calle 20 # 18-35, Sincelejo');
-  await page.getByRole('button', { name: 'Guardar y continuar' }).click();
-  // Una cédula solo puede tener una cuenta.
-  await expect(page.getByRole('alert')).toContainText(
-    'Ya hay una cuenta registrada con esa cédula',
-  );
-  await expect(page).toHaveURL(/completar-perfil/);
-  await page.getByLabel('Número de cédula').fill(cedula());
-  await page.getByRole('button', { name: 'Guardar y continuar' }).click();
+  // Ya dio sus datos al registrarse: entra directo a la plataforma.
   await expect(page).toHaveURL(/buscar/);
   await page.goto('/perfil');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hola, Compradora de prueba.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Compradora de prueba');
   await expect(page.getByText('Correo verificado', { exact: true })).toBeVisible();
+  await expect(page.getByText('Calle 20 # 18-35, Sincelejo')).toBeVisible();
 
   await page.getByRole('button', { name: /Hola,/ }).click();
   await page

@@ -9,6 +9,8 @@ import { publicationErrors, thumbnail, type StoreProduct } from '@/domain/studio
 import { detailExample, detailFieldsFor } from '@/domain/product-details';
 import type { CommerceStore } from '@/domain/platform';
 import ImageField from '@/components/images/ImageField.vue';
+import { useToast } from '@/lib/toast';
+import { LIMITS, lengthProblem } from '@/domain/limits';
 import PageTitle from '@/components/PageTitle.vue';
 
 // Productos y servicios del negocio activo: hasta tres fotos, precio, grupo, existencias,
@@ -127,15 +129,39 @@ function setSuggested(i: number, label: string, value: string) {
     .concat(all.filter((x) => !suggested.value.includes(x.label)));
   patch(i, { details: ordered.length ? ordered.slice(0, 8) : undefined });
 }
-const errors = computed(() => (d.value ? publicationErrors(d.value) : []));
+const toast = useToast();
+/** Nombre y descripción de cada oferta: mínimo y máximo de caracteres. */
+const fieldErrors = computed(() =>
+  (d.value?.products ?? []).flatMap((p, i) => {
+    const who = p.name.trim() || `la oferta ${i + 1}`;
+    const name = p.name.trim()
+      ? lengthProblem(p.name, LIMITS.productName, `el nombre de «${who}»`)
+      : `Escribe el nombre de la oferta ${i + 1}.`;
+    const description = lengthProblem(
+      p.description,
+      LIMITS.productDescription,
+      `la descripción de «${who}»`,
+    );
+    return [name, description].filter(Boolean);
+  }),
+);
+const errors = computed(() =>
+  d.value ? [...new Set([...publicationErrors(d.value), ...fieldErrors.value])] : [],
+);
+const count = (text: string | undefined) => [...(text ?? '').trim()].length;
 async function publish() {
   try {
     const result = await studio.publish(store.value!.id);
     if (!result.published) {
       message.value = 'Solicitud enviada. Administración revisará tu negocio antes de publicarlo.';
+      toast.info(
+        'Enviado a revisión',
+        'La administración revisará tu negocio antes de publicarlo.',
+      );
       return;
     }
     message.value = 'Catálogo publicado.';
+    toast.success('¡Publicado con éxito!', 'Tus clientes ya ven tu catálogo actualizado.');
   } catch (e) {
     message.value = (e as Error).message;
   }
@@ -246,7 +272,8 @@ const groups = computed(() => [
                 >Nombre<input
                   :value="p.name"
                   required
-                  maxlength="160"
+                  :minlength="LIMITS.productName[0]"
+                  :maxlength="LIMITS.productName[1]"
                   @input="patch(i, { name: ($event.target as HTMLInputElement).value })"
               /></label>
               <label
@@ -262,9 +289,14 @@ const groups = computed(() => [
               >Descripción<textarea
                 :value="p.description"
                 rows="2"
-                maxlength="600"
+                :minlength="LIMITS.productDescription[0]"
+                :maxlength="LIMITS.productDescription[1]"
                 @input="patch(i, { description: ($event.target as HTMLTextAreaElement).value })"
               />
+              <span class="field-help"
+                >Entre {{ LIMITS.productDescription[0] }} y
+                {{ LIMITS.productDescription[1] }} caracteres ({{ count(p.description) }}).</span
+              >
             </label>
             <div class="pe-two">
               <div class="pe-price">

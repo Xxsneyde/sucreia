@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import {
   ArrowLeft,
   CalendarDays,
+  ChevronDown,
   Clock,
   ExternalLink,
   Eye,
@@ -19,8 +20,8 @@ import { api } from '@/lib/api';
 import { useStudio } from '@/lib/studio-store';
 import { usePlatform } from '@/lib/platform-store';
 import { REGISTER_PATH, onRegistrationSent } from '@/lib/registration-tab';
-import { businessHref } from '@/domain/studio';
-import type { CommerceStore } from '@/domain/platform';
+import { businessHref, thumbnail } from '@/domain/studio';
+import { PAGE_VIEWS, WHATSAPP_CLICKS, type CommerceStore } from '@/domain/platform';
 import VerifiedBadge from '@/components/sucre/VerifiedBadge.vue';
 import ShareMenu from '@/components/sucre/ShareMenu.vue';
 import WhatsappOrders from '@/components/business/WhatsappOrders.vue';
@@ -111,7 +112,28 @@ const todayBookings = computed(() =>
     )
     .sort((a, b) => Date.parse(a.slot) - Date.parse(b.slot)),
 );
-const views = computed(() => Object.values(meta.value?.views ?? {}).reduce((n, v) => n + v, 0));
+// Visitas a la página, consultas de cada producto y clics en los botones de WhatsApp.
+const pageViews = computed(() => meta.value?.views[PAGE_VIEWS] ?? 0);
+const whatsappClicks = computed(() => meta.value?.views[WHATSAPP_CLICKS] ?? 0);
+const whatsappOrders = computed(() => meta.value?.whatsappOrders ?? 0);
+const whatsappTotal = computed(() => whatsappClicks.value + whatsappOrders.value);
+const productViews = computed(() =>
+  (design.value?.products ?? []).map((p) => ({
+    id: p.id,
+    name: p.name,
+    image: p.image,
+    views: meta.value?.views[p.id] ?? 0,
+  })),
+);
+const totalProductViews = computed(() => productViews.value.reduce((n, p) => n + p.views, 0));
+const showVisits = ref(false);
+const visitsOrder = ref<'mas' | 'menos' | 'sin'>('mas');
+const shownProducts = computed(() => {
+  const list = [...productViews.value];
+  if (visitsOrder.value === 'sin') return list.filter((p) => !p.views);
+  return list.sort((a, b) => (visitsOrder.value === 'mas' ? b.views - a.views : a.views - b.views));
+});
+const maxViews = computed(() => Math.max(1, ...productViews.value.map((p) => p.views)));
 const time = (iso: string) =>
   new Intl.DateTimeFormat('es-CO', {
     timeZone: 'America/Bogota',
@@ -192,30 +214,122 @@ const pageUrl = computed(() =>
       </div>
     </section>
     <div class="mo-stats">
+      <button
+        type="button"
+        class="sx-card mo-stat-btn"
+        :aria-expanded="showVisits"
+        aria-controls="mo-visitas"
+        @click="showVisits = !showVisits"
+      >
+        <Eye :size="20" /><strong>{{ pageViews }}</strong
+        ><span>Visitas a tu página</span>
+        <small class="mo-stat-more"
+          >{{ totalProductViews }} consultas de
+          {{ mode === 'products' ? 'productos' : 'servicios' }} · Ver detalle
+          <ChevronDown :size="15" :class="{ up: showVisits }"
+        /></small>
+      </button>
       <article class="sx-card">
-        <Eye :size="20" /><strong>{{ views }}</strong
-        ><span>Consultas de productos</span>
+        <MessageCircle :size="20" /><strong>{{ whatsappTotal }}</strong
+        ><span>Interacciones con WhatsApp</span>
+        <small class="mo-stat-more"
+          >{{ whatsappClicks }} {{ whatsappClicks === 1 ? 'clic' : 'clics' }} en Contactar<template
+            v-if="mode === 'products'"
+          >
+            · {{ whatsappOrders }} {{ whatsappOrders === 1 ? 'pedido' : 'pedidos' }} del
+            carrito</template
+          ></small
+        >
       </article>
       <article class="sx-card">
         <Package :size="20" /><strong>{{ design.products.length }}</strong
         ><span>{{ mode === 'products' ? 'Productos' : 'Servicios' }} publicados</span>
       </article>
     </div>
+    <section
+      v-if="showVisits"
+      id="mo-visitas"
+      class="sx-card mo-visits"
+      aria-label="Visitas y consultas"
+    >
+      <div class="sx-head">
+        <h2><Eye :size="20" /> Visitas y consultas</h2>
+        <label class="mo-order"
+          >Mostrar
+          <select v-model="visitsOrder">
+            <option value="mas">Más consultados primero</option>
+            <option value="menos">Menos consultados primero</option>
+            <option value="sin">Solo los que no tienen consultas</option>
+          </select></label
+        >
+      </div>
+      <div class="mo-visit-tiles">
+        <div>
+          <strong>{{ pageViews }}</strong
+          ><span>Visitas a la página</span>
+        </div>
+        <div>
+          <strong>{{ totalProductViews }}</strong
+          ><span>Consultas de {{ mode === 'products' ? 'productos' : 'servicios' }}</span>
+        </div>
+        <div>
+          <strong>{{ whatsappClicks }}</strong
+          ><span>Clics en WhatsApp</span>
+        </div>
+      </div>
+      <p class="muted small" style="margin: 0">
+        Una consulta es cuando un cliente abre la ficha de un producto o lo agrega al carrito. Cada
+        persona cuenta una vez cada 30 minutos.
+      </p>
+      <p v-if="!shownProducts.length" class="mo-empty">
+        {{
+          visitsOrder === 'sin'
+            ? 'Todos tus productos tienen consultas.'
+            : 'Aún no tienes productos publicados.'
+        }}
+      </p>
+      <ol v-else class="mo-views">
+        <li v-for="p in shownProducts" :key="p.id">
+          <img :src="thumbnail(p.image) || '/art/food.svg'" alt="" width="44" height="44" />
+          <div>
+            <strong>{{ p.name }}</strong>
+            <span class="mo-bar" aria-hidden="true"
+              ><i :style="{ width: `${(p.views / maxViews) * 100}%` }"
+            /></span>
+          </div>
+          <b>{{ p.views }} {{ p.views === 1 ? 'consulta' : 'consultas' }}</b>
+        </li>
+      </ol>
+    </section>
     <div class="mo-grid">
       <section v-if="mode === 'products'" class="sx-card">
         <div class="sx-head">
-          <h2><MessageCircle :size="20" /> Pedidos recibidos por WhatsApp</h2>
+          <h2><MessageCircle :size="20" /> Interacciones con WhatsApp</h2>
         </div>
-        <p class="muted small">
-          Cada vez que un cliente envía su carrito, te llega a WhatsApp y queda anotado aquí.
-        </p>
-        <WhatsappOrders side="received" :store-id="store.id" :limit="5">
-          <template #empty>
-            <p class="mo-empty">
-              Aún no hay pedidos. Comparte tu página para que los clientes te encuentren.
-            </p>
-          </template>
-        </WhatsappOrders>
+        <div class="mo-wa">
+          <strong>{{ whatsappTotal }}</strong>
+          <div>
+            <span
+              ><b>{{ whatsappOrders }}</b>
+              {{ whatsappOrders === 1 ? 'pedido enviado' : 'pedidos enviados' }} desde el
+              carrito</span
+            >
+            <span
+              ><b>{{ whatsappClicks }}</b> {{ whatsappClicks === 1 ? 'clic' : 'clics' }} en
+              «Escribir por WhatsApp» y «Contactar»</span
+            >
+          </div>
+        </div>
+        <details class="mo-orders">
+          <summary>Ver los últimos pedidos</summary>
+          <WhatsappOrders side="received" :store-id="store.id" :limit="5">
+            <template #empty>
+              <p class="mo-empty">
+                Aún no hay pedidos. Comparte tu página para que los clientes te encuentren.
+              </p>
+            </template>
+          </WhatsappOrders>
+        </details>
       </section>
       <section v-else class="sx-card">
         <div class="sx-head">
@@ -349,9 +463,148 @@ const pageUrl = computed(() =>
   margin-bottom: 18px;
   display: grid;
 }
-.mo-stats article {
+.mo-stats article,
+.mo-stat-btn {
   gap: 4px;
   display: grid;
+}
+.mo-stat-btn {
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.mo-stat-btn:hover,
+.mo-stat-btn[aria-expanded='true'] {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px #1565c01a;
+}
+.mo-stat-more {
+  color: var(--blue);
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+}
+.mo-stats article .mo-stat-more {
+  color: var(--muted);
+}
+.mo-stat-more svg {
+  transition: transform 0.2s;
+}
+.mo-stat-more svg.up {
+  transform: rotate(180deg);
+}
+.mo-visits {
+  gap: 14px;
+  margin-bottom: 18px;
+  display: grid;
+}
+.mo-order {
+  color: var(--muted);
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+}
+.mo-visit-tiles {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  display: grid;
+}
+.mo-visit-tiles div {
+  background: #f8fbff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  gap: 2px;
+  padding: 12px 14px;
+  display: grid;
+}
+.mo-visit-tiles strong {
+  color: var(--ink);
+  font-size: 22px;
+}
+.mo-visit-tiles span {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.mo-views {
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+}
+.mo-views li {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  display: flex;
+}
+.mo-views img {
+  object-fit: cover;
+  border-radius: 10px;
+  flex: none;
+}
+.mo-views div {
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+  display: grid;
+}
+.mo-views strong {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.mo-bar {
+  background: #e5ecf5;
+  border-radius: 99px;
+  height: 6px;
+  overflow: hidden;
+}
+.mo-bar i {
+  background: var(--green);
+  border-radius: 99px;
+  height: 100%;
+  display: block;
+}
+.mo-views b {
+  color: var(--ink);
+  white-space: nowrap;
+  font-size: 13px;
+}
+.mo-wa {
+  align-items: center;
+  gap: 18px;
+  margin: 6px 0 12px;
+  display: flex;
+}
+.mo-wa > strong {
+  color: #15803d;
+  font-size: 40px;
+  line-height: 1;
+}
+.mo-wa div {
+  color: var(--text);
+  gap: 4px;
+  font-size: 14px;
+  display: grid;
+}
+.mo-orders summary {
+  color: var(--blue);
+  cursor: pointer;
+  font-weight: 600;
+}
+.mo-orders[open] summary {
+  margin-bottom: 10px;
 }
 .mo-stats svg {
   color: var(--blue);

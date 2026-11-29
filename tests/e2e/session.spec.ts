@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { account, cedula, fits, openMenu, PASSWORD, register, signIn } from './helpers.ts';
+import { account, fillPersonal, fits, openMenu, PASSWORD, register, signIn } from './helpers.ts';
 
 const userMenu = async (page: import('@playwright/test').Page) => {
   await page.getByRole('button', { name: /Hola,/ }).click();
@@ -60,6 +60,8 @@ test('sin sesión el panel redirige al ingreso y vuelve al destino tras confirma
     await expect(signUp).toHaveAttribute('aria-pressed', 'true', { timeout: 1000 });
   }).toPass();
   await page.getByText('Tengo un negocio', { exact: true }).click();
+  // Los datos personales van en el mismo formulario de registro.
+  await fillPersonal(page);
   await page.getByLabel('Correo electrónico').fill(email);
   // Una contraseña sin número ni carácter especial no se acepta: la lista dice qué falta.
   await page.getByLabel('Contraseña', { exact: true }).fill('clavesegura');
@@ -75,6 +77,8 @@ test('sin sesión el panel redirige al ingreso y vuelve al destino tras confirma
   await expect(page).toHaveURL(/ingresar/);
   await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
   await expect(rules.locator('li.ok')).toHaveCount(4);
+  // La barra de seguridad se actualiza mientras se escribe.
+  await expect(page.getByRole('meter', { name: 'Seguridad de la contraseña' })).toBeVisible();
   // Sin aceptar la Política de uso no se crea la cuenta.
   await page.getByRole('button', { name: 'Crear mi cuenta' }).click();
   await expect(page.getByRole('alert')).toContainText('acepta la Política de uso');
@@ -102,13 +106,7 @@ test('sin sesión el panel redirige al ingreso y vuelve al destino tras confirma
   await expect(page.getByLabel('Correo electrónico')).toHaveValue(email);
   await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).last().click();
-
-  await expect(page).toHaveURL(/completar-perfil/);
-  await page.getByLabel('Nombre completo').fill('Persona de prueba');
-  await page.getByLabel('Número de cédula').fill(cedula());
-  await page.getByLabel('Dirección').fill('Calle 20 # 18-35, Sincelejo');
-  // Vuelve a la página que pidió al principio, en la misma pestaña.
-  await page.getByRole('button', { name: 'Guardar y continuar' }).click();
+  // Los datos ya se dieron al registrarse: vuelve directo a la página que pidió al principio.
   await expect(page).toHaveURL(/\/panel\/productos\/?$/);
 });
 
@@ -130,11 +128,6 @@ test('emprendedor nuevo: tras confirmar e ingresar entra a «Registra tu emprend
   await expect(page).toHaveURL(/ingresar\/?\?confirmado=1/);
   await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).last().click();
-  await expect(page).toHaveURL(/completar-perfil/);
-  await page.getByLabel('Nombre completo').fill('Emprendedora nueva');
-  await page.getByLabel('Número de cédula').fill(cedula());
-  await page.getByLabel('Dirección').fill('Calle 20 # 18-35, Sincelejo');
-  await page.getByRole('button', { name: 'Guardar y continuar' }).click();
   // Entra directo al formulario, en la misma pestaña, con el menú de la plataforma.
   await expect(page).toHaveURL(/\/panel\/configurar\/?$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Registra tu emprendimiento');

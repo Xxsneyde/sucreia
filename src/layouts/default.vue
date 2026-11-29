@@ -57,6 +57,7 @@ import SucreLogo from '@/components/sucre/SucreLogo.vue';
 import SearchBox from '@/components/sucre/SearchBox.vue';
 import AssistantFab from '@/components/sucre/AssistantFab.vue';
 import FloatingCart from '@/components/sucre/FloatingCart.vue';
+import SxToast from '@/components/sucre/SxToast.vue';
 
 // Marco de la presentación: menú lateral azul, barra superior y contenido.
 // Cada rol tiene su menú; lo personal aparece después de montar
@@ -260,5 +261,6 @@ const showSearch = computed(() => mode.value === 'comprar' || /^\/buscar(\/|$)/.
     </nav>
     <FloatingCart v-if="buyer" />
     <AssistantFab v-if="!onMap" />
+    <SxToast />
   </div>
 </template>

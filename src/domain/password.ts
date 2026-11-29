@@ -26,6 +26,38 @@ export const passwordRules: PasswordRule[] = [
   },
 ];
 
+const strengthLevels = [
+  { label: 'Muy débil', color: '#dc2626' },
+  { label: 'Débil', color: '#ea580c' },
+  { label: 'Regular', color: '#ca8a04' },
+  { label: 'Segura', color: '#16a34a' },
+  { label: 'Muy segura', color: '#15803d' },
+] as const;
+
+/**
+ * Qué tan segura es una contraseña (nivel 0 a 4) para la barra que se ve al escribirla. Cuenta
+ * los requisitos cumplidos y premia el largo; las secuencias obvias (1234, abcd, «clave») bajan
+ * el nivel. `bars` es cuántas de las cuatro barras se pintan.
+ */
+export function passwordStrength(password: string): {
+  score: number;
+  bars: number;
+  label: string;
+  color: string;
+} {
+  const met = passwordRules.filter((r) => r.test(password)).length;
+  const length = [...password].length;
+  let score = met <= 1 ? 0 : met === 2 ? 1 : met === 3 ? 2 : length >= 12 ? 4 : 3;
+  // Un solo carácter repetido, secuencias obvias o una palabra común con números al final.
+  if (
+    /^(.)\1+$/.test(password) ||
+    /0123|1234|abcd|qwer/i.test(password) ||
+    /^(contrase[ñn]a|password|clave|sucreia)[^\p{L}]*$/iu.test(password)
+  )
+    score = Math.min(score, 1);
+  return { score, bars: Math.max(1, score), ...strengthLevels[score] };
+}
+
 /** Qué le falta a la contraseña ('' = cumple todas las reglas). */
 export function passwordProblem(password: string): string {
   const missing = passwordRules.filter((r) => !r.test(password));

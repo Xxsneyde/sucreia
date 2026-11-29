@@ -24,6 +24,14 @@ import { issueToken, consumeToken } from '../account-tokens.ts';
 import { hashCode, maskPhone, newCode, smsPhone, type SmsTransport } from '../sms.ts';
 import { passwordProblem } from '../../src/domain/password.ts';
 import { USER_TERMS_VERSION } from '../../src/domain/terms.ts';
+import { LIMITS, lengthProblem } from '../../src/domain/limits.ts';
+
+/** Comprueba el largo de un texto y lo devuelve sin espacios sobrantes (400 si no cumple). */
+function checkLength(value: string, limit: readonly [number, number], label: string) {
+  const problem = lengthProblem(value, limit, label);
+  if (problem) throw new HttpError(400, problem);
+  return value.trim();
+}
 
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 
@@ -264,15 +272,16 @@ export function authRoutes(
         400,
         'Para crear tu cuenta, acepta la Política de uso y condiciones generales de SucreIA.',
       );
-    // Los datos personales se piden después de confirmar la cuenta (completar perfil); si vienen
-    // aquí, se guardan.
-    const optional = (key: string, max: number) =>
-      typeof req.body?.[key] === 'string' ? (req.body[key] as string).trim().slice(0, max) : '';
-    const name = optional('name', 80);
-    const documentNumber = optional('documentNumber', 12);
-    const address = optional('address', 180);
+    // El formulario de registro los pide todos; así, al confirmar la cuenta solo falta ingresar.
+    const optional = (key: string) =>
+      typeof req.body?.[key] === 'string' ? (req.body[key] as string).trim() : '';
+    const name = optional('name');
+    const documentNumber = optional('documentNumber');
+    const address = optional('address');
+    if (name) checkLength(name, LIMITS.personName, 'el nombre');
     if (documentNumber && !/^\d{5,12}$/.test(documentNumber))
-      throw new HttpError(400, 'Escribe la cédula sin puntos ni espacios.');
+      throw new HttpError(400, 'Escribe la cédula sin puntos ni espacios (de 5 a 12 números).');
+    if (address) checkLength(address, LIMITS.homeAddress, 'la dirección');
     const viaSms = req.body?.verifyBy === 'sms';
     const phone = viaSms ? smsPhone(req.body?.phone) : null;
     if (viaSms && !phone)
@@ -351,12 +360,20 @@ export function authRoutes(
   router.put('/perfil/datos', async (req, res) => {
     const user = requireUser(res);
     if (!user.emailVerifiedAt) throw new HttpError(403, 'Primero confirma tu correo.');
-    const name = text(req.body, 'name', 80, 'tu nombre completo');
+    const name = checkLength(
+      text(req.body, 'name', 80, 'tu nombre completo'),
+      LIMITS.personName,
+      'el nombre',
+    );
     const documentNumber = text(req.body, 'documentNumber', 12, 'el número de cédula');
     if (!/^\d{5,12}$/.test(documentNumber))
       throw new HttpError(400, 'Escribe la cédula sin puntos ni espacios.');
     await checkDocumentFree(db, documentNumber, user.id);
-    const address = text(req.body, 'address', 180, 'la dirección');
+    const address = checkLength(
+      text(req.body, 'address', 180, 'la dirección'),
+      LIMITS.homeAddress,
+      'la dirección',
+    );
     // Quien entró con Google sin pasar por el registro acepta aquí la Política de uso.
     if (!user.termsAccepted) {
       if (req.body?.acceptTerms !== true)
@@ -375,10 +392,35 @@ export function authRoutes(
       .run(name, documentNumber, address, new Date().toISOString(), user.id);
     res.json({ user: await findUserById(db, user.id) });
   });
+  /** Datos de la cuenta para «Mi cuenta» (solo los de quien tiene la sesión). */
+  router.get('/perfil', async (_req, res) => {
+    const user = requireUser(res);
+    const row = await db
+      .prepare('SELECT document_number, home_address, created_at FROM users WHERE id=?')
+      .get<{ document_number: string | null; home_address: string | null; created_at: string }>(
+        user.id,
+      );
+    res.json({
+      ...user,
+      documentNumber: row?.document_number ?? null,
+      address: row?.home_address ?? null,
+      createdAt: row?.created_at ?? null,
+    });
+  });
+  /** Cambiar el nombre y, si viene, la dirección. */
   router.put('/perfil', async (req, res) => {
     const user = requireUser(res);
-    const name = text(req.body, 'name', 80, 'tu nombre');
-    await db.prepare('UPDATE users SET name=? WHERE id=?').run(name, user.id);
+    const name = checkLength(
+      text(req.body, 'name', 80, 'tu nombre'),
+      LIMITS.personName,
+      'el nombre',
+    );
+    if (typeof req.body?.address === 'string') {
+      const address = checkLength(req.body.address, LIMITS.homeAddress, 'la dirección');
+      await db
+        .prepare('UPDATE users SET name=?, home_address=? WHERE id=?')
+        .run(name, address, user.id);
+    } else await db.prepare('UPDATE users SET name=? WHERE id=?').run(name, user.id);
     res.status(204).end();
   });
 

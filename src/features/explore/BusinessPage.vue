@@ -299,6 +299,10 @@ function act(p: StoreProduct, quantity?: number) {
   }
 }
 const sheet = ref<StoreProduct | null>(null);
+/** Clic en un botón de WhatsApp: cuenta como interacción en el panel del negocio. */
+function whatsappClick() {
+  api('POST', `/plataforma/negocios/${id.value}/whatsapp`).catch(() => {});
+}
 function showProduct(p: StoreProduct) {
   sheet.value = p;
   api('POST', `/plataforma/negocios/${id.value}/visita`, { productId: p.id }).catch(() => {});
@@ -580,6 +584,7 @@ const assistantBullets = computed(() => [
                 :href="whatsappUrl(design.whatsapp, design.name) || undefined"
                 target="_blank"
                 rel="noopener"
+                @click="whatsappClick"
                 >Escribir por WhatsApp</a
               >
             </div>
@@ -992,6 +997,7 @@ const assistantBullets = computed(() => [
               :href="whatsappUrl(design.whatsapp, design.name) || undefined"
               target="_blank"
               rel="noopener"
+              @click="whatsappClick"
               >Contactar</a
             >
           </div>

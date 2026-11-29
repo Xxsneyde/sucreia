@@ -37,6 +37,7 @@ import {
   type ProductReview,
   type Promotion,
   type Review,
+  WHATSAPP_CLICKS,
 } from '../../src/domain/platform.ts';
 import { activeProductDiscounts, discountPercent } from '../../src/domain/offers.ts';
 import {
@@ -98,6 +99,12 @@ export function platformRoutes(db: Db, images: ImageStorage, assistant?: Catalog
     if (store.ownerId !== currentUser(res)?.id) {
       info.views = {};
       info.settings.verificationNote = '';
+    } else {
+      // El dueño ve cuántos pedidos le llegaron por WhatsApp desde el carrito.
+      const orders = await db
+        .prepare('SELECT COUNT(*) AS n FROM whatsapp_orders WHERE store_id=?')
+        .get<{ n: number }>(store.id);
+      info.whatsappOrders = Number(orders?.n ?? 0);
     }
     res.json(info);
   });
@@ -131,6 +138,23 @@ export function platformRoutes(db: Db, images: ImageStorage, assistant?: Catalog
           'INSERT INTO store_views VALUES (?,?,1) ON CONFLICT(store_id,product_id) DO UPDATE SET count=store_views.count+1',
         )
         .run(store.id, product);
+    }
+    res.status(204).end();
+  });
+  /** Clic en un botón de WhatsApp de la página del negocio (cuenta como interacción). */
+  r.post('/negocios/:id/whatsapp', async (req, res) => {
+    const store = await getStore(db, req.params.id);
+    if (!store?.published) throw new HttpError(404, 'Negocio no publicado.');
+    // La misma persona cuenta una vez por minuto (evita sumar clics repetidos sin querer).
+    const key = `${req.ip}|${store.id}|${WHATSAPP_CLICKS}`;
+    if ((views.get(key) ?? 0) < Date.now()) {
+      if (views.size > 10000) views.clear();
+      views.set(key, Date.now() + 60000);
+      await db
+        .prepare(
+          'INSERT INTO store_views VALUES (?,?,1) ON CONFLICT(store_id,product_id) DO UPDATE SET count=store_views.count+1',
+        )
+        .run(store.id, WHATSAPP_CLICKS);
     }
     res.status(204).end();
   });

@@ -207,7 +207,13 @@ export interface CommerceStore {
   discount?: StoreDiscount | null;
   /** Descuentos vigentes de cada producto. */
   productDiscounts?: ProductDiscounts;
+  /** Solo para el dueño: pedidos que los clientes enviaron por WhatsApp desde el carrito. */
+  whatsappOrders?: number;
 }
+/** Clave de `views` con las visitas a la página del negocio (las demás son productos). */
+export const PAGE_VIEWS = '';
+/** Clave de `views` con los clics en los botones de WhatsApp de la página. */
+export const WHATSAPP_CLICKS = ':whatsapp';
 /** Reseña de un producto, con el nombre del producto (panel del negocio). */
 export interface ProductReview {
   id: string;

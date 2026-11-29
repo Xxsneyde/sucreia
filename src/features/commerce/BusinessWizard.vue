@@ -44,6 +44,7 @@ import SxMap from '@/components/maps/SxMap.vue';
 import WeekHoursPicker from '@/components/business/WeekHoursPicker.vue';
 import PhoneField from '@/components/PhoneField.vue';
 import { normalizePhone } from '@/domain/phone';
+import { LIMITS, lengthProblem } from '@/domain/limits';
 
 // Registro del emprendimiento en siete pasos. Al enviarlo, la administración revisa los datos y
 // documentos y, al aprobarlo, el negocio aparece en SucreIA. Con `standalone` va en su propia
@@ -264,10 +265,28 @@ const tooSmall = (src: string) => {
 function errorFor(at: number): string {
   if (at === 0) {
     if (!basics.value.name.trim()) return 'Escribe el nombre de tu negocio.';
+    const nameProblem = lengthProblem(
+      basics.value.name,
+      LIMITS.businessName,
+      'el nombre del negocio',
+    );
+    if (nameProblem) return nameProblem;
+    const descriptionProblem = lengthProblem(
+      basics.value.description,
+      LIMITS.businessDescription,
+      'la descripción corta',
+    );
+    if (descriptionProblem) return descriptionProblem;
     if (week.value.every((d) => d.closed)) return 'Elige al menos un día de atención.';
     if (week.value.some((d) => !d.closed && d.closes <= d.opens))
       return 'Revisa el horario: la hora de cierre debe ser después de la de apertura.';
     if (!basics.value.address.trim()) return 'Escribe la dirección del negocio.';
+    const addressProblem = lengthProblem(
+      basics.value.address,
+      LIMITS.businessAddress,
+      'la dirección del negocio',
+    );
+    if (addressProblem) return addressProblem;
     if (!normalizePhone(basics.value.whatsapp))
       return 'Revisa el WhatsApp: elige el país y escribe el número completo. Por ahí te llegan las compras.';
   }
@@ -281,6 +300,16 @@ function errorFor(at: number): string {
       return 'Ponle nombre a cada producto o servicio.';
     if (products.value.some((p) => !p.description.trim()))
       return 'Describe cada producto o servicio (cómo es, de qué está hecho).';
+    for (const p of products.value) {
+      const problem =
+        lengthProblem(p.name, LIMITS.productName, `el nombre de «${p.name.trim()}»`) ||
+        lengthProblem(
+          p.description,
+          LIMITS.productDescription,
+          `la descripción de «${p.name.trim()}»`,
+        );
+      if (problem) return problem;
+    }
     if (products.value.some((p) => !p.image)) return 'Agrega una foto a cada producto o servicio.';
     const small = products.value.find((p) => tooSmall(p.image));
     if (small)
@@ -495,9 +524,15 @@ const modes: { id: BusinessMode; title: string; text: string; icon: unknown }[] 
           <label
             >Descripción corta<textarea
               v-model="basics.description"
-              maxlength="220"
+              :minlength="LIMITS.businessDescription[0]"
+              :maxlength="LIMITS.businessDescription[1]"
               placeholder="Qué haces y qué te hace especial."
-            />
+            /><span class="field-help"
+              >Entre {{ LIMITS.businessDescription[0] }} y
+              {{ LIMITS.businessDescription[1] }} caracteres ({{
+                basics.description.trim().length
+              }}).</span
+            >
           </label>
           <div class="wz-two">
             <label
@@ -558,7 +593,12 @@ const modes: { id: BusinessMode; title: string; text: string; icon: unknown }[] 
             <h3 class="wz-item-title">
               {{ mode === 'products' ? 'Producto' : 'Servicio' }} {{ i + 1 }}
             </h3>
-            <label>Nombre<input v-model="p.name" maxlength="160" /></label>
+            <label
+              >Nombre<input
+                v-model="p.name"
+                :minlength="LIMITS.productName[0]"
+                :maxlength="LIMITS.productName[1]"
+            /></label>
             <div class="wz-price">
               <label
                 >Precio (COP)<input
@@ -588,7 +628,16 @@ const modes: { id: BusinessMode; title: string; text: string; icon: unknown }[] 
                 mode === 'quote'
                   ? 'Alcance del servicio y datos necesarios para cotizar'
                   : 'Descripción breve'
-              }}<textarea v-model="p.description" maxlength="600" />
+              }}<textarea
+                v-model="p.description"
+                :minlength="LIMITS.productDescription[0]"
+                :maxlength="LIMITS.productDescription[1]"
+              /><span class="field-help"
+                >Entre {{ LIMITS.productDescription[0] }} y
+                {{ LIMITS.productDescription[1] }} caracteres ({{
+                  p.description.trim().length
+                }}).</span
+              >
             </label>
             <ImageField
               v-model="p.image"

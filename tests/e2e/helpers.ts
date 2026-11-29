@@ -65,11 +65,9 @@ export async function account(
   documentNumber = cedula(),
 ) {
   const email = `${prefix}-${crypto.randomUUID()}@ejemplo.co`;
-  await register(page, email, role);
-  // El cliente queda en «Confirma tu correo»; el emprendedor, en el ingreso sin sesión.
-  await expect(page).toHaveURL(
-    role === 'emprendedor' ? /ingresar\/?\?registrado=1/ : /verificar-correo/,
-  );
+  await register(page, email, role, name, documentNumber);
+  // Después de registrarse queda en el ingreso, sin sesión, con el aviso del correo.
+  await expect(page).toHaveURL(/ingresar\/?\?registrado=1/);
   await confirmAccount(page, email, name, documentNumber);
   await page.goto('/buscar');
   await expect(page).toHaveURL(/buscar/);
@@ -77,7 +75,13 @@ export async function account(
 }
 
 /** Llena y envía el formulario de registro (sin confirmar la cuenta). */
-export async function register(page: Page, email: string, role: 'cliente' | 'emprendedor') {
+export async function register(
+  page: Page,
+  email: string,
+  role: 'cliente' | 'emprendedor',
+  name = 'Persona de prueba',
+  documentNumber = cedula(),
+) {
   await page.goto('/ingresar?cuenta=nueva');
   // Un clic antes de que la página termine de cargar puede perderse: se repite hasta marcarlo.
   const label = role === 'cliente' ? 'Quiero comprar' : 'Tengo un negocio';
@@ -87,10 +91,22 @@ export async function register(page: Page, email: string, role: 'cliente' | 'emp
       timeout: 1000,
     });
   }).toPass();
+  await fillPersonal(page, name, documentNumber);
   await page.getByLabel('Correo electrónico').fill(email);
   await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
   await page.getByRole('checkbox', { name: /Política de uso/ }).check();
   await page.getByRole('button', { name: 'Crear mi cuenta' }).click();
+}
+
+/** Datos personales del formulario de registro (nombre, cédula y dirección). */
+export async function fillPersonal(
+  page: Page,
+  name = 'Persona de prueba',
+  documentNumber = cedula(),
+) {
+  await page.getByLabel('Nombre completo').fill(name);
+  await page.getByLabel('Número de cédula').fill(documentNumber);
+  await page.getByLabel('Dirección').fill('Calle 20 # 18-35, Sincelejo');
 }
 
 /** Ingresa con correo y contraseña desde la pantalla de acceso y espera a salir de ella. */
@@ -296,6 +312,8 @@ export async function publishedStore(
   const design = createDesign(sector, name);
   if (mode) design.mode = mode;
   design.address = 'Calle 20 # 18-35';
+  // «Datos del negocio» pide una descripción de al menos 20 caracteres para publicar cambios.
+  design.description = 'Emprendimiento local de Sucre, con atención cercana.';
   design.whatsapp = '+573001234567';
   design.logo = await upload();
   design.content.heroImage = await upload();

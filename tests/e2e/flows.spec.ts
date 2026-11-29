@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { currency } from '../../src/domain/rules.ts';
-import { account, fits, PASSWORD, publishedStore, stubWhatsapp } from './helpers.ts';
+import { account, fillPersonal, fits, PASSWORD, publishedStore, stubWhatsapp } from './helpers.ts';
 
 test('compra por WhatsApp: el carrito arma el pedido y queda en Mis compras y en el panel', async ({
   page,
@@ -156,11 +156,12 @@ test('referidos: el enlace con código llena el registro y cuenta al invitado', 
   // El código llega en el enlace: el registro ya no muestra ese campo.
   await expect(friend.getByLabel('Código de invitación (opcional)')).toHaveCount(0);
   await friend.getByText('Quiero comprar', { exact: true }).click();
+  await fillPersonal(friend, 'Amiga invitada');
   await friend.getByLabel('Correo electrónico').fill(`amiga-${crypto.randomUUID()}@ejemplo.co`);
   await friend.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
   await friend.getByRole('checkbox', { name: /Política de uso/ }).check();
   await friend.getByRole('button', { name: 'Crear mi cuenta' }).click();
-  await expect(friend).toHaveURL(/verificar-correo/);
+  await expect(friend).toHaveURL(/ingresar\/?\?registrado=1/);
   await friend.close();
   await expect.poll(async () => (await referral()).invited).toBe(1);
 });

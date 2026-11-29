@@ -9,12 +9,24 @@ import LogoutButton from '@/components/LogoutButton.vue';
 import PhoneField from '@/components/PhoneField.vue';
 import PasswordRules from '@/components/PasswordRules.vue';
 import { passwordProblem } from '@/domain/password';
-import { Eye, EyeOff, Lock, Mail, MessageSquareText, ShoppingBag, Store } from '@lucide/vue';
+import { LIMITS, lengthProblem, validDocument } from '@/domain/limits';
+import {
+  Eye,
+  EyeOff,
+  IdCard,
+  Lock,
+  Mail,
+  MapPin,
+  MessageSquareText,
+  ShoppingBag,
+  Store,
+  UserRound,
+} from '@lucide/vue';
 import { api } from '@/lib/api';
 import { useSession, type Role } from '@/lib/session';
 
-// Iniciar sesión o registrarse. El registro pide correo y contraseña; el nombre, la cédula y la
-// dirección se piden después en /completar-perfil. La cuenta se confirma por correo o por SMS.
+// Iniciar sesión o registrarse. El registro pide todo de una vez (nombre, cédula, dirección,
+// correo y contraseña); después solo falta confirmar la cuenta (por correo o SMS) e ingresar.
 const session = useSession();
 const route = useRoute();
 const router = useRouter();
@@ -35,11 +47,11 @@ function readQuery() {
     if (read('correo')) email.value = read('correo');
     notice.value = '¡Tu cuenta quedó confirmada! Ingresa con tu correo y contraseña.';
   }
-  // Emprendedor recién registrado: confirma su cuenta por correo y luego ingresa.
+  // Cuenta recién creada: solo falta confirmarla por correo e ingresar.
   if (read('registrado') === '1') {
     mode.value = 'ingresar';
     if (read('correo')) email.value = read('correo');
-    notice.value = `Tu cuenta quedó creada. Te enviamos un enlace a ${email.value || 'tu correo'}: confírmalo y luego ingresa con tu correo y contraseña para registrar tu emprendimiento.`;
+    notice.value = `¡Tu cuenta quedó creada! Te enviamos un enlace a ${email.value || 'tu correo'}: confírmalo y luego ingresa con tu correo y contraseña.`;
   }
   googleResult(read('google'));
 }
@@ -95,6 +107,20 @@ function google() {
 }
 const email = ref('');
 const password = ref('');
+// Datos personales del registro.
+const fullName = ref('');
+const documentNumber = ref('');
+const homeAddress = ref('');
+/** Primer problema de los datos personales ('' = todo bien). */
+function personalProblem() {
+  return (
+    lengthProblem(fullName.value, LIMITS.personName, 'tu nombre completo') ||
+    (validDocument(documentNumber.value)
+      ? ''
+      : 'Escribe tu número de cédula sin puntos ni espacios (de 5 a 12 números).') ||
+    lengthProblem(homeAddress.value, LIMITS.homeAddress, 'tu dirección')
+  );
+}
 const role = ref<Role>('emprendedor');
 const busy = ref(false);
 const show = ref(false);
@@ -135,6 +161,10 @@ async function submit() {
   if (busy.value || !session.ready) return;
   error.value = '';
   notice.value = '';
+  if (mode.value === 'registro' && personalProblem()) {
+    error.value = personalProblem();
+    return;
+  }
   // La contraseña nueva se revisa aquí también, para avisar sin esperar al servidor.
   if (mode.value === 'registro' && passwordProblem(password.value)) {
     error.value = passwordProblem(password.value);
@@ -152,21 +182,19 @@ async function submit() {
       await session.register({
         email: email.value,
         password: password.value,
+        name: fullName.value.trim(),
+        documentNumber: documentNumber.value.trim(),
+        address: homeAddress.value.trim(),
         role: role.value,
         acceptTerms: true,
         ...(referral.value.trim() ? { referido: referral.value.trim().toUpperCase() } : {}),
         verifyBy: verifyBy.value,
         ...(verifyBy.value === 'sms' ? { phone: phone.value } : {}),
       });
-    // El emprendedor que confirma por correo no queda con la sesión abierta: va al ingreso, y
-    // después de confirmar e ingresar empieza a registrar su emprendimiento. (Con SMS se queda
-    // para escribir el código; si el correo no salió, se queda para pedir otro enlace.)
-    if (
-      mode.value === 'registro' &&
-      session.user?.role === 'emprendedor' &&
-      verifyBy.value === 'email' &&
-      !session.emailNotice
-    ) {
+    // Quien confirma por correo no queda con la sesión abierta: va al ingreso, confirma su
+    // cuenta con el enlace y luego ingresa. (Con SMS se queda para escribir el código; si el
+    // correo no salió, se queda para pedir otro enlace.)
+    if (mode.value === 'registro' && verifyBy.value === 'email' && !session.emailNotice) {
       const created = email.value;
       await session.logout();
       password.value = '';
@@ -259,7 +287,7 @@ async function submit() {
         aria-label="Lo que pediremos de tu negocio"
       >
         <ol class="ax-flow">
-          <li><span>1</span> Crea tu cuenta.</li>
+          <li><span>1</span> Crea tu cuenta con tus datos.</li>
           <li><span>2</span> Confirma tu cuenta (por correo o mensaje de texto) e ingresa.</li>
           <li><span>3</span> Al entrar, registra tu emprendimiento en el formulario.</li>
         </ol>
@@ -272,6 +300,56 @@ async function submit() {
           <li>Dirección, horario y WhatsApp donde recibirás los pedidos</li>
         </ul>
       </section>
+      <div class="ax-f">
+        <label for="ax-nombre" class="ax-label">Nombre completo</label>
+        <div class="ax-field">
+          <UserRound :size="18" aria-hidden="true" />
+          <input
+            id="ax-nombre"
+            v-model="fullName"
+            required
+            :minlength="LIMITS.personName[0]"
+            :maxlength="LIMITS.personName[1]"
+            autocomplete="name"
+            placeholder="Nombres y apellidos"
+          />
+        </div>
+      </div>
+      <div class="ax-two">
+        <div class="ax-f">
+          <label for="ax-cedula" class="ax-label">Número de cédula</label>
+          <div class="ax-field">
+            <IdCard :size="18" aria-hidden="true" />
+            <input
+              id="ax-cedula"
+              v-model="documentNumber"
+              required
+              inputmode="numeric"
+              pattern="[0-9]{5,12}"
+              minlength="5"
+              maxlength="12"
+              title="Solo números, sin puntos ni espacios (de 5 a 12)"
+              placeholder="Solo números"
+              @input="documentNumber = documentNumber.replace(/\D/g, '')"
+            />
+          </div>
+        </div>
+        <div class="ax-f">
+          <label for="ax-direccion" class="ax-label">Dirección</label>
+          <div class="ax-field">
+            <MapPin :size="18" aria-hidden="true" />
+            <input
+              id="ax-direccion"
+              v-model="homeAddress"
+              required
+              :minlength="LIMITS.homeAddress[0]"
+              :maxlength="LIMITS.homeAddress[1]"
+              autocomplete="street-address"
+              placeholder="Dirección de residencia"
+            />
+          </div>
+        </div>
+      </div>
     </template>
     <div class="ax-f">
       <label for="ax-correo" class="ax-label">Correo electrónico</label>
@@ -522,6 +600,17 @@ async function submit() {
 .ax-f {
   gap: 7px;
   display: grid;
+}
+/* Cédula y dirección lado a lado; en celular, una debajo de la otra. */
+.ax-two {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 14px;
+  display: grid;
+}
+@media (width<=520px) {
+  .ax-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .ax-label {
   color: var(--ink);
