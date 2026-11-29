@@ -31067,6 +31067,7 @@ var defaultSettings = () => ({
   verification: "none",
   verificationNote: ""
 });
+var WHATSAPP_CLICKS = ":whatsapp";
 var pqrsKinds = ["Petici\xF3n", "Queja", "Reclamo", "Sugerencia"];
 var pqrsFileMimes = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
 var pqrsFileMaxBytes = 5 * 1024 * 1024;
@@ -33639,6 +33640,9 @@ function platformRoutes(db2, images, assistant2) {
     if (store.ownerId !== currentUser(res)?.id) {
       info.views = {};
       info.settings.verificationNote = "";
+    } else {
+      const orders = await db2.prepare("SELECT COUNT(*) AS n FROM whatsapp_orders WHERE store_id=?").get(store.id);
+      info.whatsappOrders = Number(orders?.n ?? 0);
     }
     res.json(info);
   });
@@ -33669,6 +33673,19 @@ function platformRoutes(db2, images, assistant2) {
       await db2.prepare(
         "INSERT INTO store_views VALUES (?,?,1) ON CONFLICT(store_id,product_id) DO UPDATE SET count=store_views.count+1"
       ).run(store.id, product);
+    }
+    res.status(204).end();
+  });
+  r.post("/negocios/:id/whatsapp", async (req, res) => {
+    const store = await getStore(db2, req.params.id);
+    if (!store?.published) throw new HttpError(404, "Negocio no publicado.");
+    const key = `${req.ip}|${store.id}|${WHATSAPP_CLICKS}`;
+    if ((views.get(key) ?? 0) < Date.now()) {
+      if (views.size > 1e4) views.clear();
+      views.set(key, Date.now() + 6e4);
+      await db2.prepare(
+        "INSERT INTO store_views VALUES (?,?,1) ON CONFLICT(store_id,product_id) DO UPDATE SET count=store_views.count+1"
+      ).run(store.id, WHATSAPP_CLICKS);
     }
     res.status(204).end();
   });
@@ -34400,7 +34417,32 @@ function passwordProblem(password) {
   return `La contrase\xF1a necesita: ${missing.map((r) => r.label.toLowerCase()).join(", ")}.`;
 }
 
+// src/domain/limits.ts
+var LIMITS = {
+  personName: [3, 80],
+  documentNumber: [5, 12],
+  homeAddress: [5, 180],
+  businessName: [3, 80],
+  businessDescription: [20, 220],
+  businessAddress: [5, 160],
+  productName: [2, 160],
+  productDescription: [10, 600]
+};
+function lengthProblem(value, [min, max], label) {
+  const n = [...value.trim()].length;
+  if (!n) return `Escribe ${label}.`;
+  if (n < min) return `${capitalize(label)} debe tener al menos ${min} caracteres.`;
+  if (n > max) return `${capitalize(label)} puede tener m\xE1ximo ${max} caracteres.`;
+  return "";
+}
+var capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
 // server/routes/auth.ts
+function checkLength(value, limit, label) {
+  const problem = lengthProblem(value, limit, label);
+  if (problem) throw new HttpError(400, problem);
+  return value.trim();
+}
 var EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 function checkNewPassword(password) {
   const problem = passwordProblem(password);
@@ -34585,12 +34627,14 @@ function authRoutes(db2, secureCookies, mailbox, registrationLimit = 60, linkLim
         400,
         "Para crear tu cuenta, acepta la Pol\xEDtica de uso y condiciones generales de SucreIA."
       );
-    const optional = (key, max) => typeof req.body?.[key] === "string" ? req.body[key].trim().slice(0, max) : "";
-    const name = optional("name", 80);
-    const documentNumber = optional("documentNumber", 12);
-    const address = optional("address", 180);
+    const optional = (key) => typeof req.body?.[key] === "string" ? req.body[key].trim() : "";
+    const name = optional("name");
+    const documentNumber = optional("documentNumber");
+    const address = optional("address");
+    if (name) checkLength(name, LIMITS.personName, "el nombre");
     if (documentNumber && !/^\d{5,12}$/.test(documentNumber))
-      throw new HttpError(400, "Escribe la c\xE9dula sin puntos ni espacios.");
+      throw new HttpError(400, "Escribe la c\xE9dula sin puntos ni espacios (de 5 a 12 n\xFAmeros).");
+    if (address) checkLength(address, LIMITS.homeAddress, "la direcci\xF3n");
     const viaSms = req.body?.verifyBy === "sms";
     const phone = viaSms ? smsPhone(req.body?.phone) : null;
     if (viaSms && !phone)
@@ -34662,12 +34706,20 @@ function authRoutes(db2, secureCookies, mailbox, registrationLimit = 60, linkLim
   router.put("/perfil/datos", async (req, res) => {
     const user = requireUser(res);
     if (!user.emailVerifiedAt) throw new HttpError(403, "Primero confirma tu correo.");
-    const name = text(req.body, "name", 80, "tu nombre completo");
+    const name = checkLength(
+      text(req.body, "name", 80, "tu nombre completo"),
+      LIMITS.personName,
+      "el nombre"
+    );
     const documentNumber = text(req.body, "documentNumber", 12, "el n\xFAmero de c\xE9dula");
     if (!/^\d{5,12}$/.test(documentNumber))
       throw new HttpError(400, "Escribe la c\xE9dula sin puntos ni espacios.");
     await checkDocumentFree(db2, documentNumber, user.id);
-    const address = text(req.body, "address", 180, "la direcci\xF3n");
+    const address = checkLength(
+      text(req.body, "address", 180, "la direcci\xF3n"),
+      LIMITS.homeAddress,
+      "la direcci\xF3n"
+    );
     if (!user.termsAccepted) {
       if (req.body?.acceptTerms !== true)
         throw new HttpError(
@@ -34681,10 +34733,29 @@ function authRoutes(db2, secureCookies, mailbox, registrationLimit = 60, linkLim
     ).run(name, documentNumber, address, (/* @__PURE__ */ new Date()).toISOString(), user.id);
     res.json({ user: await findUserById(db2, user.id) });
   });
+  router.get("/perfil", async (_req, res) => {
+    const user = requireUser(res);
+    const row = await db2.prepare("SELECT document_number, home_address, created_at FROM users WHERE id=?").get(
+      user.id
+    );
+    res.json({
+      ...user,
+      documentNumber: row?.document_number ?? null,
+      address: row?.home_address ?? null,
+      createdAt: row?.created_at ?? null
+    });
+  });
   router.put("/perfil", async (req, res) => {
     const user = requireUser(res);
-    const name = text(req.body, "name", 80, "tu nombre");
-    await db2.prepare("UPDATE users SET name=? WHERE id=?").run(name, user.id);
+    const name = checkLength(
+      text(req.body, "name", 80, "tu nombre"),
+      LIMITS.personName,
+      "el nombre"
+    );
+    if (typeof req.body?.address === "string") {
+      const address = checkLength(req.body.address, LIMITS.homeAddress, "la direcci\xF3n");
+      await db2.prepare("UPDATE users SET name=?, home_address=? WHERE id=?").run(name, address, user.id);
+    } else await db2.prepare("UPDATE users SET name=? WHERE id=?").run(name, user.id);
     res.status(204).end();
   });
   router.post("/salir", async (req, res) => {
