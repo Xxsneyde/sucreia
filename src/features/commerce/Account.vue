@@ -1,13 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
 import {
   BadgeCheck,
   CalendarDays,
-  ExternalLink,
   Eye,
   EyeOff,
-  Heart,
   IdCard,
   KeyRound,
   Mail,
@@ -15,7 +12,6 @@ import {
   MessageSquareText,
   Pencil,
   Phone,
-  Plus,
   ShieldCheck,
   ShoppingBag,
   Store,
@@ -24,18 +20,11 @@ import {
 import { api } from '@/lib/api';
 import LogoutButton from '@/components/LogoutButton.vue';
 import { useSession } from '@/lib/session';
-import { usePlatform } from '@/lib/platform-store';
-import { useStudio } from '@/lib/studio-store';
-import { businessHref, thumbnail, type StoreProject } from '@/domain/studio';
-import { sentenceCase } from '@/domain/sectors';
 import { LIMITS, lengthProblem } from '@/domain/limits';
 
-// Mi cuenta: tarjeta con la persona (nombre, rol, verificación), sus datos personales (se pueden
-// editar el nombre y la dirección) y, según el rol, sus emprendimientos o su actividad de compra.
+// Mi cuenta: tarjeta con la persona (nombre, rol, verificación) y sus datos personales (se pueden
+// editar el nombre y la dirección). Igual para todos los roles.
 const s = useSession();
-const p = usePlatform();
-const studio = useStudio();
-const router = useRouter();
 
 interface Profile {
   name: string;
@@ -127,29 +116,6 @@ async function save() {
     busy.value = false;
   }
 }
-
-// --- Emprendimientos (emprendedor) -----------------------------------------------------------
-const businesses = computed(() =>
-  [...studio.projects].sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt)),
-);
-const design = (b: StoreProject) => b.published?.design ?? b.draft;
-function statusOf(b: StoreProject): { label: string; tone: 'ok' | 'wait' | 'bad' | 'off' } {
-  if (b.registration === 'rejected') return { label: 'Rechazado', tone: 'bad' };
-  if (b.published && b.registration !== 'pending') return { label: 'Publicado', tone: 'ok' };
-  if (b.registration === 'pending' && b.publicationRequested)
-    return { label: 'En revisión', tone: 'wait' };
-  return { label: 'Sin publicar', tone: 'off' };
-}
-const publishedCount = computed(
-  () => businesses.value.filter((b) => statusOf(b).tone === 'ok').length,
-);
-const offersCount = computed(() =>
-  businesses.value.reduce((n, b) => n + design(b).products.length, 0),
-);
-function manage(b: StoreProject) {
-  studio.select(b.id);
-  void router.push('/panel');
-}
 </script>
 
 <template>
@@ -162,7 +128,16 @@ function manage(b: StoreProject) {
         <h1>{{ s.user?.name || 'Tu cuenta' }}</h1>
         <p class="ac-hero-meta">
           <span class="ac-chip ac-chip--role">
-            <component :is="s.user?.role === 'cliente' ? ShoppingBag : Store" :size="14" />
+            <component
+              :is="
+                s.user?.role === 'cliente'
+                  ? ShoppingBag
+                  : s.user?.role === 'admin'
+                    ? ShieldCheck
+                    : Store
+              "
+              :size="14"
+            />
             {{ roleName }}
           </span>
           <span v-if="s.user?.emailVerifiedAt" class="ac-chip ac-chip--ok">
@@ -283,123 +258,6 @@ function manage(b: StoreProject) {
           <LogoutButton />
         </div>
       </section>
-
-      <!-- Emprendedor: sus negocios -->
-      <section
-        v-if="s.user?.role === 'emprendedor'"
-        class="sx-card ac-box"
-        aria-labelledby="ac-negocios"
-      >
-        <header class="ac-box-head">
-          <h2 id="ac-negocios"><Store :size="20" aria-hidden="true" /> Mis emprendimientos</h2>
-          <NuxtLink to="/panel/configurar" class="sx-btn sx-btn--outline sx-btn--sm"
-            ><Plus :size="15" /> Registrar otro</NuxtLink
-          >
-        </header>
-        <div class="ac-stats">
-          <div>
-            <strong>{{ businesses.length }}</strong
-            ><span>Registrados</span>
-          </div>
-          <div>
-            <strong>{{ publishedCount }}</strong
-            ><span>Publicados</span>
-          </div>
-          <div>
-            <strong>{{ offersCount }}</strong
-            ><span>Productos y servicios</span>
-          </div>
-        </div>
-        <p v-if="!studio.ready" class="muted" role="status">Cargando tus negocios…</p>
-        <div v-else-if="!businesses.length" class="ac-empty">
-          <p>Aún no has registrado tu emprendimiento.</p>
-          <NuxtLink to="/panel/configurar" class="sx-btn"
-            ><Plus :size="16" /> Registra tu emprendimiento</NuxtLink
-          >
-        </div>
-        <ul v-else class="ac-biz">
-          <li v-for="b in businesses" :key="b.id">
-            <img
-              v-if="design(b).logo"
-              :src="thumbnail(design(b).logo)"
-              alt=""
-              width="52"
-              height="52"
-            />
-            <span v-else class="ac-biz-logo" aria-hidden="true"><Store :size="22" /></span>
-            <div class="ac-biz-main">
-              <strong>{{ design(b).name || 'Sin nombre' }}</strong>
-              <small
-                >{{ sentenceCase(design(b).category) }} · {{ design(b).municipality }} ·
-                {{ design(b).products.length }}
-                {{ design(b).mode === 'products' ? 'productos' : 'servicios' }}</small
-              >
-              <span :class="['ac-status', `ac-status--${statusOf(b).tone}`]">{{
-                statusOf(b).label
-              }}</span>
-            </div>
-            <div class="ac-biz-actions">
-              <button type="button" class="sx-btn sx-btn--sm" @click="manage(b)">Gestionar</button>
-              <a
-                v-if="b.published"
-                class="sx-btn sx-btn--ghost sx-btn--sm"
-                :href="businessHref(b.id)"
-                target="_blank"
-                rel="noopener"
-                :aria-label="`Ver la página de ${design(b).name}`"
-                ><ExternalLink :size="15"
-              /></a>
-            </div>
-          </li>
-        </ul>
-      </section>
-
-      <!-- Cliente: su actividad -->
-      <section
-        v-else-if="s.user?.role === 'cliente'"
-        class="sx-card ac-box"
-        aria-labelledby="ac-act"
-      >
-        <header class="ac-box-head">
-          <h2 id="ac-act"><ShoppingBag :size="20" aria-hidden="true" /> Tu actividad</h2>
-        </header>
-        <div class="ac-stats">
-          <div>
-            <strong>{{ p.data.value?.operations.length ?? 0 }}</strong
-            ><span>Reservas y solicitudes</span>
-          </div>
-          <div>
-            <strong>{{ p.data.value?.favorites.length ?? 0 }}</strong
-            ><span>Favoritos</span>
-          </div>
-        </div>
-        <nav class="ac-links" aria-label="Accesos de tu cuenta">
-          <NuxtLink to="/pedidos" class="ac-link"
-            ><ShoppingBag :size="16" aria-hidden="true" /> Mis compras y reservas →</NuxtLink
-          >
-          <NuxtLink to="/favoritos" class="ac-link"
-            ><Heart :size="16" aria-hidden="true" /> Mis negocios favoritos →</NuxtLink
-          >
-        </nav>
-        <div class="ac-cta">
-          <Store :size="22" aria-hidden="true" />
-          <div>
-            <NuxtLink class="ac-cta-link" to="/emprender"
-              >¿Quieres montar tu propio emprendimiento? →</NuxtLink
-            >
-            <p>Publícalo en SucreIA y recibe pedidos por WhatsApp.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- Administración -->
-      <section v-else class="sx-card ac-box" aria-labelledby="ac-admin">
-        <header class="ac-box-head">
-          <h2 id="ac-admin"><ShieldCheck :size="20" aria-hidden="true" /> Administración</h2>
-        </header>
-        <p class="muted">Revisa los negocios y atiende las PQRS de SucreIA.</p>
-        <NuxtLink class="sx-btn" to="/admin">Ir a administración →</NuxtLink>
-      </section>
     </div>
   </div>
 </template>
@@ -488,7 +346,7 @@ function manage(b: StoreProject) {
   display: flex;
 }
 .ac-grid {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 18px;
   display: grid;

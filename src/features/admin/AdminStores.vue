@@ -85,6 +85,32 @@ const toExport = computed(() =>
   picked.value.size ? (stores.value ?? []).filter((s) => picked.value.has(s.id)) : filtered.value,
 );
 const exported = ref('');
+// Insignia de negocio verificado: se puede dar o quitar en cualquier momento después de aprobado.
+const badgeBusy = ref('');
+const badgeNotice = ref('');
+async function toggleBadge(s: AdminStore) {
+  const give = s.settings.verification !== 'approved';
+  const name = s.details.name || 'este negocio';
+  if (!give && !window.confirm(`¿Quitar la insignia de verificado a ${name}?`)) return;
+  badgeBusy.value = s.id;
+  badgeNotice.value = error.value = '';
+  try {
+    await api('POST', `/plataforma/admin/negocios/${s.id}`, {
+      approved: give,
+      note: give
+        ? 'La administración de SucreIA verificó tu negocio.'
+        : 'La administración de SucreIA retiró la insignia de verificado.',
+    });
+    s.settings.verification = give ? 'approved' : 'rejected';
+    badgeNotice.value = give
+      ? `${name} ahora tiene la insignia de verificado.`
+      : `Se quitó la insignia de verificado a ${name}.`;
+  } catch (e) {
+    error.value = (e as Error).message;
+  } finally {
+    badgeBusy.value = '';
+  }
+}
 function exportExcel() {
   const list = toExport.value;
   if (!list.length) return;
@@ -230,6 +256,7 @@ function exportExcel() {
     </button>
   </div>
   <p v-if="exported" class="notice" role="status">{{ exported }}</p>
+  <p v-if="badgeNotice" class="notice" role="status">{{ badgeNotice }}</p>
   <p v-if="!stores && !error" class="loader" role="status">Cargando negocios…</p>
   <p v-else-if="stores && !filtered.length" class="flow-empty">
     No hay negocios con estos filtros.
@@ -262,6 +289,25 @@ function exportExcel() {
       </div>
       <span :class="['as-status', statusOf(s).tone]">{{ statusOf(s).label }}</span>
       <div class="as-actions">
+        <button
+          v-if="s.published"
+          type="button"
+          :class="[
+            'sx-btn',
+            'sx-btn--sm',
+            s.settings.verification === 'approved' ? 'sx-btn--ghost' : 'sx-btn--outline',
+          ]"
+          :disabled="badgeBusy === s.id"
+          :aria-label="
+            s.settings.verification === 'approved'
+              ? `Quitar la insignia de verificado a ${s.details.name}`
+              : `Dar la insignia de verificado a ${s.details.name}`
+          "
+          @click="toggleBadge(s)"
+        >
+          <VerifiedBadge :size="15" />
+          {{ s.settings.verification === 'approved' ? 'Quitar insignia' : 'Dar insignia' }}
+        </button>
         <NuxtLink class="sx-btn sx-btn--sm" :to="`/admin?negocio=${s.id}`"
           ><ShieldCheck :size="15" /> Revisar</NuxtLink
         >
@@ -412,6 +458,8 @@ function exportExcel() {
 }
 .as-actions {
   flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
   display: flex;
 }

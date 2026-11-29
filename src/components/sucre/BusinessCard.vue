@@ -51,6 +51,7 @@ async function toggle() {
         />
       </NuxtLink>
       <span class="sx-biz-tag">{{ sector.id }}</span>
+      <span v-if="business.discount" class="sx-biz-off">Hasta −{{ business.discount }}%</span>
       <button
         v-if="!session.user || canBuyRole(session.user.role)"
         type="button"

@@ -1303,6 +1303,19 @@ p.field-error:before {
   bottom: 10px;
   left: 10px;
 }
+/* Descuento vigente del negocio (el mayor), sobre la foto de la tarjeta. */
+.sx-biz-off {
+  color: #fff;
+  background: #15803d;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  box-shadow: 0 2px 8px #0f172a33;
+}
 .sx-heart {
   width: 36px;
   height: 36px;

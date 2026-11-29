@@ -60,8 +60,8 @@ watch(
   { immediate: true },
 );
 const toggled = ref<Record<string, boolean>>({});
-const isOpen = (c: PqrsCase) =>
-  toggled.value[c.id] ?? (c.id === focus.value || c.status === 'answered');
+// La lista empieza cerrada (solo se abre el caso al que lleva una notificación).
+const isOpen = (c: PqrsCase) => toggled.value[c.id] ?? c.id === focus.value;
 function toggle(c: PqrsCase) {
   toggled.value = { ...toggled.value, [c.id]: !isOpen(c) };
 }
@@ -213,7 +213,13 @@ async function reply(c: PqrsCase) {
     </article>
 
     <section v-if="cases.length" class="sx-card pq-mine" aria-labelledby="pq-mine-title">
-      <h2 id="pq-mine-title">Mis solicitudes</h2>
+      <div class="pq-mine-head">
+        <h2 id="pq-mine-title">Mis solicitudes</h2>
+        <span class="muted small"
+          >{{ cases.length }} {{ cases.length === 1 ? 'solicitud' : 'solicitudes' }} · toca una para
+          ver la conversación</span
+        >
+      </div>
       <article
         v-for="c in cases"
         :id="`caso-${c.id}`"
@@ -426,26 +432,51 @@ async function reply(c: PqrsCase) {
   align-self: flex-end;
   min-width: 200px;
 }
+/* Mis solicitudes: lista a todo el ancho, debajo del formulario; cada caso es una fila. */
 .pq-mine {
-  flex: 320px;
-  gap: 0;
+  flex: 1 1 100%;
+  gap: 10px;
   min-width: 0;
   max-width: 100%;
   display: grid;
 }
+.pq-mine-head {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 4px;
+  display: flex;
+}
 .pq-mine h2 {
-  margin: 0 0 8px;
+  margin: 0;
   font-size: 18px;
 }
 .pq-case {
-  border-top: 1px solid var(--line);
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 14px;
+  padding: 0 16px;
   scroll-margin-top: 90px;
+  transition: border-color 0.15s;
+}
+.pq-case:hover,
+.pq-case.open {
+  border-color: #b6c6dc;
 }
 .pq-case.focus {
   box-shadow: 0 0 0 2px var(--blue);
-  border-radius: 12px;
-  margin: 0 -10px;
-  padding: 0 10px;
+}
+.pq-case.open .pq-summary {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+@media (width>=720px) {
+  .pq-summary-main {
+    grid-template-columns: minmax(170px, 220px) minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 16px;
+  }
 }
 .pq-case-h {
   font-size: inherit;

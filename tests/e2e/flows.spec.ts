@@ -51,8 +51,7 @@ test('cliente se pasa a emprendedor desde su cuenta y el registro se abre en otr
   page,
 }) => {
   await account(page, 'cliente', 'cambio');
-  await page.goto('/perfil');
-  await page.getByRole('link', { name: '¿Quieres montar tu propio emprendimiento? →' }).click();
+  await page.goto('/emprender');
   await expect(page).toHaveURL(/emprender/);
   // «Ten esto listo»: cada grupo muestra solo su nombre y se despliega al tocarlo.
   const rut = page.getByText('RUT (opcional)', { exact: true });

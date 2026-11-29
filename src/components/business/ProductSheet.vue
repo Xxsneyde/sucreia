@@ -17,6 +17,7 @@ import { useSession } from '@/lib/session';
 import { useCarousel } from '@/composables/carousel';
 import { cleanDetails } from '@/domain/product-details';
 import { currency } from '@/domain/rules';
+import { discounted } from '@/domain/offers';
 import { sentenceCase } from '@/domain/sectors';
 import { thumbnail, type StoreProduct } from '@/domain/studio';
 import type { BusinessMode } from '@/domain/types';
@@ -31,6 +32,8 @@ const props = defineProps<{
   soldOut?: boolean;
   storeId?: string;
   rating?: { rating: number; count: number };
+  /** Descuento vigente de este producto (%), ya aplicado en el precio. */
+  discount?: number;
 }>();
 const emit = defineEmits<{ close: []; add: [quantity: number]; book: []; rated: [] }>();
 const dialog = ref<HTMLDialogElement | null>(null);
@@ -182,7 +185,13 @@ function primary() {
         <p v-if="product.category" class="ps-group">{{ product.category }}</p>
         <h2>{{ sentenceCase(product.name) }}</h2>
         <p class="ps-price">
-          {{ product.price ? currency(product.price) : 'Precio a convenir' }}
+          <template v-if="!product.price">Precio a convenir</template>
+          <template v-else-if="discount"
+            >{{ currency(discounted(product.price, discount)) }}
+            <s class="ps-before">{{ currency(product.price) }}</s>
+            <span class="ps-off">−{{ discount }}%</span></template
+          >
+          <template v-else>{{ currency(product.price) }}</template>
           <small v-if="mode === 'booking' && product.duration"
             ><Clock :size="14" /> {{ product.duration }} min</small
           >
@@ -608,5 +617,20 @@ function primary() {
 }
 .ps-rate .sx-btn {
   justify-self: start;
+}
+.ps-before {
+  color: var(--muted);
+  margin-left: 6px;
+  font-size: 0.7em;
+  font-weight: 500;
+}
+.ps-off {
+  color: #fff;
+  background: #15803d;
+  border-radius: 999px;
+  margin-left: 6px;
+  padding: 2px 8px;
+  font-size: 0.6em;
+  font-weight: 700;
 }
 </style>

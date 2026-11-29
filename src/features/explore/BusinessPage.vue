@@ -1065,6 +1065,7 @@ const assistantBullets = computed(() => [
       :sold-out="stockOf(sheet) === 0"
       :store-id="id"
       :rating="productRating(sheet.id)"
+      :discount="offFor(sheet.id)"
       @rated="reloadMeta"
       @close="sheet = null"
       @add="(n: number) => act(sheet!, n)"
