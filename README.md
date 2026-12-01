@@ -1,6 +1,6 @@
 # SucreIA
 
-Base web del ecosistema de emprendimientos de Sucre. Versión **0.3.0**, plataforma local con recorridos persistentes para clientes, emprendedores, domiciliarios y administración. Frontend con **Vue 3 + Nuxt 4** y backend con **Node.js + Express**, todo en TypeScript.
+Base web del ecosistema de emprendimientos de Sucre. Versión **1.0.0**, plataforma local con recorridos persistentes para clientes, emprendedores, domiciliarios y administración. Frontend con **Vue 3 + Nuxt 4** y backend con **Node.js + Express**, todo en TypeScript.
 
 ## Iniciar
 
