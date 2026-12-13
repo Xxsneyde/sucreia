@@ -40,7 +40,7 @@ test('cliente: menú principal; administración y páginas retiradas lo devuelve
   await expect(page).toHaveURL(/\/perfil\/?$/);
   for (const path of ['/admin', '/inicio', '/puntos', '/escuela', '/domiciliario']) {
     await page.goto(path);
-    await expect(page, path).toHaveURL(/\/buscar\/?$/);
+    await expect(page, path).toHaveURL(/:\d+\/(buscar\/?)?$/);
   }
   // Las páginas del negocio invitan al cliente a pasarse a emprendedor.
   await page.goto('/panel/perfil');
@@ -90,14 +90,14 @@ test('emprendedor: «Mi negocio» primero; con un negocio publicado aparece «Mi
 
 test('administración: su propio menú, sin compras', async ({ page, isMobile }) => {
   await signIn(page, admin().email, admin().password);
-  await expect(page).toHaveURL(/buscar/);
+  await expect(page).toHaveURL(/:\d+\/(buscar\/?)?$/);
   await openMenu(page, isMobile);
   await expect(menu(page).locator('.sx-nav-title')).toHaveText(['Administración', 'Explorar']);
   for (const label of ['Aprobación de negocios', 'Negocios aprobados', 'PQRS'])
     await expect(menu(page).getByRole('link', { name: label, exact: true })).toBeVisible();
   await expect(menu(page).getByRole('link', { name: 'Mis compras' })).toHaveCount(0);
   await page.goto('/pedidos');
-  await expect(page).toHaveURL(/\/buscar\/?$/);
+  await expect(page).toHaveURL(/:\d+\/(buscar\/?)?$/);
   await expect(menu(page).getByRole('link', { name: 'Mis negocios' })).toHaveCount(0);
   await page.goto('/admin');
   await expect(

@@ -2,8 +2,8 @@
 // («médico» encuentra «doctor», «técnico de aire» encuentra «aire acondicionado») y palabras a
 // medio escribir («plom» → plomería). Usa las mismas palabras y sinónimos que el asistente
 // (src/domain/brain/text.ts), así el buscador y el bot entienden lo mismo.
-import type { Business } from './types';
-import { plain, sameWord, stem, synonymsOf, words } from './brain/text.ts';
+import type { Business } from './types.ts';
+import { plain, sameWord, stem, stopwords, synonymsOf, words } from './brain/text.ts';
 
 interface Indexed {
   /** Texto completo sin tildes, con las palabras reducidas a su raíz. */
@@ -46,7 +46,11 @@ function rootsOf(text: string) {
 
 /** Palabras de la búsqueda que cuentan (sin «de», «el», «necesito»…). */
 export function queryTerms(query: string): string[] {
-  return words(query);
+  // Como words(), pero conserva los números («burger 24», un código o un teléfono).
+  return plain(query)
+    .split(/[^a-z0-9ñ]+/)
+    .filter((w) => w.length > 1 && !stopwords.has(w))
+    .map((w) => (/^\d+$/.test(w) ? w : stem(w)));
 }
 /**
  * Palabras genéricas: ayudan a ordenar pero no son obligatorias («servicio de plomería» encuentra
@@ -60,7 +64,8 @@ const generic = new Set(
 
 /** Qué tan bien una palabra de la búsqueda coincide con el negocio (0 = nada). */
 function termScore(ix: Indexed, term: string, last: boolean): number {
-  if (ix.tokens.includes(term)) return 1;
+  if (ix.tokens.includes(term) || ix.roots.includes(` ${term} `)) return 1;
+  if (/^\d+$/.test(term)) return ix.roots.includes(` ${term}`) ? 0.8 : 0;
   // Quien sigue escribiendo: «plom» → plomería. Solo la última palabra puede estar a medias.
   if (term.length >= 3 && ix.tokens.some((t) => t.startsWith(term))) return last ? 0.9 : 0.8;
   for (const syn of synonymsOf(term)) if (ix.roots.includes(` ${syn} `)) return 0.75;

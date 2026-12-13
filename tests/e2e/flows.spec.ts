@@ -125,10 +125,11 @@ test('buscar, filtrar por sector y abrir un negocio con su asistente', async ({ 
   await page
     .locator('.sx-biz')
     .filter({ hasText: food.design.name })
-    .getByRole('link', { name: 'Bot IA' })
+    .getByRole('link', { name: 'Preguntar' })
     .click();
   await expect(page.getByRole('heading', { level: 1, name: food.design.name })).toBeVisible();
-  const bot = page.getByRole('region', { name: `Asistente de ${food.design.name}` });
+  // «Preguntar» abre el asistente flotante ya configurado para ese negocio.
+  const bot = page.locator('.sx-fab-panel').getByRole('region', { name: /^Asistente de / });
   await bot.getByRole('textbox').fill(`¿Cuánto cuesta ${food.design.products[0].name}?`);
   await bot.getByRole('button', { name: 'Enviar pregunta' }).click();
   await expect(bot.locator('.sx-bubble').nth(2)).toContainText(food.design.products[0].name);

@@ -44,7 +44,7 @@ test('confirmar la cuenta, completar el perfil y recuperar la contraseña desde 
   await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).last().click();
 
   // Ya dio sus datos al registrarse: entra directo a la plataforma.
-  await expect(page).toHaveURL(/buscar/);
+  await expect(page).toHaveURL(/:\d+\/(buscar\/?)?$/);
   await page.goto('/perfil');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Compradora de prueba');
   await expect(page.getByText('Correo verificado', { exact: true })).toBeVisible();
@@ -77,7 +77,7 @@ test('confirmar la cuenta, completar el perfil y recuperar la contraseña desde 
   await page.getByLabel('Correo electrónico').fill(email);
   await page.getByLabel('Contraseña', { exact: true }).fill('clave-nueva-2');
   await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).last().click();
-  await expect(page).toHaveURL(/buscar/);
+  await expect(page).toHaveURL(/:\d+\/(buscar\/?)?$/);
   expect(await fits(page)).toBe(true);
 });
 

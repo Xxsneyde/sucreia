@@ -154,8 +154,8 @@ test('cerrar sesión desde el menú de la cuenta invalida la cookie y vuelve com
   await expect(page).toHaveURL(/ingresar\?salida=1/);
   await expect(page.getByRole('status').filter({ hasText: 'Cerraste tu sesión' })).toBeVisible();
   expect((await (await page.request.get('/api/auth/yo')).json()).user).toBeNull();
-  // Buscar necesita cuenta: el visitante vuelve al ingreso.
-  await page.goto('/buscar');
+  // Mi cuenta necesita sesión: el visitante vuelve al ingreso.
+  await page.goto('/perfil');
   await expect(page).toHaveURL(/ingresar\/?\?volver=/);
   await expect(page.getByRole('button', { name: /Hola,/ })).toHaveCount(0);
 });

@@ -56,6 +56,8 @@ test('el buscador encuentra palabras a medio escribir y muestra los productos', 
     'Hidro Sucre',
   ]);
   assert.deepEqual(found('torta'), []);
+  // Los números cuentan: una búsqueda solo con números no muestra todos los negocios.
+  assert.deepEqual(found('24'), []);
   assert.deepEqual(
     matchingProducts(pizza, 'pisa').map((p) => p.name),
     ['Pizza hawaiana'],

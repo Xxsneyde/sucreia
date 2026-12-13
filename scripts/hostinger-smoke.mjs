@@ -69,9 +69,10 @@ export async function smokeTest(dir = resolve('hostinger')) {
           body.length === 1,
         { Range: 'bytes=0-0' },
       );
-    // Sin sesión, la portada y las páginas con cuenta llevan al ingreso (igual que lo publicado).
-    await check('/', 302, (_, r) => r.headers.get('location') === '/ingresar/');
-    for (const page of ['buscar', 'panel', 'registro-negocio', 'admin'])
+    // La portada, buscar, el mapa y /login son públicos; las páginas con cuenta llevan al ingreso.
+    for (const page of ['/', '/buscar/', '/mapa/', '/sectores/', '/login/'])
+      await check(page, 200, (b) => b.includes('<div id="__nuxt">'));
+    for (const page of ['panel', 'registro-negocio', 'admin', 'pedidos'])
       await check(
         `/${page}/`,
         302,
