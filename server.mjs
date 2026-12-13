@@ -18092,8 +18092,8 @@ var require_stringify = __commonJS({
       return typeof v === "string" || typeof v === "number" || typeof v === "boolean" || typeof v === "symbol" || typeof v === "bigint";
     };
     var sentinel = {};
-    var stringify = function stringify2(object, prefix, generateArrayPrefix, commaRoundTrip, allowEmptyArrays, strictNullHandling, skipNulls, encodeDotInKeys, encoder, filter, sort, allowDots, serializeDate, format, formatter, encodeValuesOnly, charset, sideChannel, depth, currentDepth) {
-      var obj = object;
+    var stringify = function stringify2(object2, prefix, generateArrayPrefix, commaRoundTrip, allowEmptyArrays, strictNullHandling, skipNulls, encodeDotInKeys, encoder, filter, sort, allowDots, serializeDate, format, formatter, encodeValuesOnly, charset, sideChannel, depth, currentDepth) {
+      var obj = object2;
       if (currentDepth > depth) {
         throw new RangeError("Input depth exceeded depth option of " + depth);
       }
@@ -18101,7 +18101,7 @@ var require_stringify = __commonJS({
       var step = 0;
       var findFlag = false;
       while ((tmpSc = tmpSc.get(sentinel)) !== void 0 && !findFlag) {
-        var pos = tmpSc.get(object);
+        var pos = tmpSc.get(object2);
         step += 1;
         if (typeof pos !== "undefined") {
           if (pos === step) {
@@ -18169,7 +18169,7 @@ var require_stringify = __commonJS({
         }
         var encodedKey = allowDots && encodeDotInKeys ? String(key).replace(/\./g, "%2E") : String(key);
         var keyPrefix = isArray(obj) ? typeof generateArrayPrefix === "function" ? generateArrayPrefix(adjustedPrefix, encodedKey) : adjustedPrefix : adjustedPrefix + (allowDots ? "." + encodedKey : "[" + encodedKey + "]");
-        sideChannel.set(object, step);
+        sideChannel.set(object2, step);
         var valueSideChannel = getSideChannel();
         valueSideChannel.set(sentinel, sideChannel);
         pushToArray(values, stringify2(
@@ -18261,8 +18261,8 @@ var require_stringify = __commonJS({
         strictNullHandling: typeof opts.strictNullHandling === "boolean" ? opts.strictNullHandling : defaults2.strictNullHandling
       };
     };
-    module.exports = function(object, opts) {
-      var obj = object;
+    module.exports = function(object2, opts) {
+      var obj = object2;
       var options = normalizeStringifyOptions(opts);
       var objKeys;
       var filter;
@@ -21002,11 +21002,11 @@ var require_router = __commonJS({
     var slice = Array.prototype.slice;
     var flatten = Array.prototype.flat;
     var methods = METHODS.map((method) => method.toLowerCase());
-    module.exports = Router8;
+    module.exports = Router9;
     module.exports.Route = Route;
-    function Router8(options) {
-      if (!(this instanceof Router8)) {
-        return new Router8(options);
+    function Router9(options) {
+      if (!(this instanceof Router9)) {
+        return new Router9(options);
       }
       const opts = options || {};
       function router(req, res, next) {
@@ -21020,9 +21020,9 @@ var require_router = __commonJS({
       router.stack = [];
       return router;
     }
-    Router8.prototype = function() {
+    Router9.prototype = function() {
     };
-    Router8.prototype.param = function param(name, fn) {
+    Router9.prototype.param = function param(name, fn) {
       if (!name) {
         throw new TypeError("argument name is required");
       }
@@ -21042,7 +21042,7 @@ var require_router = __commonJS({
       params.push(fn);
       return this;
     };
-    Router8.prototype.handle = function handle(req, res, callback) {
+    Router9.prototype.handle = function handle(req, res, callback) {
       if (!callback) {
         throw new TypeError("argument callback is required");
       }
@@ -21169,7 +21169,7 @@ var require_router = __commonJS({
         }
       }
     };
-    Router8.prototype.use = function use(handler) {
+    Router9.prototype.use = function use(handler) {
       let offset = 0;
       let path = "/";
       if (typeof handler !== "function") {
@@ -21202,7 +21202,7 @@ var require_router = __commonJS({
       }
       return this;
     };
-    Router8.prototype.route = function route(path) {
+    Router9.prototype.route = function route(path) {
       const route2 = new Route(path);
       const layer = new Layer(path, {
         sensitive: this.caseSensitive,
@@ -21217,7 +21217,7 @@ var require_router = __commonJS({
       return route2;
     };
     methods.concat("all").forEach(function(method) {
-      Router8.prototype[method] = function(path) {
+      Router9.prototype[method] = function(path) {
         const route = this.route(path);
         route[method].apply(route, slice.call(arguments, 1));
         return this;
@@ -21400,7 +21400,7 @@ var require_application = __commonJS({
     var compileTrust = require_utils3().compileTrust;
     var resolve4 = __require("node:path").resolve;
     var once = require_once();
-    var Router8 = require_router();
+    var Router9 = require_router();
     var slice = Array.prototype.slice;
     var flatten = Array.prototype.flat;
     var app = exports = module.exports = {};
@@ -21416,7 +21416,7 @@ var require_application = __commonJS({
         enumerable: true,
         get: function getrouter() {
           if (router === null) {
-            router = new Router8({
+            router = new Router9({
               caseSensitive: this.enabled("case sensitive routing"),
               strict: this.enabled("strict routing")
             });
@@ -24089,7 +24089,7 @@ var require_express = __commonJS({
     var EventEmitter = __require("node:events").EventEmitter;
     var mixin = require_merge_descriptors();
     var proto = require_application();
-    var Router8 = require_router();
+    var Router9 = require_router();
     var req = require_request();
     var res = require_response();
     exports = module.exports = createApplication;
@@ -24111,8 +24111,8 @@ var require_express = __commonJS({
     exports.application = proto;
     exports.request = req;
     exports.response = res;
-    exports.Route = Router8.Route;
-    exports.Router = Router8;
+    exports.Route = Router9.Route;
+    exports.Router = Router9;
     exports.json = bodyParser.json;
     exports.raw = bodyParser.raw;
     exports.static = require_serve_static();
@@ -29850,7 +29850,7 @@ function internalReturn(value) {
     const decoded = decodeURIComponent(value);
     if (decoded.startsWith("//") || /[\\\u0000-\u0020\u007f]/.test(decoded)) return "";
     const url = new URL(value, "https://sucreia.internal");
-    if (url.origin !== "https://sucreia.internal" || ["/ingresar", "/recuperar", "/verificar-correo"].includes(
+    if (url.origin !== "https://sucreia.internal" || ["/ingresar", "/login", "/recuperar", "/verificar-correo"].includes(
       decodeURIComponent(url.pathname).replace(/\/$/, "")
     ))
       return "";
@@ -30161,10 +30161,10 @@ var ImageStorage = class {
     }
     const id = createHash4("sha256").update(owner).update("\0").update(output.data).digest("hex");
     if (!await this.row(id)) {
-      const quota = await this.db.prepare(
+      const quota2 = await this.db.prepare(
         "SELECT COUNT(*) AS count, COALESCE(SUM(bytes), 0) AS bytes FROM images WHERE owner_id = ?"
       ).get(owner);
-      if ((quota?.count ?? 0) >= 500 || (quota?.bytes ?? 0) + output.data.length > MAX_ACCOUNT_BYTES)
+      if ((quota2?.count ?? 0) >= 500 || (quota2?.bytes ?? 0) + output.data.length > MAX_ACCOUNT_BYTES)
         throw new HttpError(
           409,
           "Tu biblioteca est\xE1 llena. Elimina im\xE1genes que ya no uses (m\xE1ximo 500 im\xE1genes o 128 MB)."
@@ -30532,7 +30532,10 @@ var migrations = [
    ALTER TABLE users ADD COLUMN terms_version TEXT;`,
   // Cupones con código de cada negocio (panel «Promociones y reseñas»). Tabla nueva.
   `CREATE TABLE store_coupons (id TEXT PRIMARY KEY, store_id TEXT NOT NULL REFERENCES stores(id) ON DELETE CASCADE, code TEXT NOT NULL, percent INTEGER NOT NULL, expires TEXT, max_uses INTEGER, uses INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, UNIQUE(store_id, code));
-   CREATE INDEX store_coupons_store ON store_coupons(store_id);`
+   CREATE INDEX store_coupons_store ON store_coupons(store_id);`,
+  // Seguimiento privado. Conteos agregados por día y sección.
+  `CREATE TABLE site_traffic (day TEXT NOT NULL, page TEXT NOT NULL, views INTEGER NOT NULL CHECK(views > 0), PRIMARY KEY (day, page));
+   CREATE TABLE operations_settings (id INTEGER PRIMARY KEY CHECK(id = 1), payload TEXT NOT NULL);`
 ];
 var sqlOf = (m, dialect) => typeof m === "string" ? m : m[dialect];
 async function migrate(db2) {
@@ -30726,7 +30729,7 @@ async function openPglite() {
 }
 
 // server/app.ts
-var import_express8 = __toESM(require_express2(), 1);
+var import_express9 = __toESM(require_express2(), 1);
 import { existsSync as existsSync2 } from "node:fs";
 import { join as join3, resolve as resolve2 } from "node:path";
 
@@ -30761,9 +30764,6 @@ function imageRoutes(storage) {
 function requiresSession(path) {
   const clean = path.replace(/\/+$/, "") || "/";
   return [
-    "/buscar",
-    "/mapa",
-    "/sectores",
     "/inicio",
     "/notificaciones",
     "/asistente",
@@ -30785,11 +30785,17 @@ function requiresSession(path) {
 }
 
 // src/domain/roles.ts
+var recursos = {
+  href: "/recursos-de-apoyo",
+  label: "Recursos de apoyo",
+  icon: "book"
+};
+var recursosCorto = { ...recursos, label: "Recursos" };
 var principal = {
   id: "principal",
   title: "",
   items: [
-    { href: "/buscar", label: "Buscar negocios", icon: "search" },
+    { href: "/", label: "Buscar negocios", icon: "search", also: ["/buscar"] },
     { href: "/mapa", label: "Mapa de emprendimientos", icon: "map" },
     { href: "/pedidos", label: "Mis compras", icon: "cart" },
     { href: "/solicitudes", label: "Mis reservas", icon: "calendar" },
@@ -30809,27 +30815,9 @@ var registrar = {
   icon: "wand"
 };
 var registrarPrimero = { ...registrar, label: "Registra tu emprendimiento" };
-var explorar = {
-  id: "explorar",
-  title: "Explorar",
-  items: [
-    { href: "/buscar", label: "Buscar negocios", icon: "search" },
-    { href: "/mapa", label: "Mapa de emprendimientos", icon: "map" }
-  ]
-};
-var explorarYComprar = {
-  ...explorar,
-  title: "Explorar y comprar",
-  items: [
-    ...explorar.items,
-    { href: "/pedidos", label: "Mis compras", icon: "cart" },
-    { href: "/solicitudes", label: "Mis reservas", icon: "calendar" },
-    { href: "/favoritos", label: "Favoritos", icon: "heart" }
-  ]
-};
 var canBuyRole = (role) => role === "cliente" || role === "emprendedor";
 function roleHome(_role) {
-  return "/buscar";
+  return "/";
 }
 function requiredRole(path) {
   const clean = path.replace(/\/+$/, "") || "/";
@@ -33384,6 +33372,12 @@ function fill(text2, name, municipality) {
 }
 
 // src/domain/studio.ts
+var SERVICE_DURATION = { min: 10, max: 480 };
+var MAX_CATALOG_PRICE = 1e9;
+var MAX_CATALOG_ITEMS = 60;
+function validServiceDuration(value) {
+  return typeof value === "number" && Number.isInteger(value) && value >= SERVICE_DURATION.min && value <= SERVICE_DURATION.max;
+}
 function generateContent(area, name, municipality, description = "") {
   const c = area.copy;
   const f = (t) => fill(t, name, municipality);
@@ -33506,8 +33500,8 @@ function isDesign(v) {
   ))
     return false;
   if (!validImage(v.logo) || !isContent(v.content)) return false;
-  if (!Array.isArray(v.products) || v.products.length > 60 || !v.products.every(
-    (p) => record(p) && short(p.id, 100) && short(p.name, 160) && short(p.description) && typeof p.price === "number" && Number.isFinite(p.price) && p.price >= 0 && p.price <= 1e9 && validImage(p.image) && (p.category === void 0 || short(p.category, 60)) && (p.gallery === void 0 || Array.isArray(p.gallery) && p.gallery.length <= 2 && p.gallery.every((g) => g !== "" && validImage(g))) && (p.details === void 0 || Array.isArray(p.details) && p.details.length <= 8 && p.details.every((d) => record(d) && short(d.label, 60) && short(d.value, 300))) && (p.duration === void 0 || typeof p.duration === "number" && Number.isInteger(p.duration) && p.duration >= 10 && p.duration <= 480)
+  if (!Array.isArray(v.products) || v.products.length > MAX_CATALOG_ITEMS || !v.products.every(
+    (p) => record(p) && short(p.id, 100) && short(p.name, 160) && short(p.description) && typeof p.price === "number" && Number.isFinite(p.price) && p.price >= 0 && p.price <= MAX_CATALOG_PRICE && validImage(p.image) && (p.category === void 0 || short(p.category, 60)) && (p.gallery === void 0 || Array.isArray(p.gallery) && p.gallery.length <= 2 && p.gallery.every((g) => g !== "" && validImage(g))) && (p.details === void 0 || Array.isArray(p.details) && p.details.length <= 8 && p.details.every((d) => record(d) && short(d.label, 60) && short(d.value, 300))) && (p.duration === void 0 || validServiceDuration(p.duration))
   ))
     return false;
   return new Set(v.products.map((p) => p.id)).size === v.products.length;
@@ -34960,14 +34954,33 @@ var groups = [
   ["hotel", "hospedaje", "hostal", "caba\xF1a", "alojamiento", "dormir", "habitacion", "posada"],
   ["playa", "turismo", "tour", "paseo", "excursion", "lancha", "isla"],
   ["medicina", "farmacia", "drogueria", "remedio", "medicamento"],
-  ["doctor", "medico", "salud", "consultorio", "odontologo", "dentista"],
+  [
+    "doctor",
+    "medico",
+    "salud",
+    "consultorio",
+    "consulta medica",
+    "servicio medico",
+    "clinica",
+    "ips"
+  ],
+  ["odontologo", "dentista", "odontologia", "muela", "diente", "ortodoncia"],
+  [
+    "aire acondicionado",
+    "aire",
+    "refrigeracion",
+    "climatizacion",
+    "minisplit",
+    "tecnico de aire",
+    "nevera"
+  ],
   ["perro", "gato", "mascota", "veterinaria", "concentrado", "peluqueria canina"],
   ["flor", "floristeria", "ramo", "arreglo floral", "detalle", "regalo"],
   ["regalo", "detalle", "ancheta", "desayuno sorpresa", "sorpresa"],
   ["fiesta", "evento", "decoracion", "sonido", "cumplea\xF1os", "boda", "quince", "globo"],
   ["foto", "fotografia", "fotografo", "video", "filmacion", "sesion"],
   ["clase", "curso", "educacion", "tutoria", "refuerzo", "taller", "capacitacion"],
-  ["plomero", "plomeria", "fuga", "tuberia"],
+  ["plomero", "plomeria", "fontanero", "fuga", "tuberia", "sanitario"],
   ["electricista", "electricidad", "electrico", "instalacion electrica"],
   ["cemento", "ferreteria", "construccion", "material", "bloque", "varilla"],
   ["pintura", "pintor", "ferreteria"],
@@ -34997,8 +35010,30 @@ function trigrams(word) {
   for (let i = 0; i < w.length - 2; i++) set.add(w.slice(i, i + 3));
   return set;
 }
+function phonetic(word) {
+  return plain(word).replace(/ch/g, "1").replace(/h/g, "").replace(/qu/g, "k").replace(/c([eiy])/g, "s$1").replace(/c/g, "k").replace(/z/g, "s").replace(/g([ei])/g, "j$1").replace(/ll/g, "y").replace(/v/g, "b").replace(/w/g, "u").replace(/(.)\1+/g, "$1");
+}
+function editDistance(a, b) {
+  if (a === b) return 0;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++)
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function sameWord(a, b) {
+  const pa = phonetic(a), pb = phonetic(b);
+  if (pa === pb) return pa.length >= 3;
+  const shorter = Math.min(pa.length, pb.length);
+  if (shorter < 5 || Math.abs(pa.length - pb.length) > 2) return false;
+  return editDistance(pa, pb) <= (shorter >= 8 ? 2 : 1);
+}
 function similarity(a, b) {
   if (a === b) return 1;
+  if (sameWord(a, b)) return 0.9;
   const ta = trigrams(a), tb = trigrams(b);
   let common = 0;
   for (const t of ta) if (tb.has(t)) common++;
@@ -35205,10 +35240,12 @@ function expandTerm(k, term) {
   if (k.index.has(term)) put(term, 1);
   for (const syn of synonymsOf(term))
     for (const part of syn.split(" ")) if (k.index.has(part)) put(part, 0.75);
-  if (term.length >= 4)
+  if (term.length >= 3)
     for (const w of k.vocab) {
       if (out.has(w)) continue;
-      if (w.length >= 4 && (w.startsWith(term) || term.startsWith(w))) put(w, 0.8);
+      if (sameWord(w, term)) put(w, 0.85);
+      else if (term.length < 4) continue;
+      else if (w.length >= 4 && (w.startsWith(term) || term.startsWith(w))) put(w, 0.8);
       else if (term.length >= 5 && Math.abs(w.length - term.length) <= 2 && similarity(w, term) >= 0.62)
         put(w, 0.6);
     }
@@ -36452,6 +36489,220 @@ var securityHeaders = {
 };
 var strictTransportSecurity = "max-age=31536000; includeSubDomains";
 
+// server/routes/seguimiento.ts
+var import_express8 = __toESM(require_express2(), 1);
+
+// src/domain/operations-dashboard.ts
+var OPERATIONS_PATH = "/admin/seguimiento";
+var trafficPages = {
+  "/ingresar": "Ingreso",
+  "/buscar": "Buscar negocios",
+  "/tienda": "P\xE1ginas de negocios",
+  "/mapa": "Mapa",
+  "/recursos-de-apoyo": "Recursos de apoyo",
+  "/registro-negocio": "Registro de negocios",
+  "/panel/configurar": "Registro de negocios",
+  "/carrito": "Carrito"
+};
+function trafficPage(value) {
+  if (typeof value !== "string") return null;
+  const path = value.replace(/\/+$/, "");
+  return Object.hasOwn(trafficPages, path) ? path : null;
+}
+
+// server/routes/seguimiento.ts
+function operationsAccess(env2) {
+  const owner = (env2.OPERATIONS_OWNER_EMAIL ?? "admin@demo.sucreia.local").trim().toLowerCase();
+  return (user) => !!owner && user?.role === "admin" && user.email.toLowerCase() === owner;
+}
+var dayMs = 864e5;
+var bogotaDay = (daysAgo = 0) => new Date(Date.now() - 5 * 36e5 - daysAgo * dayMs).toISOString().slice(0, 10);
+function siteTrafficRoutes(db2) {
+  const router = (0, import_express8.Router)();
+  const limit = attemptLimiter(240);
+  let prunedDay = "";
+  router.post("/vista", async (req, res) => {
+    if (currentUser(res)?.role === "admin") return res.status(204).end();
+    const page = trafficPage(req.body?.page);
+    if (!page) throw new HttpError(400, "P\xE1gina fuera del seguimiento.");
+    limit(req.ip ?? "sin-ip");
+    const day = bogotaDay();
+    if (prunedDay !== day) {
+      await db2.prepare("DELETE FROM site_traffic WHERE day < ?").run(bogotaDay(89));
+      prunedDay = day;
+    }
+    await db2.prepare(
+      `INSERT INTO site_traffic (day, page, views) VALUES (?, ?, 1)
+       ON CONFLICT (day, page) DO UPDATE SET views = site_traffic.views + 1`
+    ).run(day, page);
+    res.status(204).end();
+  });
+  return router;
+}
+var initial = {
+  settings: {
+    sms: { credits: 2049, signaturePending: true },
+    hosting: { amount: 58900, renewal: "2026-12-24" },
+    ecommerce: { amount: 15900, renewal: "2026-12-24" }
+  },
+  recordedAt: { sms: "2026-12-03", hosting: "2026-12-03", ecommerce: "2026-12-03" }
+};
+async function loadSettings(db2) {
+  const row = await db2.prepare("SELECT payload FROM operations_settings WHERE id = 1").get();
+  return row ? JSON.parse(row.payload) : initial;
+}
+var object = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+var nonnegative = (v) => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
+function validDate(value) {
+  if (typeof value !== "string" || !/^20\d{2}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = /* @__PURE__ */ new Date(value + "T00:00:00Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().startsWith(value);
+}
+function subscription(value, plan) {
+  const { amount, renewal } = object(value);
+  if (!nonnegative(amount) || amount > 1e8 || !validDate(renewal))
+    throw new HttpError(400, `Revisa el importe en pesos y la fecha de renovaci\xF3n de ${plan}.`);
+  return { amount, renewal };
+}
+function readSettings(value) {
+  const payload = object(value);
+  const { credits, signaturePending } = object(payload.sms);
+  if (!nonnegative(credits) || credits > 1e9 || typeof signaturePending !== "boolean")
+    throw new HttpError(
+      400,
+      "Escribe el saldo de Onurix en cr\xE9ditos enteros y revisa la firma SMS."
+    );
+  return {
+    sms: { credits, signaturePending },
+    hosting: subscription(payload.hosting, "Unlimited Web Hosting"),
+    ecommerce: subscription(payload.ecommerce, "Ecommerce Growth")
+  };
+}
+function cached(load) {
+  let until = 0;
+  let request;
+  return () => {
+    if (!request || Date.now() >= until) {
+      until = Date.now() + 12e4;
+      request = load();
+    }
+    return request;
+  };
+}
+function quota(value) {
+  const { used, limit, resets_at: resetsAt } = object(value);
+  if (!nonnegative(used) || limit !== null && !nonnegative(limit)) return null;
+  return {
+    used,
+    limit,
+    resetsAt: typeof resetsAt === "string" && Number.isFinite(Date.parse(resetsAt)) ? resetsAt : null
+  };
+}
+function operationsRoutes(db2, canView, env2, doFetch) {
+  const router = (0, import_express8.Router)();
+  const emailKey = env2.RESEND_USAGE_KEY?.trim() || env2.RESEND_API_KEY?.trim();
+  const smsClient = env2.OPERATIONS_ONURIX_CLIENT?.trim();
+  const smsKey = env2.OPERATIONS_ONURIX_KEY?.trim();
+  const smsConfigured = !!smsClient && /^\d+$/.test(smsClient) && !!smsKey;
+  const configuredLimit = Number(env2.OPERATIONS_DATABASE_LIMIT_MB ?? 500);
+  const limitBytes = (Number.isFinite(configuredLimit) && configuredLimit > 0 ? configuredLimit : 500) * 1024 ** 2;
+  async function providerJson(url, headers = {}) {
+    const response = await doFetch(url, {
+      headers: { Accept: "application/json", ...headers },
+      signal: AbortSignal.timeout(5e3),
+      redirect: "error"
+    });
+    if (!response.ok) throw new Error("Proveedor no disponible.");
+    return object(await response.json());
+  }
+  const liveSms = cached(async () => {
+    if (!smsConfigured) return null;
+    try {
+      const url = new URL("https://www.onurix.com/api/v1/balance");
+      url.search = new URLSearchParams({ client: smsClient, key: smsKey }).toString();
+      const data = await providerJson(url);
+      const payload = object(data.data);
+      const raw = data.balance ?? data.credits ?? payload.balance ?? payload.credits;
+      const credits = typeof raw === "string" && /^\d+$/.test(raw) ? Number(raw) : raw;
+      if (data.error || !nonnegative(credits)) return null;
+      return { credits, checkedAt: (/* @__PURE__ */ new Date()).toISOString() };
+    } catch {
+      return null;
+    }
+  });
+  const liveEmail = cached(async () => {
+    if (!emailKey) return { state: "setup" };
+    try {
+      const data = await providerJson("https://api.resend.com/usage", {
+        Authorization: `Bearer ${emailKey}`
+      });
+      const emails = object(data.emails);
+      const daily = quota(emails.daily);
+      const monthly = quota(emails.monthly);
+      if (daily && monthly)
+        return { state: "live", daily, monthly, checkedAt: (/* @__PURE__ */ new Date()).toISOString() };
+    } catch {
+    }
+    return { state: "unavailable" };
+  });
+  const databaseSize = cached(async () => {
+    if (db2.dialect !== "postgres") return null;
+    try {
+      const row = await db2.prepare("SELECT pg_database_size(current_database()) AS bytes").get();
+      const bytes = Number(row?.bytes);
+      return nonnegative(bytes) ? bytes : null;
+    } catch {
+      return null;
+    }
+  });
+  router.get("/acceso", (_req, res) => res.json({ allowed: canView(currentUser(res)) }));
+  router.use(
+    (_req, res, next) => canView(currentUser(res)) ? next() : next(new HttpError(404, "Ruta de la API no encontrada."))
+  );
+  router.get("/", async (_req, res) => {
+    const today2 = bogotaDay();
+    const [stored, traffic, sms, email, usedBytes] = await Promise.all([
+      loadSettings(db2),
+      db2.prepare(
+        "SELECT day, page, views FROM site_traffic WHERE day >= ? AND day <= ? ORDER BY day, page"
+      ).all(bogotaDay(29), today2),
+      liveSms(),
+      liveEmail(),
+      databaseSize()
+    ]);
+    const result = {
+      ...stored,
+      today: today2,
+      traffic,
+      sms: sms ? { state: "live", ...sms } : {
+        state: smsConfigured ? "unavailable" : "manual",
+        credits: stored.settings.sms.credits,
+        checkedAt: stored.recordedAt.sms
+      },
+      email,
+      database: { usedBytes, limitBytes }
+    };
+    res.json(result);
+  });
+  router.put("/configuracion", async (req, res) => {
+    const settings2 = readSettings(req.body);
+    await db2.transaction(async (tx) => {
+      const { settings: previous, recordedAt: dates } = await loadSettings(tx);
+      const recordedAt = { ...dates };
+      for (const key of ["sms", "hosting", "ecommerce"]) {
+        if (JSON.stringify(previous[key]) !== JSON.stringify(settings2[key]))
+          recordedAt[key] = bogotaDay();
+      }
+      await tx.prepare(
+        `INSERT INTO operations_settings (id, payload) VALUES (1, ?)
+         ON CONFLICT (id) DO UPDATE SET payload = excluded.payload`
+      ).run(JSON.stringify({ settings: settings2, recordedAt }));
+    });
+    res.status(204).end();
+  });
+  return router;
+}
+
 // server/app.ts
 function sameOrigin(req, _res, next) {
   if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
@@ -36474,10 +36725,13 @@ function createApp({
   loginLimit,
   trustProxy = false,
   google,
-  googleFetch
+  googleFetch,
+  operationsEnv = process.env,
+  operationsFetch = fetch
 }) {
   if (localMail && mail2) throw new Error("Elige correo local o SMTP, no ambos.");
-  const app = (0, import_express8.default)();
+  const app = (0, import_express9.default)();
+  const canViewOperations = operationsAccess(operationsEnv);
   app.disable("x-powered-by");
   app.set(
     "trust proxy",
@@ -36488,8 +36742,8 @@ function createApp({
     if (secureCookies) res.setHeader("Strict-Transport-Security", strictTransportSecurity);
     next();
   });
-  const api = import_express8.default.Router();
-  api.use(import_express8.default.json({ limit: "13mb" }));
+  const api = import_express9.default.Router();
+  api.use(import_express9.default.json({ limit: "13mb" }));
   api.use(sameOrigin);
   api.use(loadUser(db2));
   api.use((_req, res, next) => {
@@ -36573,6 +36827,8 @@ function createApp({
   api.use("/imagenes", imageRoutes(images));
   api.use("/asistente", assistantRoutes(db2, brain));
   api.use("/mis-tiendas", ownerStoreRoutes(db2, images));
+  api.use("/trafico", siteTrafficRoutes(db2));
+  api.use("/seguimiento", operationsRoutes(db2, canViewOperations, operationsEnv, operationsFetch));
   api.use((_req, _res, next) => next(new HttpError(404, "Ruta de la API no encontrada.")));
   api.use(errorHandler);
   app.use("/api", api);
@@ -36582,24 +36838,35 @@ function createApp({
       else next();
     });
     app.use(loadUser(db2), async (req, res, next) => {
+      let decodedPath;
+      try {
+        decodedPath = decodeURIComponent(req.path).replace(/\/+/g, "/").toLowerCase();
+      } catch {
+        return res.status(400).end();
+      }
+      if (decodedPath === OPERATIONS_PATH || decodedPath.startsWith(OPERATIONS_PATH + "/")) {
+        res.setHeader("Cache-Control", "private, no-store");
+        if (!canViewOperations(currentUser(res)))
+          return res.status(404).sendFile(join3(staticDir2, "404.html"), { dotfiles: "allow" });
+      }
       if (["GET", "HEAD"].includes(req.method) && req.path === "/") {
         const user2 = currentUser(res);
-        if (!user2) return res.redirect(302, "/ingresar/");
-        const firstBusiness = user2.role === "emprendedor" && !await db2.prepare("SELECT 1 AS ok FROM stores WHERE owner_id=? LIMIT 1").get(user2.id);
-        return res.redirect(302, firstBusiness ? "/panel/configurar/" : "/buscar/");
+        const firstBusiness = user2?.role === "emprendedor" && !await db2.prepare("SELECT 1 AS ok FROM stores WHERE owner_id=? LIMIT 1").get(user2.id);
+        if (firstBusiness) return res.redirect(302, "/panel/configurar/");
+        return next();
       }
       const isFile = /\.[a-z0-9]+$/i.test(req.path);
       if (!["GET", "HEAD"].includes(req.method) || isFile || !requiresSession(req.path))
         return next();
       const user = currentUser(res);
       if (user && requiredRole(req.path) === "admin" && user.role !== "admin")
-        return res.redirect(302, `${roleHome(user.role)}/`);
+        return res.redirect(302, roleHome(user.role).replace(/\/?$/, "/"));
       if (user) return next();
       const url = new URL(req.originalUrl, "http://sucreia.local");
       const volver = returnTarget(url.pathname, url.pathname + url.search);
       res.redirect(302, `/ingresar/?volver=${encodeURIComponent(volver)}`);
     });
-    app.use(import_express8.default.static(staticDir2, { extensions: ["html"], dotfiles: "allow" }));
+    app.use(import_express9.default.static(staticDir2, { extensions: ["html"], dotfiles: "allow" }));
     app.use((_req, res) => {
       res.status(404).sendFile(join3(staticDir2, "404.html"), { dotfiles: "allow" });
     });

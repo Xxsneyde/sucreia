@@ -1,0 +1,1 @@
+import{dt as e}from"./_Lun8v-e.js";import{t}from"./DBG_0lLs.js";var n=e(null),r=e(``);function i(){return{reason:n,back:r,close:()=>n.value=null}}function a(e,i){return t().user?!0:(r.value=i??(typeof window>`u`?`/`:window.location.pathname+window.location.search+window.location.hash),n.value=e,!1)}export{i as n,a as t};

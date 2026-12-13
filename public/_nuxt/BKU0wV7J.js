@@ -1,0 +1,1 @@
+import{S as e}from"#entry";import{J as t,M as n,P as r,it as i,w as a}from"./_Lun8v-e.js";import{t as o}from"./DSb6dxJj.js";import{t as s}from"./CJDJPkps.js";var c=r({__name:`configuracion`,setup(r){return e({title:`Mi negocio`}),(e,r)=>(t(),a(o,null,{default:i(()=>[n(s)]),_:1}))}});export{c as default};

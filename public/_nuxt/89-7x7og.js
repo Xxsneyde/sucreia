@@ -1,0 +1,1 @@
+import{l as e,s as t}from"./Ckf4e--v.js";import{t as n}from"./DBG_0lLs.js";import{_ as r}from"#entry";var i=t(async t=>{let i=n();if(await i.load(),!i.user)return e({path:`/ingresar`,query:{volver:r(t.path,t.fullPath,window.location)}},{replace:!0})});export{i as default};

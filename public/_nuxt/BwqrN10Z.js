@@ -1,0 +1,1 @@
+import{pt as e}from"./_Lun8v-e.js";var t=e(null),n,r=1;function i(e,i=5e3){t.value={...e,id:r++},clearTimeout(n),n=setTimeout(()=>t.value=null,i)}function a(){return{current:t,success:(e,t)=>i({title:e,text:t,tone:`success`}),info:(e,t)=>i({title:e,text:t,tone:`info`}),close(){clearTimeout(n),t.value=null}}}export{a as t};

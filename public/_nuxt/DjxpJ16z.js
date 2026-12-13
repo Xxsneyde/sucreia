@@ -1,0 +1,1 @@
+import{S as e}from"#entry";import{J as t,P as n,w as r}from"./_Lun8v-e.js";import{t as i}from"./B5J3Ibi0.js";var a=n({__name:`solicitudes`,setup(n){return e({title:`Mis reservas`}),(e,n)=>(t(),r(i,{kind:`solicitudes`}))}});export{a as default};
