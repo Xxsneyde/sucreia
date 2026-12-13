@@ -21,6 +21,7 @@ import {
   type PqrsKind,
 } from '@/domain/platform';
 import PqrsThread from '@/components/sucre/PqrsThread.vue';
+import { prepareAttachment } from '@/components/images/files';
 // Peticiones, quejas, reclamos y sugerencias: enviar una solicitud y seguir sus respuestas.
 // La administración responde desde /admin/pqrs; cada respuesta llega como notificación.
 interface Attachment {
@@ -74,39 +75,41 @@ const kinds: Record<PqrsKind, { icon: unknown; help: string }> = {
 const file = ref<Attachment | null>(null);
 const replyFiles = reactive<Record<string, Attachment | null>>({});
 const fileError = ref('');
+const readingFile = ref(false);
 const accept = pqrsFileMimes.join(',');
 const size = (bytes: number) =>
   bytes > 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.ceil(bytes / 1024)} KB`;
-function readFile(input: HTMLInputElement): Promise<Attachment | null> {
+async function readFile(input: HTMLInputElement, setError: (text: string) => void) {
   const picked = input.files?.[0];
   input.value = '';
-  fileError.value = '';
-  if (!picked) return Promise.resolve(null);
+  if (!picked || readingFile.value) return null;
+  setError('');
   if (!(pqrsFileMimes as readonly string[]).includes(picked.type)) {
-    fileError.value = 'Adjunta una foto (JPG, PNG o WEBP) o un PDF.';
-    return Promise.resolve(null);
+    setError('Adjunta una foto (JPG, PNG o WebP) o un PDF.');
+    return null;
   }
-  if (picked.size > 5 * 1024 * 1024) {
-    fileError.value = 'El archivo supera los 5 MB.';
-    return Promise.resolve(null);
+  readingFile.value = true;
+  try {
+    return await prepareAttachment(picked, 5 * 1024 * 1024);
+  } catch (error) {
+    setError((error as Error).message);
+    return null;
+  } finally {
+    readingFile.value = false;
   }
-  return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = () =>
-      resolve({ name: picked.name, data: String(reader.result), size: picked.size });
-    reader.onerror = () => {
-      fileError.value = 'No pudimos leer el archivo.';
-      resolve(null);
-    };
-    reader.readAsDataURL(picked);
-  });
 }
 async function pick(event: Event) {
-  const picked = await readFile(event.target as HTMLInputElement);
+  const picked = await readFile(
+    event.target as HTMLInputElement,
+    (text) => (fileError.value = text),
+  );
   if (picked) file.value = picked;
 }
 async function pickReply(id: string, event: Event) {
-  const picked = await readFile(event.target as HTMLInputElement);
+  const picked = await readFile(
+    event.target as HTMLInputElement,
+    (text) => (replyNotice[id] = text),
+  );
   if (picked) replyFiles[id] = picked;
 }
 const day = (iso: string) =>
@@ -114,6 +117,7 @@ const day = (iso: string) =>
     new Date(iso),
   );
 async function submit() {
+  if (readingFile.value) return;
   busy.value = true;
   try {
     const created = await api<{ id: string }>('POST', '/plataforma/pqrs', {
@@ -132,6 +136,7 @@ async function submit() {
   }
 }
 async function reply(c: PqrsCase) {
+  if (readingFile.value) return;
   const body = (replies[c.id] ?? '').trim();
   if (!body) {
     replyNotice[c.id] = 'Escribe tu mensaje.';
@@ -202,12 +207,17 @@ async function reply(c: PqrsCase) {
           </div>
           <label v-else class="pq-pick">
             <Paperclip :size="17" aria-hidden="true" /> Elegir foto o PDF
-            <input type="file" :accept="accept" @change="pick" />
+            <input type="file" :accept="accept" :disabled="readingFile" @change="pick" />
           </label>
-          <span class="field-help">Foto (JPG, PNG o WEBP) o PDF, hasta 5 MB.</span>
+          <span class="field-help"
+            >Las fotos se optimizan automáticamente. Los PDF admiten hasta 5 MB.</span
+          >
+          <p v-if="readingFile" class="small" role="status">Preparando archivo…</p>
           <p v-if="fileError" class="field-error" role="alert">{{ fileError }}</p>
         </div>
-        <button class="sx-btn sx-btn--navy pq-send" :disabled="busy">Enviar solicitud</button>
+        <button class="sx-btn sx-btn--navy pq-send" :disabled="busy || readingFile">
+          Enviar solicitud
+        </button>
       </form>
       <p v-if="notice" role="status" class="notice">{{ notice }}</p>
     </article>
@@ -264,9 +274,14 @@ async function reply(c: PqrsCase) {
             </div>
             <label v-else class="pq-pick pq-pick--sm">
               <Paperclip :size="15" aria-hidden="true" /> Adjuntar foto o PDF
-              <input type="file" :accept="accept" @change="pickReply(c.id, $event)" />
+              <input
+                type="file"
+                :accept="accept"
+                :disabled="readingFile"
+                @change="pickReply(c.id, $event)"
+              />
             </label>
-            <button class="sx-btn sx-btn--sm" :disabled="sending === c.id">
+            <button class="sx-btn sx-btn--sm" :disabled="sending === c.id || readingFile">
               {{ sending === c.id ? 'Enviando…' : 'Enviar' }}
             </button>
             <p v-if="replyNotice[c.id]" class="small" role="status">{{ replyNotice[c.id] }}</p>

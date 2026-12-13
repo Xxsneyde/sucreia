@@ -12,10 +12,14 @@ import {
   unpublish,
 } from '../server/stores.ts';
 import { createDesign, publishProject, toBusiness } from '../src/domain/studio.ts';
-test('portada, acceso, tiendas y páginas informativas no requieren sesión; todo lo demás sí', async () => {
+test('portada, buscar, mapa, sectores, acceso, tiendas e informativas son públicas; lo demás pide sesión', async () => {
   for (const path of [
     '/',
+    '/buscar/',
+    '/mapa/',
+    '/sectores',
     '/ingresar',
+    '/login',
     '/recuperar',
     '/tienda',
     '/emprender',
@@ -27,9 +31,6 @@ test('portada, acceso, tiendas y páginas informativas no requieren sesión; tod
   ])
     assert.equal(requiresSession(path), false, path);
   for (const path of [
-    '/buscar/',
-    '/mapa/',
-    '/sectores',
     '/registro-negocio',
     '/inicio',
     '/panel/',

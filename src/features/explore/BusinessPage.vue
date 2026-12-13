@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
   ArrowLeft,
   BadgePercent,
-  Bot,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
@@ -35,12 +34,12 @@ import { canBuyRole } from '@/domain/roles';
 import { socialUrl, thumbnail, type StoreDesign, type StoreProduct } from '@/domain/studio';
 import { rankByRating, weekSummary, type CommerceStore } from '@/domain/platform';
 import { currency, whatsappUrl } from '@/domain/rules';
+import { requireAccount } from '@/lib/auth-prompt';
+import { useAssistant } from '@/lib/assistant';
 import { bestPercent, discounted, discountFor, discountPercent } from '@/domain/offers';
 import { sectorFor, sentenceCase, subregionFor } from '@/domain/sectors';
-import type { BrainContext, Reply } from '@/domain/brain/types';
 import EmptyState from '@/components/EmptyState.vue';
 import StarRating from '@/components/sucre/StarRating.vue';
-import ChatCard from '@/components/sucre/ChatCard.vue';
 import SxModal from '@/components/sucre/SxModal.vue';
 import VerifiedBadge from '@/components/sucre/VerifiedBadge.vue';
 import ShareMenu from '@/components/sucre/ShareMenu.vue';
@@ -62,7 +61,7 @@ const meta = ref<CommerceStore | null>(null);
 const loading = ref(true);
 const loadError = ref('');
 const notice = ref('');
-type Tab = 'inicio' | 'productos' | 'resenas' | 'ubicacion' | 'bot';
+type Tab = 'inicio' | 'productos' | 'resenas' | 'ubicacion';
 const tab = ref<Tab>('inicio');
 const group = ref('');
 const quantities = ref<Record<string, number>>({});
@@ -95,7 +94,9 @@ onMounted(() => {
   mounted.value = true;
   id.value = query('id');
   const view = query('ver');
-  if (view === 'bot' || view === 'productos' || view === 'resenas') tab.value = view;
+  if (view === 'productos' || view === 'resenas') tab.value = view;
+  // «Preguntar» en la tarjeta del negocio: abre el asistente de este negocio.
+  if (view === 'bot') openAssistant.value = true;
   openProduct.value = query('producto');
   if (id.value) void load();
   else loading.value = false;
@@ -268,10 +269,7 @@ function blocked() {
 function act(p: StoreProduct, quantity?: number) {
   api('POST', `/plataforma/negocios/${id.value}/visita`, { productId: p.id }).catch(() => {});
   if (blocked()) return;
-  if (!session.user) {
-    void router.push(login.value);
-    return;
-  }
+  if (!requireAccount(design.value?.mode === 'products' ? 'comprar' : requestReason.value)) return;
   if (design.value?.mode !== 'products') {
     sheet.value = null;
     startRequest(p);
@@ -299,8 +297,19 @@ function act(p: StoreProduct, quantity?: number) {
   }
 }
 const sheet = ref<StoreProduct | null>(null);
-/** Clic en un botón de WhatsApp: cuenta como interacción en el panel del negocio. */
-function whatsappClick() {
+/** Reservar o cotizar: qué se le dice a quien aún no tiene cuenta. */
+const requestReason = computed(() =>
+  design.value?.mode === 'booking' ? ('reservar' as const) : ('cotizar' as const),
+);
+/**
+ * Clic en un botón de WhatsApp: sin cuenta se pide registrarse primero; con cuenta, cuenta como
+ * interacción en el panel del negocio.
+ */
+function whatsappClick(e?: Event) {
+  if (!requireAccount('whatsapp')) {
+    e?.preventDefault();
+    return;
+  }
   api('POST', `/plataforma/negocios/${id.value}/whatsapp`).catch(() => {});
 }
 function showProduct(p: StoreProduct) {
@@ -326,10 +335,7 @@ const payment = ref<'cash' | 'transfer'>('cash');
 const requestKey = ref('');
 function startRequest(p?: StoreProduct) {
   if (blocked()) return;
-  if (!session.user) {
-    void router.push(login.value);
-    return;
-  }
+  if (!requireAccount(requestReason.value)) return;
   service.value = p?.id || design.value?.products[0]?.id || '';
   detail.value = p?.name || '';
   requestKey.value = crypto.randomUUID();
@@ -398,10 +404,7 @@ async function sendRequest() {
 }
 async function toggleFavorite() {
   if (blocked()) return;
-  if (!session.user) {
-    await router.push(login.value);
-    return;
-  }
+  if (!requireAccount('favoritos')) return;
   try {
     await platform.run('POST', `/favoritos/${id.value}`);
   } catch (e) {
@@ -417,16 +420,18 @@ const shareUrl = computed(() => {
   url.searchParams.set('id', id.value);
   return url.href;
 });
-let assistantContext: BrainContext = {};
-async function ask(question: string): Promise<Reply> {
-  const result = await api<{ reply: Reply; context: BrainContext }>('POST', '/asistente', {
-    question,
-    store: id.value,
-    context: assistantContext,
-  });
-  assistantContext = result.context;
-  return result.reply;
-}
+// El asistente flotante queda configurado para este negocio mientras se ve su página.
+const assistant = useAssistant();
+/** ?ver=bot («Preguntar» en la tarjeta): abrir el asistente cuando cargue el negocio. */
+const openAssistant = ref(false);
+watch([design, openAssistant], ([d]) => {
+  assistant.setStore(d ? { id: id.value, name: d.name, whatsapp: d.whatsapp, mode: d.mode } : null);
+  if (d && openAssistant.value) {
+    assistant.open.value = true;
+    openAssistant.value = false;
+  }
+});
+onBeforeUnmount(() => assistant.setStore(null));
 const ago = (iso: string) => {
   const days = Math.round((Date.now() - Date.parse(iso)) / 86_400_000);
   const rtf = new Intl.RelativeTimeFormat('es', { numeric: 'auto' });
@@ -470,12 +475,6 @@ const tabs = computed(() => [
   },
   { id: 'resenas' as const, label: `Reseñas (${meta.value?.reviewCount ?? 0})`, icon: Star },
   { id: 'ubicacion' as const, label: 'Ubicación', icon: MapPin },
-  { id: 'bot' as const, label: 'Bot del negocio', icon: Bot },
-]);
-const assistantBullets = computed(() => [
-  'Catálogo y precios',
-  design.value?.mode === 'products' ? 'Pedidos personalizados' : 'Reservas y cotizaciones',
-  'Disponibilidad y tiempos de entrega',
 ]);
 </script>
 
@@ -584,7 +583,7 @@ const assistantBullets = computed(() => [
                 :href="whatsappUrl(design.whatsapp, design.name) || undefined"
                 target="_blank"
                 rel="noopener"
-                @click="whatsappClick"
+                @click="whatsappClick($event)"
                 >Escribir por WhatsApp</a
               >
             </div>
@@ -633,12 +632,19 @@ const assistantBullets = computed(() => [
             </div>
           </section>
           <section class="sx-card">
-            <div class="sx-head">
+            <div class="sx-head bp-catalog-head">
               <h2>
                 {{ design.mode === 'products' ? 'Productos destacados' : 'Servicios destacados' }}
               </h2>
-              <button type="button" class="sx-link" @click="tab = 'productos'">
-                Ver todo <ChevronRight :size="16" />
+              <button
+                type="button"
+                class="sx-link"
+                @click="
+                  group = '';
+                  tab = 'productos';
+                "
+              >
+                Ver catálogo completo ({{ design.products.length }}) <ChevronRight :size="16" />
               </button>
             </div>
             <div class="bp-featured">
@@ -659,33 +665,34 @@ const assistantBullets = computed(() => [
                     >{{ 1 + p.gallery.length }} fotos</span
                   >
                 </button>
-                <h3>
-                  <button type="button" class="bp-open-name" @click="showProduct(p)">
-                    {{ sentenceCase(p.name) }}
-                  </button>
-                </h3>
-                <p v-if="productRating(p.id)" class="bp-prating">
-                  <Star :size="13" fill="currentColor" />
-                  {{ productRating(p.id)!.rating.toFixed(1) }}
-                  <span class="muted">({{ productRating(p.id)!.count }})</span>
-                </p>
-                <p v-if="p.description">{{ p.description }}</p>
-                <div class="bp-mini-foot">
-                  <span class="bp-prices"
-                    ><strong>{{
-                      p.price ? currency(discounted(p.price, offFor(p.id))) : 'A convenir'
-                    }}</strong
-                    ><s v-if="offFor(p.id) && p.price">{{ currency(p.price) }}</s></span
-                  >
-                  <button
-                    type="button"
-                    class="bp-cart"
-                    :aria-label="`${actionLabel} ${p.name}`"
-                    @click="act(p)"
-                  >
-                    <ShoppingCart v-if="design.mode === 'products'" :size="18" />
-                    <CalendarDays v-else :size="18" />
-                  </button>
+                <div class="bp-product-body">
+                  <h3>
+                    <button type="button" class="bp-open-name" @click="showProduct(p)">
+                      {{ sentenceCase(p.name) }}
+                    </button>
+                  </h3>
+                  <p v-if="productRating(p.id)" class="bp-prating">
+                    <Star :size="13" fill="currentColor" />
+                    {{ productRating(p.id)!.rating.toFixed(1) }}
+                    <span class="muted">({{ productRating(p.id)!.count }})</span>
+                  </p>
+                  <div class="bp-mini-foot">
+                    <span class="bp-prices"
+                      ><strong class="bp-price">{{
+                        p.price ? currency(discounted(p.price, offFor(p.id))) : 'A convenir'
+                      }}</strong
+                      ><s v-if="offFor(p.id) && p.price">{{ currency(p.price) }}</s></span
+                    >
+                    <button
+                      type="button"
+                      class="bp-cart"
+                      :aria-label="`${actionLabel} ${p.name}`"
+                      @click="act(p)"
+                    >
+                      <ShoppingCart v-if="design.mode === 'products'" :size="18" />
+                      <CalendarDays v-else :size="18" />
+                    </button>
+                  </div>
                 </div>
               </article>
             </div>
@@ -843,7 +850,6 @@ const assistantBullets = computed(() => [
                   {{ productRating(p.id)!.rating.toFixed(1) }}
                   <span class="muted">({{ productRating(p.id)!.count }})</span>
                 </p>
-                <p v-if="p.description" class="small muted">{{ p.description }}</p>
                 <p class="bp-prices">
                   <strong class="bp-price">{{
                     p.price ? currency(discounted(p.price, offFor(p.id))) : 'A convenir'
@@ -970,16 +976,6 @@ const assistantBullets = computed(() => [
             >Ver en mapa</a
           >
         </section>
-
-        <ChatCard
-          v-else
-          :title="`Asistente de ${design.name}`"
-          :greeting="`¡Hola! 👋 Soy el asistente virtual de ${design.name}. ¿En qué puedo ayudarte?`"
-          intro="Puedo ayudarte con:"
-          :bullets="assistantBullets"
-          :ask="ask"
-          note="Responde con la información publicada por el negocio; confirma los detalles directamente con él."
-        />
       </div>
 
       <aside class="bp-side">
@@ -997,7 +993,7 @@ const assistantBullets = computed(() => [
               :href="whatsappUrl(design.whatsapp, design.name) || undefined"
               target="_blank"
               rel="noopener"
-              @click="whatsappClick"
+              @click="whatsappClick($event)"
               >Contactar</a
             >
           </div>
@@ -1046,14 +1042,6 @@ const assistantBullets = computed(() => [
             {{ design.mode === 'booking' ? 'Reservar ahora' : 'Solicitar cotización' }}
           </button>
         </section>
-        <ChatCard
-          v-if="tab !== 'bot'"
-          :title="`Asistente de ${design.name}`"
-          :greeting="`¡Hola! 👋 Soy el asistente virtual de ${design.name}. ¿En qué puedo ayudarte?`"
-          intro="Puedo ayudarte con:"
-          :bullets="assistantBullets"
-          :ask="ask"
-        />
       </aside>
     </div>
 
@@ -1285,6 +1273,7 @@ const assistantBullets = computed(() => [
 .bp-prices {
   flex-wrap: wrap;
   align-items: baseline;
+  justify-content: center;
   gap: 6px;
   margin: 0;
   display: inline-flex;
@@ -1491,51 +1480,56 @@ const assistantBullets = computed(() => [
   background: var(--green);
   width: 18px;
 }
-.bp-featured {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  display: grid;
+.bp-catalog-head {
+  flex-wrap: wrap;
+  gap: 8px 14px;
 }
-.bp-mini {
+.bp-featured,
+.bp-products {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.bp-mini,
+.bp-product {
+  flex: 0 1 222px;
+  min-width: 0;
   background: #fff;
   border: 1px solid #e6edf6;
   border-radius: 14px;
-  gap: 6px;
-  padding-bottom: 10px;
+  grid-template-rows: auto 1fr;
   display: grid;
   overflow: hidden;
 }
-.bp-mini img {
-  aspect-ratio: 16/9;
+.bp-open img {
+  display: block;
+  aspect-ratio: 16 / 10;
   object-fit: cover;
   background: var(--bg);
   width: 100%;
 }
-.bp-mini img.art,
-.bp-product img.art {
+.bp-open img.art {
   object-fit: contain;
   padding: 8px;
 }
-.bp-mini h3 {
-  padding: 0 10px;
-  font-size: 13.5px;
-  font-weight: 600;
-}
 .bp-mini-foot {
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
-  padding: 0 10px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
   display: flex;
 }
-.bp-mini-foot strong,
 .bp-price {
   color: var(--ink);
   font-size: 15px;
 }
 .bp-cart {
   border: 1.5px solid var(--green);
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
+  flex: none;
   color: var(--green-dark);
   border-radius: 10px;
   place-items: center;
@@ -1644,26 +1638,6 @@ const assistantBullets = computed(() => [
   background: var(--green-soft);
   color: var(--green-dark);
 }
-.bp-products {
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 14px;
-  display: grid;
-}
-.bp-product {
-  background: #fff;
-  border: 1px solid #e6edf6;
-  border-radius: 14px;
-  grid-template-rows: auto 1fr;
-  min-width: 0;
-  display: grid;
-  overflow: hidden;
-}
-.bp-product img {
-  aspect-ratio: 1.8;
-  object-fit: cover;
-  background: var(--bg);
-  width: 100%;
-}
 .bp-open {
   cursor: zoom-in;
   width: 100%;
@@ -1690,36 +1664,54 @@ const assistantBullets = computed(() => [
 }
 .bp-open-name {
   font: inherit;
-  text-align: left;
+  text-align: center;
   color: inherit;
   padding: 0;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 .bp-open-name:hover {
   color: var(--green-dark);
   text-decoration: underline;
 }
-.bp-logistics,
-.bp-mini,
-.bp-product {
+.bp-logistics {
   overflow: hidden;
 }
 .bp-product-body {
-  gap: 6px;
-  padding: 10px;
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  text-align: center;
 }
-.bp-product h3 {
+.bp-product-body h3 {
   font-size: 14px;
   font-weight: 600;
+  line-height: 1.35;
+  min-height: 2.7em;
+  display: grid;
+  place-items: center;
 }
-.bp-product p {
+.bp-product-body p {
   margin: 0;
 }
 .bp-buy {
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 6px;
+  justify-content: center;
+  gap: 8px;
+  margin-top: auto;
   display: flex;
+}
+.bp-buy .sx-btn {
+  max-width: 100%;
+  white-space: normal;
+}
+.bp-buy .sx-btn svg {
+  flex: none;
 }
 .bp-buy,
 .bp-lines li,
@@ -1967,8 +1959,15 @@ const assistantBullets = computed(() => [
   .bp-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .bp-featured {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (width<=600px) {
+  .bp-featured,
+  .bp-products {
+    gap: 12px;
+  }
+  .bp-mini,
+  .bp-product {
+    flex-basis: clamp(140px, calc((100% - 12px) / 2), 222px);
   }
 }
 @media (width<=760px) {

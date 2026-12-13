@@ -19,6 +19,7 @@ import { sectorFor, sectors, subregionFor, subregions } from '@/domain/sectors';
 import { businessHref, thumbnail } from '@/domain/studio';
 import { SUCRE_CENTER, centers, distanceKm, locate, routeUrl } from '@/domain/geo';
 import { whatsappUrl } from '@/domain/rules';
+import { requireAccount } from '@/lib/auth-prompt';
 import type { Business } from '@/domain/types';
 import ExploreMap from '@/components/maps/ExploreMap.vue';
 import VerifiedBadge from '@/components/sucre/VerifiedBadge.vue';
@@ -396,6 +397,7 @@ const art = (src?: string) => !src || src.startsWith('/art/');
             target="_blank"
             rel="noopener"
             :aria-label="`Escribir a ${selected.b.name} por WhatsApp`"
+            @click="!requireAccount('whatsapp') && $event.preventDefault()"
             ><MessageCircle :size="17"
           /></a>
         </div>

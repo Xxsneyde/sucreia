@@ -11,6 +11,19 @@ import {
   type StyleId,
 } from './designs.ts';
 
+export const SERVICE_DURATION = { min: 10, max: 480 } as const;
+export const MAX_CATALOG_PRICE = 1_000_000_000;
+export const MAX_CATALOG_ITEMS = 60;
+
+export function validServiceDuration(value: unknown): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= SERVICE_DURATION.min &&
+    value <= SERVICE_DURATION.max
+  );
+}
+
 export interface StoreProduct {
   id: string;
   name: string;
@@ -317,7 +330,7 @@ export function isDesign(v: unknown): v is StoreDesign {
   if (!validImage(v.logo) || !isContent(v.content)) return false;
   if (
     !Array.isArray(v.products) ||
-    v.products.length > 60 ||
+    v.products.length > MAX_CATALOG_ITEMS ||
     !v.products.every(
       (p) =>
         record(p) &&
@@ -327,7 +340,7 @@ export function isDesign(v: unknown): v is StoreDesign {
         typeof p.price === 'number' &&
         Number.isFinite(p.price) &&
         p.price >= 0 &&
-        p.price <= 1e9 &&
+        p.price <= MAX_CATALOG_PRICE &&
         validImage(p.image) &&
         (p.category === undefined || short(p.category, 60)) &&
         (p.gallery === undefined ||
@@ -338,11 +351,7 @@ export function isDesign(v: unknown): v is StoreDesign {
           (Array.isArray(p.details) &&
             p.details.length <= 8 &&
             p.details.every((d) => record(d) && short(d.label, 60) && short(d.value, 300)))) &&
-        (p.duration === undefined ||
-          (typeof p.duration === 'number' &&
-            Number.isInteger(p.duration) &&
-            p.duration >= 10 &&
-            p.duration <= 480)),
+        (p.duration === undefined || validServiceDuration(p.duration)),
     )
   )
     return false;

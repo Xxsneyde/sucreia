@@ -1,5 +1,6 @@
 // Ayudas compartidas de las pruebas de navegador.
 import { expect, request, test, type APIRequestContext, type Page } from '@playwright/test';
+import { randomBytes } from 'node:crypto';
 import sharp from 'sharp';
 import { createDesign } from '../../src/domain/studio.ts';
 import { sentenceCase } from '../../src/domain/sectors.ts';
@@ -124,6 +125,17 @@ export async function png(color = { r: 34, g: 177, b: 76 }, size = 12) {
     .png()
     .toBuffer();
 }
+export async function largePng() {
+  const width = 1800;
+  const height = 1700;
+  const buffer = await sharp(randomBytes(width * height * 3), {
+    raw: { width, height, channels: 3 },
+  })
+    .png({ compressionLevel: 0 })
+    .toBuffer();
+  expect(buffer.length).toBeGreaterThan(8 * 1024 * 1024);
+  return buffer;
+}
 /** La misma foto como data URL (POST /api/imagenes). */
 export async function photo(color = { r: 34, g: 177, b: 76 }, size = 12) {
   return `data:image/png;base64,${(await png(color, size)).toString('base64')}`;
@@ -166,6 +178,9 @@ export async function registerBusiness(
     description?: string;
     /** Paso 5 de un negocio con reservas. */
     capacity?: number;
+    largeImages?: boolean;
+    productCount?: number;
+    firstProductDescription?: string;
   },
 ) {
   const library = await page.request.post('/api/imagenes', {
@@ -204,12 +219,21 @@ export async function registerBusiness(
   await step('Logo y portada');
   const field = (label: string) =>
     page.locator('.image-field').filter({ has: page.getByText(label, { exact: true }) });
+  const large = options.largeImages ? await largePng() : null;
+  const uploadLarge = async (target: import('@playwright/test').Locator) => {
+    await target.locator('input[type=file]').setInputFiles({
+      name: 'foto-grande.png',
+      mimeType: 'image/png',
+      buffer: large!,
+    });
+    await expect(target.locator('.image-thumb img')).toHaveAttribute('src', /^\/api\/imagenes\//);
+  };
   await field('Logo')
     .locator('input[type=file]')
     .setInputFiles({
       name: 'logo.png',
       mimeType: 'image/png',
-      buffer: await png({ r: 211, g: 70, b: 34 }, 480),
+      buffer: large ?? (await png({ r: 211, g: 70, b: 34 }, 480)),
     });
   const cropper = page.getByRole('dialog', { name: 'Encuadrar imagen' });
   await cropper.getByRole('button', { name: 'Usar este encuadre' }).click();
@@ -218,7 +242,13 @@ export async function registerBusiness(
     'src',
     /^\/api\/imagenes\//,
   );
-  await pickFromLibrary(field('Foto de portada'));
+  if (large) {
+    const request = page.waitForRequest(
+      (r) => r.method() === 'POST' && new URL(r.url()).pathname === '/api/imagenes',
+    );
+    await uploadLarge(field('Foto de portada'));
+    expect((await request).postDataBuffer()!.length).toBeLessThan(1_000_000);
+  } else await pickFromLibrary(field('Foto de portada'));
   await next();
 
   // Catálogo: empieza vacío, con un solo producto o servicio en blanco (basta con uno).
@@ -232,20 +262,58 @@ export async function registerBusiness(
   const fill = async (i: number, name: string, price: number | 'a convenir') => {
     const item = items.nth(i);
     await item.getByLabel('Nombre').fill(name);
-    await item.getByLabel('Descripción breve').fill(`${name}, hecho en Sucre.`);
+    await item
+      .getByLabel('Descripción breve')
+      .fill((i === 0 && options.firstProductDescription) || `${name}, hecho en Sucre.`);
     if (price === 'a convenir') {
       await item.getByLabel('Precio a convenir').check();
       await expect(item.getByLabel('Precio (COP)')).toBeDisabled();
-    } else await item.getByLabel('Precio (COP)').fill(String(price));
-    await pickFromLibrary(item.locator('.image-field'));
+    } else {
+      const input = item.getByLabel('Precio (COP)');
+      if (i === 0) await input.pressSequentially(String(price));
+      else await input.fill(String(price));
+      await expect(input).toHaveValue(String(price).replace(/\B(?=(\d{3})+(?!\d))/g, '.'));
+    }
+    if (large && i === 0) await uploadLarge(item.locator('.image-field'));
+    else await pickFromLibrary(item.locator('.image-field'));
   };
   await fill(0, services ? 'Servicio principal' : 'Producto estrella', 25000);
-  // Un segundo, opcional; en servicios, con «Precio a convenir».
-  await page.getByRole('button', { name: 'Agregar otro' }).click();
-  await fill(1, services ? 'Asesoría' : 'Producto de temporada', services ? 'a convenir' : 18000);
+  const count = options.productCount ?? 2;
+  for (let i = 1; i < count; i++) {
+    await page.getByRole('button', { name: /Agregar otro/ }).click();
+    await expect(items).toHaveCount(i + 1);
+    await expect(items.nth(i).getByLabel('Nombre')).toBeFocused();
+    await fill(
+      i,
+      services ? 'Asesoría' : i === 1 ? 'Producto de temporada' : `Producto ${i + 1}`,
+      services ? 'a convenir' : 18000,
+    );
+  }
+  if (services) {
+    const duration = (i: number) => items.nth(i).getByLabel(/Duración aproximada/);
+    await expect(duration(0)).toHaveValue('');
+    await next();
+    await expect(page.getByRole('alert')).toContainText(
+      'duración aproximada de «Servicio principal»',
+    );
+    await duration(0).fill('30');
+    for (const invalid of ['9', '30.5', '481']) {
+      await duration(1).fill(invalid);
+      await next();
+      await expect(page.getByRole('alert')).toContainText('duración aproximada de «Asesoría»');
+    }
+    await duration(1).fill('45');
+  }
   await next();
 
   await step(/^(Días, horas y cupos|Ubicación)$/);
+  if (services) {
+    const capacity = page.getByLabel('¿Cuántas citas atiendes a la misma hora?', { exact: false });
+    await capacity.fill('0');
+    await next();
+    await expect(page.getByRole('alert')).toContainText('número entero entre 1 y 20');
+    await capacity.fill('1');
+  }
   if (options.capacity)
     await page
       .getByLabel('¿Cuántas citas atiendes a la misma hora?', { exact: false })
@@ -253,6 +321,12 @@ export async function registerBusiness(
   await next();
 
   await step('Documentos para la revisión');
+  if (large) {
+    await page
+      .getByLabel('Adjuntar RUT')
+      .setInputFiles({ name: 'rut.png', mimeType: 'image/png', buffer: large });
+    await expect(page.getByText('rut.webp', { exact: true })).toBeVisible({ timeout: 20_000 });
+  }
   await expect(page.getByLabel('Adjuntar Certificado bancario')).toHaveCount(0);
   // Solo la cédula es obligatoria (en PDF); el RUT y la Cámara de Comercio son opcionales.
   await next();
@@ -270,13 +344,20 @@ export async function registerBusiness(
   await stepsNav.getByRole('button', { name: /Enviar/ }).click();
 
   await step('Todo listo');
+  if (services)
+    await expect(page.locator('.wz-summary')).toContainText(
+      'Asesoría (a convenir · aprox. 45 min)',
+    );
   await page.getByRole('checkbox', { name: /Acepto los/ }).check();
   await page.getByRole('button', { name: 'Enviar a revisión' }).click();
   await expect(page.getByRole('heading', { level: 1, name: '¡Registro enviado!' })).toBeVisible();
   const { stores } = (await (await page.request.get('/api/mis-tiendas')).json()) as {
-    stores: { id: string; draft: { name: string } }[];
+    stores: { id: string; draft: { name: string; products: { price: number }[] } }[];
   };
-  return stores.find((s) => s.draft.name === options.name)!.id;
+  const saved = stores.find((s) => s.draft.name === options.name)!;
+  expect(saved.draft.products).toHaveLength(count);
+  expect(saved.draft.products[0].price).toBe(25000);
+  return saved.id;
 }
 
 /**

@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Minus, Plus, RotateCcw } from '@lucide/vue';
 // Encuadre del logo: se arrastra la imagen, se acerca con la barra, la rueda o dos dedos, y se
-// exporta un cuadrado WebP de `size` px con fondo blanco. El círculo muestra cómo se verá.
+// exporta un cuadrado de `size` px. El círculo muestra cómo se verá.
 const props = withDefaults(defineProps<{ src: string; round?: boolean; size?: number }>(), {
   round: true,
   size: 800,
@@ -109,8 +109,6 @@ function finish() {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = props.size;
   const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(0, 0, props.size, props.size);
   const k = props.size / box.value;
   ctx.drawImage(img.value!, x.value * k, y.value * k, shown.value.w * k, shown.value.h * k);
   canvas.toBlob(

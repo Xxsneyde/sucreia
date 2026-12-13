@@ -20,6 +20,8 @@ import { googleRoutes, type GoogleConfig } from './google.ts';
 import { localSmsbox, type SmsTransport } from './sms.ts';
 import { brainSource } from './brain.ts';
 import { securityHeaders, strictTransportSecurity } from './security-headers.ts';
+import { operationsAccess, operationsRoutes, siteTrafficRoutes } from './routes/seguimiento.ts';
+import { OPERATIONS_PATH } from '../src/domain/operations-dashboard.ts';
 
 export interface AppOptions {
   db: Db;
@@ -50,6 +52,9 @@ export interface AppOptions {
   google?: GoogleConfig;
   /** Solo para pruebas: reemplaza las llamadas a Google. */
   googleFetch?: typeof fetch;
+  /** Configuración privada y transporte reemplazables en las pruebas. */
+  operationsEnv?: NodeJS.ProcessEnv;
+  operationsFetch?: typeof fetch;
 }
 
 /** Rechaza peticiones que modifican datos si vienen de otro sitio (protección CSRF). */
@@ -76,9 +81,12 @@ export function createApp({
   trustProxy = false,
   google,
   googleFetch,
+  operationsEnv = process.env,
+  operationsFetch = fetch,
 }: AppOptions) {
   if (localMail && mail) throw new Error('Elige correo local o SMTP, no ambos.');
   const app = express();
+  const canViewOperations = operationsAccess(operationsEnv);
   app.disable('x-powered-by');
   app.set(
     'trust proxy',
@@ -204,6 +212,8 @@ export function createApp({
   api.use('/imagenes', imageRoutes(images));
   api.use('/asistente', assistantRoutes(db, brain));
   api.use('/mis-tiendas', ownerStoreRoutes(db, images));
+  api.use('/trafico', siteTrafficRoutes(db));
+  api.use('/seguimiento', operationsRoutes(db, canViewOperations, operationsEnv, operationsFetch));
   api.use((_req, _res, next) => next(new HttpError(404, 'Ruta de la API no encontrada.')));
   api.use(errorHandler);
   app.use('/api', api);
@@ -220,15 +230,27 @@ export function createApp({
     // no ve ni un instante de la página y no hay diferencias de hidratación en el navegador.
     // Misma lista que el middleware del frontend (src/domain/access.ts).
     app.use(loadUser(db), async (req, res, next) => {
-      // Sin portada: la raíz lleva a ingresar (sin sesión), al formulario del emprendimiento (el
-      // emprendedor que aún no tiene negocios, como src/lib/start.ts) o a buscar.
+      // El HTML generado es un contenedor vacío. Aun así, solo el titular puede abrir la ruta.
+      let decodedPath: string;
+      try {
+        decodedPath = decodeURIComponent(req.path).replace(/\/+/g, '/').toLowerCase();
+      } catch {
+        return res.status(400).end();
+      }
+      if (decodedPath === OPERATIONS_PATH || decodedPath.startsWith(OPERATIONS_PATH + '/')) {
+        res.setHeader('Cache-Control', 'private, no-store');
+        if (!canViewOperations(currentUser(res)))
+          return res.status(404).sendFile(join(staticDir, '404.html'), { dotfiles: 'allow' });
+      }
+      // La raíz es la portada pública (buscar negocios), con o sin sesión. Solo el emprendedor
+      // que aún no tiene negocios va directo al formulario (como src/lib/start.ts).
       if (['GET', 'HEAD'].includes(req.method) && req.path === '/') {
         const user = currentUser(res);
-        if (!user) return res.redirect(302, '/ingresar/');
         const firstBusiness =
-          user.role === 'emprendedor' &&
+          user?.role === 'emprendedor' &&
           !(await db.prepare('SELECT 1 AS ok FROM stores WHERE owner_id=? LIMIT 1').get(user.id));
-        return res.redirect(302, firstBusiness ? '/panel/configurar/' : '/buscar/');
+        if (firstBusiness) return res.redirect(302, '/panel/configurar/');
+        return next();
       }
       // Solo páginas: los archivos generados (`_payload.json`, imágenes…) no tienen datos
       // personales y Nuxt los descarga por adelantado al mostrar enlaces.
@@ -238,7 +260,7 @@ export function createApp({
       const user = currentUser(res);
       // Administración: los demás roles van a su propia vista (misma regla que el frontend).
       if (user && requiredRole(req.path) === 'admin' && user.role !== 'admin')
-        return res.redirect(302, `${roleHome(user.role)}/`);
+        return res.redirect(302, roleHome(user.role).replace(/\/?$/, '/'));
       if (user) return next();
       const url = new URL(req.originalUrl, 'http://sucreia.local');
       const volver = returnTarget(url.pathname, url.pathname + url.search);

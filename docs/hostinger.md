@@ -96,10 +96,20 @@ Los valores reales **no** están en el repositorio ni deben subirse. Se configur
 
 ## Comprobaciones después de subir
 
+- Con la cuenta titular, abre **Mi cuenta → Seguimiento**. Una sesión de cualquier otra cuenta debe recibir 404 en `/admin/seguimiento/` y `/api/seguimiento`.
+
 - `GET /api/salud` → `{ ok: true, db: "postgres" }` confirma que responde la base.
 - `GET /api/salud/red` muestra cuántos saltos de proxy hay y qué IP vería la app con cada `TRUST_PROXY` (IP enmascaradas). Elige el número cuya IP es la del visitante.
 - `GET /api/salud/ip-salida` (solo con sesión de administración) dice la IP de salida del servidor, que Onurix exige registrar para enviar SMS, y si el SMS está activo.
 - `GET /api/auth/google/estado` y `GET /api/auth/sms/estado` dicen si esas opciones están configuradas.
+
+## Seguimiento operativo
+
+- `OPERATIONS_OWNER_EMAIL` autoriza a una sola cuenta con rol administrador. Por defecto es la cuenta administradora actual. Un valor vacío desactiva el panel.
+- `RESEND_USAGE_KEY` permite consultar la cuota real con una clave de acceso completo. Si se omite, se intenta con `RESEND_API_KEY`. Una clave con permiso solo de envío sigue sirviendo para el correo, pero no puede consultar uso.
+- `OPERATIONS_ONURIX_CLIENT` y `OPERATIONS_ONURIX_KEY` habilitan la consulta de saldo de la cuenta hija. Son independientes de las variables de envío. El saldo manual muestra su fecha de registro cuando la consulta aún no está disponible.
+- `OPERATIONS_DATABASE_LIMIT_MB` fija la cuota de referencia de la base. El valor inicial es 500. El panel consulta el tamaño total de PostgreSQL, incluidos otros esquemas alojados en la misma base.
+- Los avisos se actualizan al abrir el panel. Actualiza los importes y las fechas manuales de Hostinger después de renovar.
 
 ## La primera subida después de la recuperación
 

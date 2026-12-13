@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { onBeforeUnmount, ref } from 'vue';
 import { Crop, Upload, X } from '@lucide/vue';
 import { useSession } from '@/lib/session';
 import { imageUploads, uploadImage } from '@/lib/images';
 import { thumbnail } from '@/domain/studio';
 import ImageLibrary from './ImageLibrary.vue';
 import ImageCropper from './ImageCropper.vue';
-import { readImage } from './files';
+import { imageTypes, isImageType, readImage } from './files';
 // Campo de imagen: sube la foto (reducida a 1200 px) o elige una de la biblioteca.
 // Con `crop` (logo) la persona la encuadra antes de subirla.
 const props = defineProps<{ label: string; crop?: boolean }>();
@@ -22,26 +22,23 @@ function stopCropping() {
 }
 async function cropped(image: Blob) {
   stopCropping();
-  await save(new File([image], 'logo.webp', { type: 'image/webp' }));
+  await save(image);
 }
+onBeforeUnmount(stopCropping);
 async function pick(e: Event) {
   const input = e.target as HTMLInputElement;
   const file = input.files?.[0];
   input.value = '';
   if (!file) return;
   if (!props.crop) return save(file);
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+  if (!isImageType(file.type)) {
     error.value = 'Elige una imagen JPG, PNG o WebP.';
-    return;
-  }
-  if (file.size > 8 * 1024 * 1024) {
-    error.value = 'La imagen debe pesar menos de 8 MB.';
     return;
   }
   error.value = '';
   cropping.value = URL.createObjectURL(file);
 }
-async function save(file: File) {
+async function save(file: Blob) {
   busy.value = true;
   imageUploads.value++;
   error.value = '';
@@ -77,13 +74,13 @@ async function save(file: File) {
     <label class="image-upload">
       <Upload :size="16" />
       {{ busy ? 'Preparando imagen…' : model ? 'Reemplazar imagen' : 'Subir imagen' }}
-      <input type="file" accept="image/png,image/jpeg,image/webp" :disabled="busy" @change="pick" />
+      <input type="file" :accept="imageTypes.join(',')" :disabled="busy" @change="pick" />
     </label>
-    <p class="field-help">JPG, PNG o WebP · hasta 8 MB. Se ajusta a 1200 px.</p>
+    <p class="field-help">JPG, PNG o WebP. La imagen se optimiza automáticamente.</p>
     <p v-if="!session.user" class="field-help">
       Tu foto se conserva aquí y se sube cuando guardes la tienda con tu cuenta.
     </p>
-    <p v-if="busy" role="status">Preparando y guardando tu imagen…</p>
+    <p v-if="busy" role="status">Optimizando y guardando tu imagen…</p>
     <ImageLibrary v-if="session.user && !busy" :selected="model" @choose="model = $event" />
     <p v-if="error" class="field-error" role="alert">{{ error }}</p>
     <ImageCropper v-if="cropping" :src="cropping" @done="cropped" @cancel="stopCropping" />

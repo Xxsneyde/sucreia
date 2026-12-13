@@ -13,7 +13,7 @@ export function internalReturn(value: unknown): string {
     const url = new URL(value, 'https://sucreia.internal');
     if (
       url.origin !== 'https://sucreia.internal' ||
-      ['/ingresar', '/recuperar', '/verificar-correo'].includes(
+      ['/ingresar', '/login', '/recuperar', '/verificar-correo'].includes(
         decodeURIComponent(url.pathname).replace(/\/$/, ''),
       )
     )

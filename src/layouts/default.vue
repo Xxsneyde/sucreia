@@ -56,6 +56,7 @@ import NotificationsBell from '@/components/NotificationsBell.vue';
 import SucreLogo from '@/components/sucre/SucreLogo.vue';
 import SearchBox from '@/components/sucre/SearchBox.vue';
 import AssistantFab from '@/components/sucre/AssistantFab.vue';
+import AccountPrompt from '@/components/sucre/AccountPrompt.vue';
 import FloatingCart from '@/components/sucre/FloatingCart.vue';
 import SxToast from '@/components/sucre/SxToast.vue';
 
@@ -128,7 +129,7 @@ const firstName = computed(() => user.value?.name.trim().split(/\s+/)[0] ?? '');
 const banner = computed(() => route.meta.banner === true);
 // Las páginas con cuenta dependen de la sesión: se dibujan después de montar.
 const privatePage = computed(() => requiresSession(path.value));
-const login = computed(() => `/ingresar?volver=${encodeURIComponent(route.fullPath)}`);
+const login = computed(() => `/login?volver=${encodeURIComponent(route.fullPath)}`);
 const buyer = computed(() => !!user.value && canBuyRole(user.value.role));
 // El buscador de arriba es de la vista de cliente (y siempre en Buscar negocios).
 const showSearch = computed(() => mode.value === 'comprar' || /^\/buscar(\/|$)/.test(path.value));
@@ -254,6 +255,7 @@ const showSearch = computed(() => mode.value === 'comprar' || /^\/buscar(\/|$)/.
         :to="item.href"
         :target="item.newTab ? '_blank' : undefined"
         :class="{ active: active(item) }"
+        :aria-current="active(item) ? 'page' : undefined"
       >
         <component :is="icons[item.icon]" :size="20" />
         <span>{{ item.label }}</span>
@@ -261,6 +263,7 @@ const showSearch = computed(() => mode.value === 'comprar' || /^\/buscar(\/|$)/.
     </nav>
     <FloatingCart v-if="buyer" />
     <AssistantFab v-if="!onMap" />
+    <AccountPrompt />
     <SxToast />
   </div>
 </template>

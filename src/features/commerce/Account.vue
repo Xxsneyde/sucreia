@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import {
   BadgeCheck,
   CalendarDays,
+  ChartNoAxesColumn,
   Eye,
   EyeOff,
   IdCard,
@@ -21,6 +22,7 @@ import { api } from '@/lib/api';
 import LogoutButton from '@/components/LogoutButton.vue';
 import { useSession } from '@/lib/session';
 import { LIMITS, lengthProblem } from '@/domain/limits';
+import { OPERATIONS_PATH } from '@/domain/operations-dashboard';
 
 // Mi cuenta: tarjeta con la persona (nombre, rol, verificación) y sus datos personales (se pueden
 // editar el nombre y la dirección). Igual para todos los roles.
@@ -36,6 +38,25 @@ interface Profile {
 }
 const profile = ref<Profile | null>(null);
 const loadError = ref('');
+const canViewOperations = ref(false);
+watch(
+  () => s.user?.id,
+  async (id, _before, cleanup) => {
+    canViewOperations.value = false;
+    if (!id || s.user?.role !== 'admin' || import.meta.server) return;
+    let active = true;
+    cleanup(() => {
+      active = false;
+    });
+    try {
+      const { allowed } = await api<{ allowed: boolean }>('GET', '/seguimiento/acceso');
+      if (active) canViewOperations.value = allowed;
+    } catch {
+      // El perfil sigue disponible si la comprobación de acceso no responde.
+    }
+  },
+  { immediate: true },
+);
 async function load() {
   try {
     profile.value = await api<Profile>('GET', '/auth/perfil');
@@ -140,6 +161,15 @@ async function save() {
             />
             {{ roleName }}
           </span>
+          <NuxtLink
+            v-if="canViewOperations"
+            :to="OPERATIONS_PATH"
+            :prefetch="false"
+            class="ac-chip ac-chip--operations"
+          >
+            <ChartNoAxesColumn :size="14" aria-hidden="true" />
+            Seguimiento
+          </NuxtLink>
           <span v-if="s.user?.emailVerifiedAt" class="ac-chip ac-chip--ok">
             <BadgeCheck :size="14" />
             {{ s.user.verifyChannel === 'sms' ? 'Celular verificado' : 'Correo verificado' }}
@@ -303,6 +333,15 @@ async function save() {
   gap: 8px 10px;
   margin: 0;
   display: flex;
+}
+.ac-chip--operations {
+  border: 1px solid #a5bbd9;
+  background: #fff;
+  color: var(--navy-800);
+}
+.ac-chip--operations:hover {
+  background: var(--blue-soft);
+  border-color: var(--blue);
 }
 .ac-chip {
   border-radius: 999px;

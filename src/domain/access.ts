@@ -1,10 +1,11 @@
-/** Páginas que necesitan cuenta. La portada, cada negocio y las páginas informativas son públicas. */
+/**
+ * Páginas que necesitan cuenta. La portada (buscar), el mapa, los sectores, cada negocio y las
+ * páginas informativas son públicas: la cuenta se pide al comprar, reservar o escribir por
+ * WhatsApp (src/lib/auth-prompt.ts).
+ */
 export function requiresSession(path: string): boolean {
   const clean = path.replace(/\/+$/, '') || '/';
   return [
-    '/buscar',
-    '/mapa',
-    '/sectores',
     '/inicio',
     '/notificaciones',
     '/asistente',
@@ -30,9 +31,11 @@ const profileFree = [
   '/verificar-correo',
   '/completar-perfil',
   '/ingresar',
+  '/login',
   '/recuperar',
   '/terminos',
   '/quienes-somos',
+  '/recursos-de-apoyo',
   '/correo-local',
 ];
 

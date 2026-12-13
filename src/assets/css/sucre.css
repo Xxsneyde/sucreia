@@ -1390,11 +1390,32 @@ p.field-error:before {
   display: -webkit-box;
   overflow: hidden;
 }
+/* Acciones de la tarjeta: mirar el catálogo (principal), preguntar al asistente y WhatsApp. */
 .sx-biz-actions {
-  grid-template-columns: auto 1fr;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
   gap: 8px;
   margin-top: auto;
   display: grid;
+}
+.sx-biz-actions .sx-btn {
+  min-height: 44px;
+  white-space: nowrap;
+}
+.sx-biz-ask {
+  color: var(--navy-800);
+  background: var(--blue-soft);
+}
+.sx-biz-wa {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--green-dark);
+  color: #fff;
+}
+.sx-biz-wa:hover {
+  background: #127f33;
 }
 .sx-tabs {
   box-shadow: var(--shadow);

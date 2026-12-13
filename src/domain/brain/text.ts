@@ -70,14 +70,33 @@ export const groups = [
   ['hotel', 'hospedaje', 'hostal', 'cabaña', 'alojamiento', 'dormir', 'habitacion', 'posada'],
   ['playa', 'turismo', 'tour', 'paseo', 'excursion', 'lancha', 'isla'],
   ['medicina', 'farmacia', 'drogueria', 'remedio', 'medicamento'],
-  ['doctor', 'medico', 'salud', 'consultorio', 'odontologo', 'dentista'],
+  [
+    'doctor',
+    'medico',
+    'salud',
+    'consultorio',
+    'consulta medica',
+    'servicio medico',
+    'clinica',
+    'ips',
+  ],
+  ['odontologo', 'dentista', 'odontologia', 'muela', 'diente', 'ortodoncia'],
+  [
+    'aire acondicionado',
+    'aire',
+    'refrigeracion',
+    'climatizacion',
+    'minisplit',
+    'tecnico de aire',
+    'nevera',
+  ],
   ['perro', 'gato', 'mascota', 'veterinaria', 'concentrado', 'peluqueria canina'],
   ['flor', 'floristeria', 'ramo', 'arreglo floral', 'detalle', 'regalo'],
   ['regalo', 'detalle', 'ancheta', 'desayuno sorpresa', 'sorpresa'],
   ['fiesta', 'evento', 'decoracion', 'sonido', 'cumpleaños', 'boda', 'quince', 'globo'],
   ['foto', 'fotografia', 'fotografo', 'video', 'filmacion', 'sesion'],
   ['clase', 'curso', 'educacion', 'tutoria', 'refuerzo', 'taller', 'capacitacion'],
-  ['plomero', 'plomeria', 'fuga', 'tuberia'],
+  ['plomero', 'plomeria', 'fontanero', 'fuga', 'tuberia', 'sanitario'],
   ['electricista', 'electricidad', 'electrico', 'instalacion electrica'],
   ['cemento', 'ferreteria', 'construccion', 'material', 'bloque', 'varilla'],
   ['pintura', 'pintor', 'ferreteria'],
@@ -107,9 +126,52 @@ export function trigrams(word: string): Set<string> {
   for (let i = 0; i < w.length - 2; i++) set.add(w.slice(i, i + 3));
   return set;
 }
+/**
+ * Cómo suena la palabra en español: «pisa», «piza» y «pizza» dan lo mismo; también
+ * «baca»/«vaca», «llave»/«yave», «hamburguesa»/«amburguesa», «servisio»/«servicio».
+ */
+export function phonetic(word: string): string {
+  return plain(word)
+    .replace(/ch/g, '1')
+    .replace(/h/g, '')
+    .replace(/qu/g, 'k')
+    .replace(/c([eiy])/g, 's$1')
+    .replace(/c/g, 'k')
+    .replace(/z/g, 's')
+    .replace(/g([ei])/g, 'j$1')
+    .replace(/ll/g, 'y')
+    .replace(/v/g, 'b')
+    .replace(/w/g, 'u')
+    .replace(/(.)\1+/g, '$1');
+}
+/** Distancia de edición (letras que cambian, sobran o faltan). */
+export function editDistance(a: string, b: string): number {
+  if (a === b) return 0;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++)
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+/**
+ * ¿Es la misma palabra mal escrita? Igual al oído o con 1 error (2 en palabras largas).
+ * Las palabras muy cortas solo cuentan si suenan igual.
+ */
+export function sameWord(a: string, b: string): boolean {
+  const pa = phonetic(a),
+    pb = phonetic(b);
+  if (pa === pb) return pa.length >= 3;
+  const shorter = Math.min(pa.length, pb.length);
+  if (shorter < 5 || Math.abs(pa.length - pb.length) > 2) return false;
+  return editDistance(pa, pb) <= (shorter >= 8 ? 2 : 1);
+}
 /** Parecido entre dos palabras (0 a 1) por trigramas; tolera errores de escritura. */
 export function similarity(a: string, b: string): number {
   if (a === b) return 1;
+  if (sameWord(a, b)) return 0.9;
   const ta = trigrams(a),
     tb = trigrams(b);
   let common = 0;

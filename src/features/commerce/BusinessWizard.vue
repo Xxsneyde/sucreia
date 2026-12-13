@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { Briefcase, Check, Package, Plus, Trash } from '@lucide/vue';
 import { useStudio } from '@/lib/studio-store';
@@ -7,7 +7,11 @@ import { api } from '@/lib/api';
 import { currentLocation } from '@/lib/location';
 import {
   createDesign,
+  MAX_CATALOG_ITEMS,
+  MAX_CATALOG_PRICE,
   publicationErrors,
+  SERVICE_DURATION,
+  validServiceDuration,
   type StoreDesign,
   type StoreProduct,
 } from '@/domain/studio';
@@ -30,6 +34,7 @@ import { currency } from '@/domain/rules';
 import {
   allDocuments,
   documentKinds,
+  documentMaxBytes,
   acceptFor,
   formatsFor,
   mimesFor,
@@ -40,6 +45,9 @@ import {
 import { detailExample, detailFieldsFor } from '@/domain/product-details';
 import type { BusinessMode } from '@/domain/types';
 import ImageField from '@/components/images/ImageField.vue';
+import CopPriceInput from '@/components/business/CopPriceInput.vue';
+import { prepareAttachment } from '@/components/images/files';
+import { imageUploads } from '@/lib/images';
 import SxMap from '@/components/maps/SxMap.vue';
 import WeekHoursPicker from '@/components/business/WeekHoursPicker.vue';
 import PhoneField from '@/components/PhoneField.vue';
@@ -84,7 +92,6 @@ const blankProduct = (): StoreProduct => ({
   description: '',
   price: 0,
   image: '',
-  ...(mode.value === 'booking' ? { duration: 30 } : {}),
 });
 const products = ref<StoreProduct[]>([blankProduct()]);
 /** Servicios con «Precio a convenir» (se guardan con precio 0). */
@@ -94,12 +101,8 @@ function setToAgree(p: StoreProduct, on: boolean) {
   toAgree.value = { ...toAgree.value, [p.id]: on };
   if (on) p.price = 0;
 }
-// Los servicios con reserva llevan duración; los productos no.
 watch(mode, (m) => {
-  for (const p of products.value) {
-    if (m === 'booking') p.duration ??= 30;
-    else delete p.duration;
-  }
+  if (m !== 'booking') for (const p of products.value) delete p.duration;
   if (m === 'products') toAgree.value = {};
 });
 watch(
@@ -121,8 +124,15 @@ function setDetail(p: StoreProduct, label: string, value: string) {
         .slice(0, 8)
     : undefined;
 }
-function addProduct() {
-  products.value.push(blankProduct());
+async function addProduct() {
+  if (products.value.length >= MAX_CATALOG_ITEMS) return;
+  const product = blankProduct();
+  products.value.push(product);
+  await nextTick();
+  document.getElementById(`registro-producto-${product.id}`)?.focus();
+}
+function setDuration(product: StoreProduct, input: HTMLInputElement) {
+  product.duration = input.value ? input.valueAsNumber : undefined;
 }
 const settings = ref<StoreSettings>({
   ...defaultSettings(),
@@ -183,28 +193,29 @@ watch(
 // --- Documentos -------------------------------------------------------------------------------
 const personType = ref<PersonType>('natural');
 const files = ref<Partial<Record<DocumentKind, { name: string; data: string }>>>({});
+const preparingDocument = ref<DocumentKind | null>(null);
 const neededDocuments = computed(() =>
   documentKinds.filter((d) => allDocuments(personType.value).includes(d.id)),
 );
-function attach(kind: DocumentKind, e: Event) {
+async function attach(kind: DocumentKind, e: Event) {
   const input = e.target as HTMLInputElement;
   const file = input.files?.[0];
   input.value = '';
-  if (!file) return;
+  if (!file || preparingDocument.value) return;
   if (!mimesFor(kind).includes(file.type)) {
     error.value = `Sube ${kind === 'identidad' ? 'la cédula' : 'el documento'} en ${formatsFor(kind)}.`;
     return;
   }
-  if (file.size > 4 * 1024 * 1024) {
-    error.value = 'Cada documento debe pesar máximo 4 MB.';
-    return;
-  }
-  const reader = new FileReader();
-  reader.onload = () => {
-    files.value = { ...files.value, [kind]: { name: file.name, data: String(reader.result) } };
+  preparingDocument.value = kind;
+  try {
+    const { name, data } = await prepareAttachment(file, documentMaxBytes);
+    files.value = { ...files.value, [kind]: { name, data } };
     error.value = '';
-  };
-  reader.readAsDataURL(file);
+  } catch (err) {
+    error.value = (err as Error).message;
+  } finally {
+    preparingDocument.value = null;
+  }
 }
 const activate = ref(true);
 const sent = ref(false);
@@ -263,6 +274,8 @@ const tooSmall = (src: string) => {
 };
 /** Lo que falta en un paso ('' = puede continuar). */
 function errorFor(at: number): string {
+  if ((at === 2 || at === 3) && imageUploads.value > 0)
+    return 'Espera a que termine la optimización y carga de las imágenes.';
   if (at === 0) {
     if (!basics.value.name.trim()) return 'Escribe el nombre de tu negocio.';
     const nameProblem = lengthProblem(
@@ -296,6 +309,8 @@ function errorFor(at: number): string {
     return `El logo y la portada deben medir al menos ${MIN_SIDE} × ${MIN_SIDE} px.`;
   if (at === 3) {
     if (!products.value.length) return 'Agrega al menos un producto o servicio.';
+    if (products.value.length > MAX_CATALOG_ITEMS)
+      return `Puedes registrar hasta ${MAX_CATALOG_ITEMS} productos o servicios.`;
     if (products.value.some((p) => !p.name.trim()))
       return 'Ponle nombre a cada producto o servicio.';
     if (products.value.some((p) => !p.description.trim()))
@@ -309,6 +324,10 @@ function errorFor(at: number): string {
           `la descripción de «${p.name.trim()}»`,
         );
       if (problem) return problem;
+      if (!Number.isSafeInteger(p.price) || p.price < 0 || p.price > MAX_CATALOG_PRICE)
+        return `Revisa el precio de «${p.name.trim()}»: escribe un valor entero de hasta ${currency(MAX_CATALOG_PRICE)}.`;
+      if (mode.value === 'booking' && !validServiceDuration(p.duration))
+        return `Indica la duración aproximada de «${p.name.trim()}» en minutos enteros, entre ${SERVICE_DURATION.min} y ${SERVICE_DURATION.max}.`;
     }
     if (products.value.some((p) => !p.image)) return 'Agrega una foto a cada producto o servicio.';
     const small = products.value.find((p) => tooSmall(p.image));
@@ -319,7 +338,13 @@ function errorFor(at: number): string {
         ? 'Ponle precio a cada servicio o marca «Precio a convenir».'
         : 'Ponle precio a cada producto.';
   }
+  if (at === 4 && mode.value === 'booking') {
+    const capacity = settings.value.capacity;
+    if (capacity === undefined || !Number.isInteger(capacity) || capacity < 1 || capacity > 20)
+      return 'Indica cuántas citas puedes atender a la vez: escribe un número entero entre 1 y 20.';
+  }
   if (at === 5) {
+    if (preparingDocument.value) return 'Espera a que termine de prepararse el documento.';
     const missing = neededDocuments.value.filter(
       (d) => !files.value[d.id] && !optionalDocument(personType.value, d.id),
     );
@@ -357,6 +382,14 @@ function goTo(target: number) {
   step.value = target;
 }
 async function submit() {
+  for (let at = 0; at < steps.length - 1; at++) {
+    const problem = errorFor(at);
+    if (problem) {
+      step.value = at;
+      error.value = problem;
+      return;
+    }
+  }
   if (!acceptTerms.value) {
     error.value = 'Acepta los términos para continuar.';
     return;
@@ -584,6 +617,19 @@ const modes: { id: BusinessMode; title: string; text: string; icon: unknown }[] 
 
         <div v-else-if="step === 3" class="form-stack">
           <h2>{{ mode === 'products' ? 'Tus productos' : 'Tus servicios' }}</h2>
+          <p class="field-help" aria-live="polite">
+            {{ products.length }}
+            {{
+              mode === 'products'
+                ? products.length === 1
+                  ? 'producto'
+                  : 'productos'
+                : products.length === 1
+                  ? 'servicio'
+                  : 'servicios'
+            }}
+            en el catálogo.
+          </p>
           <p class="muted" style="margin: 0">
             Agrega al menos {{ mode === 'products' ? 'un producto' : 'un servicio' }}. Cada uno
             necesita nombre, descripción, {{ services ? 'precio (o «a convenir»)' : 'precio' }} y
@@ -595,25 +641,17 @@ const modes: { id: BusinessMode; title: string; text: string; icon: unknown }[] 
             </h3>
             <label
               >Nombre<input
+                :id="`registro-producto-${p.id}`"
                 v-model="p.name"
                 :minlength="LIMITS.productName[0]"
                 :maxlength="LIMITS.productName[1]"
             /></label>
             <div class="wz-price">
               <label
-                >Precio (COP)<input
-                  :value="p.price || ''"
-                  type="number"
-                  min="0"
-                  step="500"
+                >Precio (COP)<CopPriceInput
+                  v-model="p.price"
                   :disabled="services && toAgree[p.id]"
-                  :placeholder="services && toAgree[p.id] ? 'A convenir' : 'Ej.: 25000'"
-                  @input="
-                    p.price = Math.max(
-                      0,
-                      Math.round(Number(($event.target as HTMLInputElement).value) || 0),
-                    )
-                  "
+                  :placeholder="services && toAgree[p.id] ? 'A convenir' : 'Ej.: 25.000'"
               /></label>
               <label v-if="services" class="wz-check wz-agree"
                 ><input
@@ -656,13 +694,21 @@ const modes: { id: BusinessMode; title: string; text: string; icon: unknown }[] 
               </label>
             </fieldset>
             <label v-if="mode === 'booking'"
-              >Duración (min)<input
-                v-model.number="p.duration"
+              >Duración aproximada (minutos)<input
+                :value="p.duration ?? ''"
                 type="number"
-                min="10"
-                max="480"
-                step="5"
-            /></label>
+                inputmode="numeric"
+                :min="SERVICE_DURATION.min"
+                :max="SERVICE_DURATION.max"
+                step="1"
+                placeholder="Ej.: 30"
+                required
+                @input="setDuration(p, $event.target as HTMLInputElement)"
+              /><span class="field-help"
+                >Estima el tiempo que necesitas para atender una cita. Entre
+                {{ SERVICE_DURATION.min }} y {{ SERVICE_DURATION.max }} minutos.</span
+              ></label
+            >
             <button
               type="button"
               class="sx-btn sx-btn--ghost sx-btn--sm"
@@ -673,8 +719,13 @@ const modes: { id: BusinessMode; title: string; text: string; icon: unknown }[] 
               <Trash :size="15" />
             </button>
           </article>
-          <button type="button" class="sx-btn sx-btn--outline" @click="addProduct">
-            <Plus :size="17" /> Agregar otro
+          <button
+            type="button"
+            class="sx-btn sx-btn--outline"
+            :disabled="products.length >= MAX_CATALOG_ITEMS"
+            @click="addProduct"
+          >
+            <Plus :size="17" /> Agregar otro {{ mode === 'products' ? 'producto' : 'servicio' }}
           </button>
         </div>
 
@@ -690,6 +741,8 @@ const modes: { id: BusinessMode; title: string; text: string; icon: unknown }[] 
                 type="number"
                 min="1"
                 max="20"
+                step="1"
+                required
             /></label>
           </template>
           <fieldset class="wz-box">
@@ -742,7 +795,8 @@ const modes: { id: BusinessMode; title: string; text: string; icon: unknown }[] 
           <h2>Documentos para la revisión</h2>
           <p class="muted" style="margin: 0">
             Solo la cédula es obligatoria (en PDF); el RUT y la Cámara de Comercio son opcionales.
-            Solo los ve la administración de SucreIA. Máximo 4 MB por archivo.
+            Solo los ve la administración de SucreIA. Los PDF admiten hasta 4 MB. Las fotos se
+            optimizan automáticamente.
           </p>
           <fieldset class="wz-legal">
             <legend><strong>Tipo de persona</strong></legend>
@@ -769,12 +823,15 @@ const modes: { id: BusinessMode; title: string; text: string; icon: unknown }[] 
                 >
               </div>
               <label class="sx-btn sx-btn--outline sx-btn--sm"
-                >{{ files[d.id] ? 'Cambiar' : 'Adjuntar' }}
+                >{{
+                  preparingDocument === d.id ? 'Preparando…' : files[d.id] ? 'Cambiar' : 'Adjuntar'
+                }}
                 <input
                   class="sr-only"
                   type="file"
                   :accept="acceptFor(d.id)"
                   :aria-label="`Adjuntar ${d.label}`"
+                  :disabled="!!preparingDocument"
                   @change="attach(d.id, $event)"
               /></label>
             </li>
@@ -815,7 +872,10 @@ const modes: { id: BusinessMode; title: string; text: string; icon: unknown }[] 
               {{ products.length }} {{ mode === 'products' ? 'productos' : 'servicios' }}:
               {{
                 products
-                  .map((p) => `${p.name} (${p.price ? currency(p.price) : 'a convenir'})`)
+                  .map(
+                    (p) =>
+                      `${p.name} (${p.price ? currency(p.price) : 'a convenir'}${mode === 'booking' ? ` · aprox. ${p.duration} min` : ''})`,
+                  )
                   .join(', ')
               }}
             </li>

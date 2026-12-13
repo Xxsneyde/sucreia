@@ -15,7 +15,8 @@ import {
   X,
 } from '@lucide/vue';
 import type { Business } from '@/domain/types';
-import { useDirectory, matches, score } from '@/lib/directory';
+import { useDirectory, score } from '@/lib/directory';
+import { relevance } from '@/domain/search';
 import { usePlatform } from '@/lib/platform-store';
 import { municipalities, subcategoriesFor, subregionFor, subregions } from '@/domain/sectors';
 import { currency } from '@/domain/rules';
@@ -123,10 +124,13 @@ const inPriceRange = (b: Business) =>
 const offerOf = (mode: Business['mode']) => (mode === 'products' ? 'productos' : 'servicios');
 const minRating = computed(() => (ratings.value.length ? Math.min(...ratings.value) : 0));
 const results = computed(() => {
+  // Relevancia de cada negocio para lo que se escribió (tolera errores y sinónimos).
+  const rel: Record<string, number> = {};
+  for (const b of base.value) rel[b.id] = relevance(b, query.value);
   const list = [
     ...base.value.filter(
       (b) =>
-        matches(b, query.value) &&
+        rel[b.id] > 0 &&
         (!sector.value || b.category === sector.value) &&
         (!subcategory.value || b.subcategory === subcategory.value) &&
         (!town.value || b.municipality === town.value) &&
@@ -140,7 +144,12 @@ const results = computed(() => {
   if (order.value === 'nombre') list.sort((a, b) => a.name.localeCompare(b.name, 'es'));
   if (order.value === 'precio') list.sort((a, b) => cheapest(a) - cheapest(b));
   if (order.value === 'relevantes')
-    list.sort((a, b) => b.completed365 - a.completed365 || score(b) - score(a));
+    list.sort(
+      (a, b) =>
+        (query.value.trim() ? rel[b.id] - rel[a.id] : 0) ||
+        b.completed365 - a.completed365 ||
+        score(b) - score(a),
+    );
   return list;
 });
 const count = (test: (b: Business) => boolean) => base.value.filter(test).length;
@@ -184,23 +193,8 @@ const priceLabel = computed(
       <p class="muted">Toca el corazón de cualquier negocio para guardarlo aquí.</p>
     </div>
   </div>
-  <PageBanner
-    v-else
-    title="Encuentra productos y servicios de los emprendimientos de"
-    highlight="Sucre"
-    text="Explora, filtra y conéctate con negocios locales por sector."
-  >
-    <SearchBox
-      live
-      :query="query"
-      :sector="sector"
-      @search="
-        (q, s) => {
-          query = q;
-          sector = s;
-        }
-      "
-    />
+  <PageBanner v-else title="¿Qué necesitas en" highlight="Sucre?">
+    <SearchBox live :query="query" @search="(q) => (query = q)" />
   </PageBanner>
 
   <section v-if="!favoritesOnly" class="sx-sect" aria-labelledby="sx-por-sector">
@@ -412,8 +406,8 @@ const priceLabel = computed(
         <button v-if="base.length" type="button" class="sx-btn" @click="clearAll">
           Limpiar filtros
         </button>
-        <NuxtLink v-else-if="favoritesOnly" class="sx-btn" to="/buscar">Buscar negocios</NuxtLink>
-        <NuxtLink v-else class="sx-btn" to="/ingresar?cuenta=nueva">Publicar mi negocio</NuxtLink>
+        <NuxtLink v-else-if="favoritesOnly" class="sx-btn" to="/">Buscar negocios</NuxtLink>
+        <NuxtLink v-else class="sx-btn" to="/login?cuenta=nueva">Publicar mi negocio</NuxtLink>
       </div>
     </section>
   </div>

@@ -56,12 +56,23 @@ export interface NavSection {
   items: NavItem[];
 }
 
+const recursos: NavItem = {
+  href: '/recursos-de-apoyo',
+  label: 'Recursos de apoyo',
+  icon: 'book',
+};
+const recursosCorto: NavItem = { ...recursos, label: 'Recursos' };
+const withResources = (section: NavSection): NavSection => ({
+  ...section,
+  items: [...section.items, recursos],
+});
+
 /** Menú principal: descubrir, comprar y reservar. Las notificaciones están en la campana de arriba. */
 const principal: NavSection = {
   id: 'principal',
   title: '',
   items: [
-    { href: '/buscar', label: 'Buscar negocios', icon: 'search' },
+    { href: '/', label: 'Buscar negocios', icon: 'search', also: ['/buscar'] },
     { href: '/mapa', label: 'Mapa de emprendimientos', icon: 'map' },
     { href: '/pedidos', label: 'Mis compras', icon: 'cart' },
     { href: '/solicitudes', label: 'Mis reservas', icon: 'calendar' },
@@ -87,7 +98,7 @@ const explorar: NavSection = {
   id: 'explorar',
   title: 'Explorar',
   items: [
-    { href: '/buscar', label: 'Buscar negocios', icon: 'search' },
+    { href: '/', label: 'Buscar negocios', icon: 'search', also: ['/buscar'] },
     { href: '/mapa', label: 'Mapa de emprendimientos', icon: 'map' },
   ],
 };
@@ -178,7 +189,7 @@ export const modeNames: Record<Mode, string> = {
 
 // «Mi cuenta» no va en estos menús: el perfil se administra desde el menú de la cuenta, arriba a
 // la derecha (src/layouts/default.vue).
-const buscarCorto: NavItem = { href: '/buscar', label: 'Buscar', icon: 'search' };
+const buscarCorto: NavItem = { href: '/', label: 'Buscar', icon: 'search', also: ['/buscar'] };
 
 /**
  * Secciones del menú lateral y del menú inferior (celular). Sin sesión se ve el menú principal:
@@ -193,25 +204,26 @@ export function navFor(
   const current = modes.includes(mode) ? mode : modes[0];
   if (current === 'admin')
     return {
-      sections: [admin, explorar],
-      mobile: shorten([...admin.items, buscarCorto].slice(0, 4)),
+      sections: [admin, withResources(explorar)],
+      mobile: [...shorten([...admin.items, buscarCorto]), recursosCorto],
     };
   if (current === 'negocio') {
     const section = negocio(kind);
     return {
       // El administrador como emprendedor no compra: solo explora.
-      sections: [section, viewer?.role === 'admin' ? explorar : explorarYComprar],
+      sections: [section, withResources(viewer?.role === 'admin' ? explorar : explorarYComprar)],
       // Cuatro accesos del negocio; si hay menos, se completa con Buscar.
-      mobile: shorten([...section.items, buscarCorto].slice(0, 4)),
+      mobile: [...shorten([...section.items, buscarCorto].slice(0, 4)), recursosCorto],
     };
   }
   return {
-    sections: [viewer ? principalCliente : principal],
+    sections: [withResources(viewer ? principalCliente : principal)],
     mobile: [
       buscarCorto,
       { href: '/mapa', label: 'Mapa', icon: 'map' },
       { href: '/pedidos', label: 'Compras', icon: 'cart' },
       { href: '/solicitudes', label: 'Reservas', icon: 'calendar' },
+      recursosCorto,
     ],
   };
 }
@@ -235,17 +247,17 @@ export function isRetired(path: string): boolean {
 
 /** Inicio de cada vista (el logo del menú lleva aquí). */
 export function modeHome(_mode: Mode): string {
-  return '/buscar';
+  return '/';
 }
 /** A dónde lleva el cambio de vista (menú de la cuenta del administrador). */
 export function modeStart(mode: Mode, kind: StoreKind = 'none'): string {
   if (mode === 'admin') return '/admin';
   if (mode === 'negocio') return kind === 'none' ? '/panel' : '/panel/negocios';
-  return '/buscar';
+  return '/';
 }
-/** Dónde empieza cada rol al ingresar: todos empiezan buscando negocios. */
+/** Dónde empieza cada rol al ingresar: todos empiezan en la portada (buscar negocios). */
 export function roleHome(_role: Role): string {
-  return '/buscar';
+  return '/';
 }
 
 /**

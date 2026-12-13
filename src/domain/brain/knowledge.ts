@@ -1,4 +1,4 @@
-import { plain, stopwords, words, synonymsOf, similarity } from './text.ts';
+import { plain, stopwords, words, synonymsOf, similarity, sameWord } from './text.ts';
 import type { BrainDoc, BrainStore, Knowledge, Posting, StoreHit } from './types.ts';
 
 /** «Torta para 20 porciones» → 20. */
@@ -75,10 +75,13 @@ export function expandTerm(k: Knowledge, term: string): [string, number][] {
   if (k.index.has(term)) put(term, 1);
   for (const syn of synonymsOf(term))
     for (const part of syn.split(' ')) if (k.index.has(part)) put(part, 0.75);
-  if (term.length >= 4)
+  if (term.length >= 3)
     for (const w of k.vocab) {
       if (out.has(w)) continue;
-      if (w.length >= 4 && (w.startsWith(term) || term.startsWith(w))) put(w, 0.8);
+      // Mal escrita pero igual al oído («pisa» → pizza, «amburguesa» → hamburguesa).
+      if (sameWord(w, term)) put(w, 0.85);
+      else if (term.length < 4) continue;
+      else if (w.length >= 4 && (w.startsWith(term) || term.startsWith(w))) put(w, 0.8);
       else if (
         term.length >= 5 &&
         Math.abs(w.length - term.length) <= 2 &&

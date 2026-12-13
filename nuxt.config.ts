@@ -47,6 +47,8 @@ export default defineNuxtConfig({
         '/recuperar/',
         '/verificar-correo/',
         '/correo-local/',
+        '/recursos-de-apoyo/',
+        '/admin/seguimiento/',
       ],
       autoSubfolderIndex: true,
     },

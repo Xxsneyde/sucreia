@@ -1,15 +1,23 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { Check, ChevronDown, Copy, Plus, Send, Trash } from '@lucide/vue';
 import { discounted, discountFor } from '@/domain/offers';
 import { useStudio } from '@/lib/studio-store';
 import { usePlatform } from '@/lib/platform-store';
 import { api } from '@/lib/api';
 import { currency } from '@/domain/rules';
-import { publicationErrors, thumbnail, type StoreProduct } from '@/domain/studio';
+import {
+  MAX_CATALOG_ITEMS,
+  MAX_CATALOG_PRICE,
+  publicationErrors,
+  thumbnail,
+  type StoreProduct,
+} from '@/domain/studio';
 import { detailExample, detailFieldsFor } from '@/domain/product-details';
 import type { CommerceStore } from '@/domain/platform';
 import ImageField from '@/components/images/ImageField.vue';
+import CopPriceInput from '@/components/business/CopPriceInput.vue';
+import { imageUploads } from '@/lib/images';
 import { useToast } from '@/lib/toast';
 import { LIMITS, lengthProblem } from '@/domain/limits';
 import PageTitle from '@/components/PageTitle.vue';
@@ -24,6 +32,9 @@ const store = computed(
 const d = computed(() => store.value?.draft);
 const meta = ref<CommerceStore | null>(null);
 const message = ref('');
+const publishing = ref(false);
+const hasRoom = computed(() => (d.value?.products.length ?? 0) < MAX_CATALOG_ITEMS);
+const publishedCount = computed(() => store.value?.published?.design.products.length);
 watch(
   () => store.value?.id,
   async (id) => {
@@ -61,11 +72,19 @@ function setProducts(products: StoreProduct[]) {
 function patch(i: number, change: Partial<StoreProduct>) {
   setProducts(d.value!.products.map((p, j) => (j === i ? { ...p, ...change } : p)));
 }
-function add() {
-  setProducts([
-    ...d.value!.products,
-    { id: crypto.randomUUID(), name: '', description: '', price: 0, image: '', category: '' },
-  ]);
+async function add() {
+  if (!hasRoom.value || publishing.value || !d.value) return;
+  const product = {
+    id: crypto.randomUUID(),
+    name: '',
+    description: '',
+    price: 0,
+    image: '',
+    category: '',
+  };
+  setProducts([...d.value.products, product]);
+  await nextTick();
+  document.getElementById(`nombre-oferta-${product.id}`)?.focus();
 }
 function remove(i: number) {
   const p = d.value!.products[i];
@@ -74,6 +93,7 @@ function remove(i: number) {
 }
 /** Copia de una oferta justo debajo de ella (se abre para editarla). */
 function duplicate(i: number) {
+  if (!hasRoom.value || publishing.value) return;
   const list = [...d.value!.products];
   const copy = { ...structuredClone(list[i]), id: crypto.randomUUID() };
   copy.name = `${copy.name} (copia)`.slice(0, LIMITS.productName[1]);
@@ -173,7 +193,13 @@ const fieldErrors = computed(() =>
       LIMITS.productDescription,
       `la descripción de «${who}»`,
     );
-    return [name, description].filter(Boolean);
+    const price =
+      p.price > MAX_CATALOG_PRICE
+        ? `El precio de «${who}» supera ${currency(MAX_CATALOG_PRICE)}.`
+        : !services.value && p.price <= 0
+          ? `Indica el precio de «${who}».`
+          : '';
+    return [name, description, price].filter(Boolean);
   }),
 );
 const errors = computed(() =>
@@ -181,6 +207,8 @@ const errors = computed(() =>
 );
 const count = (text: string | undefined) => [...(text ?? '').trim()].length;
 async function publish() {
+  if (!store.value || publishing.value || errors.value.length || imageUploads.value) return;
+  publishing.value = true;
   try {
     const result = await studio.publish(store.value!.id);
     if (!result.published) {
@@ -195,6 +223,8 @@ async function publish() {
     toast.success('¡Publicado con éxito!', 'Tus clientes ya ven tu catálogo actualizado.');
   } catch (e) {
     message.value = (e as Error).message;
+  } finally {
+    publishing.value = false;
   }
 }
 /** Grupos ya usados, para sugerirlos al escribir. */
@@ -216,11 +246,21 @@ const groups = computed(() => [
     "
   >
     <div v-if="d" class="pe-actions">
-      <button type="button" class="sx-btn sx-btn--outline" @click="add">
+      <button
+        type="button"
+        class="sx-btn sx-btn--outline"
+        :disabled="!hasRoom || publishing"
+        @click="add"
+      >
         <Plus :size="17" /> Agregar
       </button>
-      <button type="button" class="sx-btn" :disabled="errors.length > 0" @click="publish">
-        <Send :size="17" /> Publicar cambios
+      <button
+        type="button"
+        class="sx-btn"
+        :disabled="errors.length > 0 || publishing || imageUploads > 0"
+        @click="publish"
+      >
+        <Send :size="17" /> {{ publishing ? 'Publicando…' : 'Publicar cambios' }}
       </button>
     </div>
   </PageTitle>
@@ -235,6 +275,7 @@ const groups = computed(() => [
       Emprendimiento
       <select
         :value="store!.id"
+        :disabled="publishing"
         @change="studio.select(($event.target as HTMLSelectElement).value)"
       >
         <option v-for="p in studio.projects" :key="p.id" :value="p.id">
@@ -244,11 +285,15 @@ const groups = computed(() => [
       </select>
       <span class="field-help">Elige el negocio para ver y editar sus productos o servicios.</span>
     </label>
+    <p v-if="publishedCount !== undefined && publishedCount !== d.products.length" class="notice">
+      En el borrador: {{ d.products.length }} · Visibles para tus clientes: {{ publishedCount }}.
+      Publica los cambios para actualizar el catálogo público.
+    </p>
     <p v-if="errors.length" class="notice" role="alert">{{ errors.join(' ') }}</p>
     <datalist id="pe-grupos">
       <option v-for="g in groups" :key="g" :value="g" />
     </datalist>
-    <div class="pe-list">
+    <div class="pe-list" :inert="publishing">
       <article
         v-for="(p, i) in d.products"
         :key="p.id"
@@ -291,6 +336,7 @@ const groups = computed(() => [
                 <div class="pe-two">
                   <label class="pe-field"
                     >Nombre<input
+                      :id="`nombre-oferta-${p.id}`"
                       :value="p.name"
                       required
                       :minlength="LIMITS.productName[0]"
@@ -339,24 +385,13 @@ const groups = computed(() => [
                     <label :for="`precio-${p.id}`">Precio</label>
                     <span :class="['pe-money', { off: toAgree(p) }]">
                       <span aria-hidden="true">$</span>
-                      <input
+                      <CopPriceInput
                         :id="`precio-${p.id}`"
                         aria-label="Precio (COP)"
-                        :value="toAgree(p) ? '' : p.price || ''"
+                        :model-value="p.price"
                         :disabled="toAgree(p)"
-                        :placeholder="toAgree(p) ? 'A convenir' : 'Ej.: 25000'"
-                        type="number"
-                        min="0"
-                        max="1000000000"
-                        step="100"
-                        @input="
-                          patch(i, {
-                            price: Math.max(
-                              0,
-                              Math.round(Number(($event.target as HTMLInputElement).value) || 0),
-                            ),
-                          })
-                        "
+                        :placeholder="toAgree(p) ? 'A convenir' : 'Ej.: 25.000'"
+                        @update:model-value="(price) => patch(i, { price })"
                       />
                       <em aria-hidden="true">COP</em>
                     </span>
@@ -580,7 +615,7 @@ const groups = computed(() => [
             <button type="button" class="pe-del" @click="remove(i)">
               <Trash :size="15" /> Quitar {{ kindName }}
             </button>
-            <button type="button" class="pe-dup" @click="duplicate(i)">
+            <button type="button" class="pe-dup" :disabled="!hasRoom" @click="duplicate(i)">
               <Copy :size="15" /> Duplicar
             </button>
             <span class="pe-saved" role="status"
@@ -597,7 +632,7 @@ const groups = computed(() => [
         </div>
       </article>
     </div>
-    <button type="button" class="pe-add" @click="add">
+    <button type="button" class="pe-add" :disabled="!hasRoom || publishing" @click="add">
       <Plus :size="18" /> Agregar otro {{ kindName }}
     </button>
   </template>

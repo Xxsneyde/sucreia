@@ -96,6 +96,7 @@ async function send(text?: string) {
       </div>
       <div v-if="busy" class="sx-bubble" role="status">Escribiendo…</div>
     </div>
+    <slot name="footer" />
     <form class="sx-chat-form" @submit.prevent="send()">
       <input
         v-model="question"

@@ -433,10 +433,12 @@ function primary() {
   padding-right: 34px;
   font-size: 24px;
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 .ps-price {
   color: var(--ink);
   align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
   margin: 0;
   font-size: 22px;
@@ -453,6 +455,8 @@ function primary() {
 }
 .ps-desc {
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
   color: var(--text);
   margin: 0;
 }

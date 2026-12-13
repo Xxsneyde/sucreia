@@ -121,7 +121,7 @@ Los archivos se almacenan en `server/data/images` (configurable mediante `IMAGES
 | GET    | `/:id.webp` | WebP: propietario autenticado o cualquier visitante si una tienda publicada actualmente usa la foto; en otro caso 404 |
 | DELETE | `/:id`      | Solo propietario; 204 si no tiene referencias, 409 si aparece en cualquier borrador o versión                         |
 
-Se aceptan JPG, PNG y WebP estáticos, hasta 8 MB y 40 megapíxeles. Sharp comprueba el contenido y formato, aplica orientación, reduce a 1200 px y convierte a WebP sin conservar metadatos EXIF. SVG y animaciones no se aceptan. Límite por cuenta: 500 imágenes o 128 MB de archivos procesados. Fotos iguales de la misma cuenta se reutilizan; cuentas distintas tienen identificadores diferentes.
+La interfaz optimiza el original JPG, PNG o WebP en el navegador con varias calidades y tamaños si hace falta. La API recibe la imagen procesada y comprueba que pese hasta 8 MB y tenga hasta 40 megapíxeles. Sharp comprueba el contenido y formato, aplica orientación, reduce a 1200 px y convierte a WebP sin conservar metadatos EXIF. SVG y animaciones no se aceptan en la API. Límite por cuenta: 500 imágenes o 128 MB de archivos procesados. Fotos iguales de la misma cuenta se reutilizan; cuentas distintas tienen identificadores diferentes.
 
 El configurador actual requiere una cuenta de emprendedor y sube las fotos al seleccionarlas. Los borradores de versiones anteriores que se hubieran creado sin cuenta se conservan y convierten al ingresar. Al crear/importar una tienda, el frontend sube las fotos antiguas por separado antes del diseño. El servidor también convierte base64 recibido en diseños y valida que cada referencia sea de su propietario. Si falla una subida, el campo conserva su imagen anterior y muestra el error. La biblioteca permite reutilizar y eliminar archivos sin uso.
 
@@ -217,3 +217,10 @@ No hay endpoints para modificar saldos, emitir reseñas arbitrarias ni promover 
 ### Logística (estilo Uber)
 
 Un pedido a domicilio en preparación o listo y sin domiciliario entra en la **bolsa** de su municipio (`state.pool`). Los domiciliarios aprobados y disponibles la ven sin teléfono, dirección exacta ni coordenadas del cliente; el primero que hace `claim` se lo queda (en transacción). Etapas: `to_store` (puede `release`) → `pickup` cuando el negocio lo marcó listo → `to_client` (estado `dispatched`) → `payment` (efectivo) y `complete` con PIN. La tarifa del domicilio es 100 % del domiciliario; SucreIA no mueve dinero. Si nadie lo toma en 15 minutos, se avisa al negocio y puede entregarlo él mismo (`dispatch` sin domiciliario). Los avisos programados (recordatorio de cita 24 h antes, pedido sin tomar) se generan al consultar el estado, porque no hay tareas programadas.
+
+## Seguimiento operativo
+
+- `GET /api/seguimiento/acceso` responde con `{ allowed: boolean }` para mostrar el enlace en Mi cuenta.
+- `GET /api/seguimiento` consulta tráfico de 30 días, créditos, cuotas y renovaciones. Solo responde a la sesión administradora autorizada por `OPERATIONS_OWNER_EMAIL` (por defecto la cuenta administradora actual). Cualquier otra sesión recibe 404.
+- `PUT /api/seguimiento/configuracion` guarda `sms: { credits, signaturePending }`, `hosting: { amount, renewal }` y `ecommerce: { amount, renewal }`. Importes en COP y fechas `AAAA-MM-DD`. Solo para la misma cuenta.
+- `POST /api/trafico/vista` suma una vista diaria de una página permitida. Guarda únicamente día, categoría y contador. Excluye sesiones de administración, conserva 90 días y limita solicitudes por IP en memoria.

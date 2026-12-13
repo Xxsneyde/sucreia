@@ -212,6 +212,9 @@ export const migrations: Migration[] = [
   // Cupones con código de cada negocio (panel «Promociones y reseñas»). Tabla nueva.
   `CREATE TABLE store_coupons (id TEXT PRIMARY KEY, store_id TEXT NOT NULL REFERENCES stores(id) ON DELETE CASCADE, code TEXT NOT NULL, percent INTEGER NOT NULL, expires TEXT, max_uses INTEGER, uses INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, UNIQUE(store_id, code));
    CREATE INDEX store_coupons_store ON store_coupons(store_id);`,
+  // Seguimiento privado. Conteos agregados por día y sección.
+  `CREATE TABLE site_traffic (day TEXT NOT NULL, page TEXT NOT NULL, views INTEGER NOT NULL CHECK(views > 0), PRIMARY KEY (day, page));
+   CREATE TABLE operations_settings (id INTEGER PRIMARY KEY CHECK(id = 1), payload TEXT NOT NULL);`,
 ];
 
 const sqlOf = (m: Migration, dialect: Db['dialect']) => (typeof m === 'string' ? m : m[dialect]);

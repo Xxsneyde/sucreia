@@ -38,7 +38,7 @@ Las reservas (negocios con reserva) y las solicitudes de cotización se abren de
 
 **Mi cuenta**: solo en el menú de la cuenta, arriba a la derecha.
 
-En celular, el menú inferior tiene cuatro pestañas: para el cliente Buscar, Mapa, Compras y Reservas; para el emprendedor las cuatro primeras de «Mi negocio» (sin avisos; si hay menos, se completa con Buscar); para el administrador Aprobar, Aprobados, Negocios y Registrar.
+**Recursos de apoyo** (`/recursos-de-apoyo`): la presentación de SucreIA y los tutoriales de registro, búsqueda, compra y venta son públicos. El enlace aparece en el menú lateral de todas las vistas, en el menú inferior como «Recursos» y en la pantalla de ingreso.
 
 **Mi cuenta** (`/perfil`) se abre solo desde el menú de la cuenta, arriba a la derecha («Hola, …»). El menú lateral no la repite; sin sesión, ahí aparece «Ingresar».
 

@@ -4,6 +4,7 @@ import { ref, shallowRef } from 'vue';
 import type { Business } from '@/domain/types';
 import { api } from './api';
 import { sectorFor } from '@/domain/sectors';
+import { relevance } from '@/domain/search';
 
 const stores = shallowRef<Business[]>([]);
 const ready = ref(false);
@@ -46,19 +47,10 @@ export function plain(text: string) {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
-/** ¿El negocio coincide con lo que escribió la persona? (nombre, sector, municipio, oferta). */
+/**
+ * ¿El negocio coincide con lo que escribió la persona? Tolera errores de escritura y entiende
+ * sinónimos (src/domain/search.ts).
+ */
 export function matches(b: Business, query: string) {
-  const words = plain(query).split(/\s+/).filter(Boolean);
-  if (!words.length) return true;
-  const haystack = plain(
-    [
-      b.name,
-      b.category,
-      b.subcategory,
-      b.municipality,
-      b.description,
-      ...b.products.map((p) => `${p.name} ${p.description}`),
-    ].join(' '),
-  );
-  return words.every((w) => haystack.includes(w));
+  return relevance(b, query) > 0;
 }

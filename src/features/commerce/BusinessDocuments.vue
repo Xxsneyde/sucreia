@@ -5,6 +5,7 @@ import { api } from '@/lib/api';
 import {
   allDocuments,
   documentKinds,
+  documentMaxBytes,
   acceptFor,
   formatsFor,
   mimesFor,
@@ -12,6 +13,7 @@ import {
   type DocumentKind,
   type PersonType,
 } from '@/domain/documents';
+import { prepareAttachment } from '@/components/images/files';
 // Documentos del registro del negocio (solo los ve la administración).
 const props = defineProps<{ storeId: string }>();
 interface Documents {
@@ -44,39 +46,39 @@ async function setType(legalType: PersonType) {
     message.value = (e as Error).message;
   }
 }
-function upload(kind: DocumentKind, e: Event) {
+async function upload(kind: DocumentKind, e: Event) {
   const input = e.target as HTMLInputElement;
   const file = input.files?.[0];
   input.value = '';
-  if (!file) return;
+  if (!file || uploading.value) return;
   if (!mimesFor(kind).includes(file.type))
     return (message.value = `Sube el documento en ${formatsFor(kind)}.`);
-  if (file.size > 4 * 1024 * 1024) return (message.value = 'Máximo 4 MB por documento.');
-  const reader = new FileReader();
-  reader.onload = async () => {
-    uploading.value = kind;
-    try {
-      data.value = await api<Documents>(
-        'PUT',
-        `/plataforma/negocios/${props.storeId}/documentos/${kind}`,
-        { name: file.name, data: String(reader.result) },
-      );
+  uploading.value = kind;
+  const storeId = props.storeId;
+  try {
+    const { name, data: encoded } = await prepareAttachment(file, documentMaxBytes);
+    const result = await api<Documents>(
+      'PUT',
+      `/plataforma/negocios/${storeId}/documentos/${kind}`,
+      { name, data: encoded },
+    );
+    if (props.storeId === storeId) {
+      data.value = result;
       message.value = 'Documento guardado.';
-    } catch (err) {
-      message.value = (err as Error).message;
-    } finally {
-      uploading.value = '';
     }
-  };
-  reader.readAsDataURL(file);
+  } catch (err) {
+    if (props.storeId === storeId) message.value = (err as Error).message;
+  } finally {
+    uploading.value = '';
+  }
 }
 </script>
 <template>
   <section class="sx-card bd">
     <h2><FileText :size="20" /> Documentos del registro</h2>
     <p class="muted">
-      Solo los ve la administración de SucreIA. La cédula va en PDF; los demás, en PDF o imagen.
-      Máximo 4 MB.
+      Solo los ve la administración de SucreIA. La cédula va en PDF; los demás, en PDF o imagen. Los
+      PDF admiten hasta 4 MB. Las fotos se optimizan automáticamente.
     </p>
     <div v-if="data" class="bd-type" role="radiogroup" aria-label="Tipo de persona">
       <label

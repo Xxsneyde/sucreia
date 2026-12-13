@@ -47,8 +47,8 @@ export async function smokeTest(dir = resolve('hostinger')) {
       if (i > 80) throw new Error(`El servidor no respondió en 20 s:\n${log}`);
       await new Promise((r) => setTimeout(r, 250));
     }
-    const check = async (path, expect, test) => {
-      const res = await fetch(base + path, { redirect: 'manual' });
+    const check = async (path, expect, test, headers) => {
+      const res = await fetch(base + path, { redirect: 'manual', headers });
       const body = await res.text();
       const ok = res.status === expect && (!test || test(body, res));
       console.log(`  ${ok ? 'ok ' : 'MAL'} ${res.status} ${path}`);
@@ -58,6 +58,17 @@ export async function smokeTest(dir = resolve('hostinger')) {
     // Páginas públicas.
     for (const page of ['/ingresar/', '/recuperar/', '/tienda/', '/terminos/', '/quienes-somos/'])
       await check(page, 200, (b) => b.includes('<div id="__nuxt">'));
+    await check('/recursos-de-apoyo/', 200, (b) => /<h1\b[^>]*>Recursos de apoyo<\/h1>/.test(b));
+    for (const file of ['presentacion', 'registro', 'buscar-negocios', 'comprar', 'vender'])
+      await check(
+        `/recursos/${file}.mp4`,
+        206,
+        (body, res) =>
+          res.headers.get('content-type') === 'video/mp4' &&
+          res.headers.get('content-range')?.startsWith('bytes 0-0/') &&
+          body.length === 1,
+        { Range: 'bytes=0-0' },
+      );
     // Sin sesión, la portada y las páginas con cuenta llevan al ingreso (igual que lo publicado).
     await check('/', 302, (_, r) => r.headers.get('location') === '/ingresar/');
     for (const page of ['buscar', 'panel', 'registro-negocio', 'admin'])
@@ -72,6 +83,8 @@ export async function smokeTest(dir = resolve('hostinger')) {
     await check('/api/auth/google/estado', 200);
     await check('/api/no-existe', 404);
     await check('/.env', 404);
+    await check('/admin/seguimiento/', 404);
+    await check('/api/seguimiento', 404);
     await check('/pagina-que-no-existe', 404);
   } finally {
     child.kill();

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { profileGate } from '../src/domain/access.ts';
+import { profileGate, requiresSession } from '../src/domain/access.ts';
 import {
   canOpen,
   defaultMode,
@@ -18,20 +18,24 @@ const cliente = { role: 'cliente', courier: 'none' } as const;
 const emprendedor = { role: 'emprendedor', courier: 'none' } as const;
 const admin = { role: 'admin', courier: 'none' } as const;
 
-test('el administrador puede cambiar a emprendedor; todos empiezan buscando negocios', () => {
+test('el administrador puede cambiar a emprendedor; todos empiezan en la portada (buscar negocios)', () => {
   assert.deepEqual(modesFor('cliente'), ['comprar']);
   assert.deepEqual(modesFor('emprendedor'), ['negocio']);
   assert.deepEqual(modesFor('admin'), ['admin', 'negocio']);
   assert.equal(defaultMode('admin'), 'admin');
   for (const role of ['cliente', 'emprendedor', 'admin'] as const)
-    assert.equal(roleHome(role), '/buscar');
+    assert.equal(roleHome(role), '/');
 });
 
 test('visitantes y clientes ven el menú principal; el cliente además la invitación a emprender', () => {
-  const principal = ['/buscar', '/mapa', '/pedidos', '/solicitudes', '/favoritos'];
+  const principal = ['/', '/mapa', '/pedidos', '/solicitudes', '/favoritos'];
   // Las notificaciones no están en el menú: se abren desde la campana de arriba.
-  assert.deepEqual(hrefs(navFor(null).sections), principal);
-  assert.deepEqual(hrefs(navFor(cliente).sections), [...principal, '/emprender']);
+  assert.deepEqual(hrefs(navFor(null).sections), [...principal, '/recursos-de-apoyo']);
+  assert.deepEqual(hrefs(navFor(cliente).sections), [
+    ...principal,
+    '/emprender',
+    '/recursos-de-apoyo',
+  ]);
   // Una vista que no es del rol se ignora.
   assert.deepEqual(
     navFor(cliente, 'admin').sections.map((s) => s.id),
@@ -39,7 +43,7 @@ test('visitantes y clientes ven el menú principal; el cliente además la invita
   );
   assert.deepEqual(
     navFor(cliente).mobile.map((i) => i.label),
-    ['Buscar', 'Mapa', 'Compras', 'Reservas'],
+    ['Buscar', 'Mapa', 'Compras', 'Reservas', 'Recursos'],
   );
 });
 
@@ -65,7 +69,7 @@ test('el menú del emprendedor cambia según tenga negocio y su modalidad', () =
   // En el celular: cuatro accesos del negocio (sin avisos), con nombres cortos.
   assert.deepEqual(
     nav.mobile.map((i) => i.label),
-    ['Negocios', 'Registrar', 'Promos', 'PQRS'],
+    ['Negocios', 'Registrar', 'Promos', 'PQRS', 'Recursos'],
   );
 });
 
@@ -80,7 +84,7 @@ test('el administrador ve aprobación, negocios aprobados y PQRS', () => {
   assert.deepEqual(hrefs([nav.sections[0]]), ['/admin', '/admin/negocios', '/admin/pqrs']);
   assert.deepEqual(
     nav.mobile.map((i) => i.label),
-    ['Aprobar', 'Aprobados', 'PQRS', 'Buscar'],
+    ['Aprobar', 'Aprobados', 'PQRS', 'Buscar', 'Recursos'],
   );
   // Como emprendedor ve lo de sus negocios y explorar, sin compras.
   const asMerchant = navFor(admin, 'negocio', 'products');
@@ -98,6 +102,26 @@ test('el administrador ve aprobación, negocios aprobados y PQRS', () => {
   assert.equal(modeStart('admin'), '/admin');
   assert.equal(modeStart('negocio', 'products'), '/panel/negocios');
   assert.equal(modeStart('negocio'), '/panel');
+});
+
+test('los recursos de apoyo están en ambos menús de todas las vistas y son públicos', () => {
+  const path = '/recursos-de-apoyo';
+  const views = [
+    navFor(null),
+    navFor(cliente),
+    navFor(emprendedor, 'negocio'),
+    navFor(admin, 'admin'),
+    navFor(admin, 'negocio', 'products'),
+  ];
+  for (const { sections, mobile } of views) {
+    assert.equal(hrefs(sections).filter((href) => href === path).length, 1);
+    assert.equal(mobile.filter((item) => item.href === path).length, 1);
+  }
+  assert.equal(requiresSession(path), false);
+  for (const { role } of [cliente, emprendedor, admin]) {
+    assert.equal(canOpen(path, role), true);
+    assert.equal(profileGate({ role }, path + '/'), null);
+  }
 });
 
 test('las páginas exclusivas se reconocen con o sin barra final', () => {
