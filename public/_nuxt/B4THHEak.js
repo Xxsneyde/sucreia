@@ -1,0 +1,1 @@
+import{o as e,s as t,x as n}from"./Ckf4e--v.js";import{n as r}from"./BstoKjKd.js";import{t as i}from"./C2YnMD8M.js";var a=t(async()=>{let t=i();if(await t.load(),t.user&&!(await r(`GET`,`/seguimiento/acceso`).catch(()=>null))?.allowed)return e(n({statusCode:404}))});export{a as default};

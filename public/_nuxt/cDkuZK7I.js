@@ -1,0 +1,1 @@
+import"./HKZRryT5.js";import{T as e}from"#entry";import{J as t,P as n,w as r}from"./_Lun8v-e.js";import{t as i}from"./BEJ1eAlm.js";var a=n({__name:`ingresar`,setup(n){return e({title:`Ingresar`}),(e,n)=>(t(),r(i))}});export{a as default};

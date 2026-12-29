@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./BlVVZtW6.js","./_3MICEBA.js"])))=>i.map(i=>d[i]);
+import{r as e}from"./_3MICEBA.js";import{t}from"./DclECHGd.js";var n=e(`App`,{web:()=>t(()=>import(`./BlVVZtW6.js`).then(e=>new e.AppWeb),__vite__mapDeps([0,1]),import.meta.url)});export{n as App};

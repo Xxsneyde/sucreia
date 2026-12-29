@@ -1,0 +1,1 @@
+import{l as e,s as t}from"./Ckf4e--v.js";import{t as n}from"./C2YnMD8M.js";import{x as r}from"#entry";var i=t(async t=>{let i=n();if(await i.load(),!i.user)return e({path:`/ingresar`,query:{volver:r(t.path,t.fullPath,window.location)}},{replace:!0})});export{i as default};

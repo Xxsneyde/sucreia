@@ -276,13 +276,13 @@ var require_common = __commonJS({
           }
         }
       }
-      function matchesTemplate(search2, template) {
+      function matchesTemplate(search3, template) {
         let searchIndex = 0;
         let templateIndex = 0;
         let starIndex = -1;
         let matchIndex = 0;
-        while (searchIndex < search2.length) {
-          if (templateIndex < template.length && (template[templateIndex] === search2[searchIndex] || template[templateIndex] === "*")) {
+        while (searchIndex < search3.length) {
+          if (templateIndex < template.length && (template[templateIndex] === search3[searchIndex] || template[templateIndex] === "*")) {
             if (template[templateIndex] === "*") {
               starIndex = templateIndex;
               matchIndex = searchIndex;
@@ -16511,16 +16511,16 @@ var require_side_channel_list = __commonJS({
     "use strict";
     var inspect = require_object_inspect();
     var $TypeError = require_type();
-    var listGetNode = function(list, key, isDelete) {
-      var prev = list;
+    var listGetNode = function(list2, key, isDelete) {
+      var prev = list2;
       var curr;
       for (; (curr = prev.next) != null; prev = curr) {
         if (curr.key === key) {
           prev.next = curr.next;
           if (!isDelete) {
             curr.next = /** @type {NonNullable<typeof list.next>} */
-            list.next;
-            list.next = curr;
+            list2.next;
+            list2.next = curr;
           }
           return curr;
         }
@@ -17294,10 +17294,10 @@ var require_get_intrinsic = __commonJS({
     var reEscapeChar = /\\(\\)?/g;
     var stringToPath = function stringToPath2(string2) {
       var first = $strSlice(string2, 0, 1);
-      var last = $strSlice(string2, -1);
-      if (first === "%" && last !== "%") {
+      var last2 = $strSlice(string2, -1);
+      if (first === "%" && last2 !== "%") {
         throw new $SyntaxError("invalid intrinsic syntax, expected closing `%`");
-      } else if (last === "%" && first !== "%") {
+      } else if (last2 === "%" && first !== "%") {
         throw new $SyntaxError("invalid intrinsic syntax, expected opening `%`");
       }
       var result = [];
@@ -17353,8 +17353,8 @@ var require_get_intrinsic = __commonJS({
       for (var i = 1, isOwn = true; i < parts.length; i += 1) {
         var part = parts[i];
         var first = $strSlice(part, 0, 1);
-        var last = $strSlice(part, -1);
-        if ((first === '"' || first === "'" || first === "`" || (last === '"' || last === "'" || last === "`")) && first !== last) {
+        var last2 = $strSlice(part, -1);
+        if ((first === '"' || first === "'" || first === "`" || (last2 === '"' || last2 === "'" || last2 === "`")) && first !== last2) {
           throw new $SyntaxError("property names with quotes must have matching quotes");
         }
         if (part === "constructor" || !isOwn) {
@@ -17918,8 +17918,8 @@ var require_utils2 = __commonJS({
       for (var j = 0; j < string2.length; j += limit) {
         var segment = string2.length >= limit ? string2.slice(j, j + limit) : string2;
         if (j + limit < string2.length) {
-          var last = segment.charCodeAt(segment.length - 1);
-          if (last >= 55296 && last <= 56319) {
+          var last2 = segment.charCodeAt(segment.length - 1);
+          if (last2 >= 55296 && last2 <= 56319) {
             segment = segment.slice(0, -1);
             j -= 1;
           }
@@ -18987,14 +18987,14 @@ var require_parseurl = __commonJS({
       }
       var pathname = str2;
       var query = null;
-      var search2 = null;
+      var search3 = null;
       for (var i = 1; i < str2.length; i++) {
         switch (str2.charCodeAt(i)) {
           case 63:
-            if (search2 === null) {
+            if (search3 === null) {
               pathname = str2.substring(0, i);
               query = str2.substring(i + 1);
-              search2 = str2.substring(i);
+              search3 = str2.substring(i);
             }
             break;
           case 9:
@@ -19018,9 +19018,9 @@ var require_parseurl = __commonJS({
       url2.path = str2;
       url2.href = str2;
       url2.pathname = pathname;
-      if (search2 !== null) {
+      if (search3 !== null) {
         url2.query = query;
-        url2.search = search2;
+        url2.search = search3;
       }
       return url2;
     }
@@ -19312,7 +19312,7 @@ var require_forwarded = __commonJS({
     }
     function parse2(header) {
       var end = header.length;
-      var list = [];
+      var list2 = [];
       var start = header.length;
       for (var i = header.length - 1; i >= 0; i--) {
         switch (header.charCodeAt(i)) {
@@ -19323,7 +19323,7 @@ var require_forwarded = __commonJS({
             break;
           case 44:
             if (start !== end) {
-              list.push(header.substring(start, end));
+              list2.push(header.substring(start, end));
             }
             start = end = i;
             break;
@@ -19333,9 +19333,9 @@ var require_forwarded = __commonJS({
         }
       }
       if (start !== end) {
-        list.push(header.substring(start, end));
+        list2.push(header.substring(start, end));
       }
-      return list;
+      return list2;
     }
   }
 });
@@ -21002,11 +21002,11 @@ var require_router = __commonJS({
     var slice = Array.prototype.slice;
     var flatten = Array.prototype.flat;
     var methods = METHODS.map((method) => method.toLowerCase());
-    module.exports = Router9;
+    module.exports = Router10;
     module.exports.Route = Route;
-    function Router9(options) {
-      if (!(this instanceof Router9)) {
-        return new Router9(options);
+    function Router10(options) {
+      if (!(this instanceof Router10)) {
+        return new Router10(options);
       }
       const opts = options || {};
       function router(req, res, next) {
@@ -21020,9 +21020,9 @@ var require_router = __commonJS({
       router.stack = [];
       return router;
     }
-    Router9.prototype = function() {
+    Router10.prototype = function() {
     };
-    Router9.prototype.param = function param(name, fn) {
+    Router10.prototype.param = function param(name, fn) {
       if (!name) {
         throw new TypeError("argument name is required");
       }
@@ -21042,7 +21042,7 @@ var require_router = __commonJS({
       params.push(fn);
       return this;
     };
-    Router9.prototype.handle = function handle(req, res, callback) {
+    Router10.prototype.handle = function handle(req, res, callback) {
       if (!callback) {
         throw new TypeError("argument callback is required");
       }
@@ -21169,7 +21169,7 @@ var require_router = __commonJS({
         }
       }
     };
-    Router9.prototype.use = function use(handler) {
+    Router10.prototype.use = function use(handler) {
       let offset = 0;
       let path = "/";
       if (typeof handler !== "function") {
@@ -21202,7 +21202,7 @@ var require_router = __commonJS({
       }
       return this;
     };
-    Router9.prototype.route = function route(path) {
+    Router10.prototype.route = function route(path) {
       const route2 = new Route(path);
       const layer = new Layer(path, {
         sensitive: this.caseSensitive,
@@ -21217,7 +21217,7 @@ var require_router = __commonJS({
       return route2;
     };
     methods.concat("all").forEach(function(method) {
-      Router9.prototype[method] = function(path) {
+      Router10.prototype[method] = function(path) {
         const route = this.route(path);
         route[method].apply(route, slice.call(arguments, 1));
         return this;
@@ -21400,7 +21400,7 @@ var require_application = __commonJS({
     var compileTrust = require_utils3().compileTrust;
     var resolve4 = __require("node:path").resolve;
     var once = require_once();
-    var Router9 = require_router();
+    var Router10 = require_router();
     var slice = Array.prototype.slice;
     var flatten = Array.prototype.flat;
     var app = exports = module.exports = {};
@@ -21416,7 +21416,7 @@ var require_application = __commonJS({
         enumerable: true,
         get: function getrouter() {
           if (router === null) {
-            router = new Router9({
+            router = new Router10({
               caseSensitive: this.enabled("case sensitive routing"),
               strict: this.enabled("strict routing")
             });
@@ -21590,7 +21590,7 @@ var require_application = __commonJS({
       return this;
     };
     app.render = function render(name, options, callback) {
-      var cache = this.cache;
+      var cache2 = this.cache;
       var done = callback;
       var engines = this.engines;
       var opts = options || {};
@@ -21604,7 +21604,7 @@ var require_application = __commonJS({
         renderOptions.cache = this.enabled("view cache");
       }
       if (renderOptions.cache) {
-        view = cache[name];
+        view = cache2[name];
       }
       if (!view) {
         var View2 = this.get("view");
@@ -21620,7 +21620,7 @@ var require_application = __commonJS({
           return done(err);
         }
         if (renderOptions.cache) {
-          cache[name] = view;
+          cache2[name] = view;
         }
       }
       tryRender(view, renderOptions, done);
@@ -22213,7 +22213,7 @@ var require_fresh = __commonJS({
     }
     function parseTokenList(str2) {
       var end = 0;
-      var list = [];
+      var list2 = [];
       var start = 0;
       for (var i = 0, len = str2.length; i < len; i++) {
         switch (str2.charCodeAt(i)) {
@@ -22223,7 +22223,7 @@ var require_fresh = __commonJS({
             }
             break;
           case 44:
-            list.push(str2.substring(start, end));
+            list2.push(str2.substring(start, end));
             start = end = i + 1;
             break;
           default:
@@ -22231,8 +22231,8 @@ var require_fresh = __commonJS({
             break;
         }
       }
-      list.push(str2.substring(start, end));
-      return list;
+      list2.push(str2.substring(start, end));
+      return list2;
     }
   }
 });
@@ -23385,13 +23385,13 @@ var require_send = __commonJS({
       return count > 0;
     }
     function normalizeList(val, name) {
-      var list = [].concat(val || []);
-      for (var i = 0; i < list.length; i++) {
-        if (typeof list[i] !== "string") {
+      var list2 = [].concat(val || []);
+      for (var i = 0; i < list2.length; i++) {
+        if (typeof list2[i] !== "string") {
           throw new TypeError(name + " must be array of strings or false");
         }
       }
-      return list;
+      return list2;
     }
     function parseHttpDate(date) {
       var timestamp = date && Date.parse(date);
@@ -23399,7 +23399,7 @@ var require_send = __commonJS({
     }
     function parseTokenList(str2) {
       var end = 0;
-      var list = [];
+      var list2 = [];
       var start = 0;
       for (var i = 0, len = str2.length; i < len; i++) {
         switch (str2.charCodeAt(i)) {
@@ -23410,7 +23410,7 @@ var require_send = __commonJS({
             break;
           case 44:
             if (start !== end) {
-              list.push(str2.substring(start, end));
+              list2.push(str2.substring(start, end));
             }
             start = end = i + 1;
             break;
@@ -23420,9 +23420,9 @@ var require_send = __commonJS({
         }
       }
       if (start !== end) {
-        list.push(str2.substring(start, end));
+        list2.push(str2.substring(start, end));
       }
-      return list;
+      return list2;
     }
     function setHeaders(res, headers) {
       var keys = Object.keys(headers);
@@ -23473,7 +23473,7 @@ var require_vary = __commonJS({
     }
     function parse2(header) {
       var end = 0;
-      var list = [];
+      var list2 = [];
       var start = 0;
       for (var i = 0, len = header.length; i < len; i++) {
         switch (header.charCodeAt(i)) {
@@ -23483,7 +23483,7 @@ var require_vary = __commonJS({
             }
             break;
           case 44:
-            list.push(header.substring(start, end));
+            list2.push(header.substring(start, end));
             start = end = i + 1;
             break;
           default:
@@ -23491,8 +23491,8 @@ var require_vary = __commonJS({
             break;
         }
       }
-      list.push(header.substring(start, end));
-      return list;
+      list2.push(header.substring(start, end));
+      return list2;
     }
     function vary(res, field) {
       if (!res || !res.getHeader || !res.setHeader) {
@@ -23807,12 +23807,12 @@ var require_response = __commonJS({
     res.cookie = function(name, value, options) {
       var opts = { ...options };
       var secret = this.req.secret;
-      var signed = opts.signed;
-      if (signed && !secret) {
+      var signed2 = opts.signed;
+      if (signed2 && !secret) {
         throw new Error('cookieParser("secret") required for signed cookies');
       }
       var val = typeof value === "object" ? "j:" + JSON.stringify(value) : String(value);
-      if (signed) {
+      if (signed2) {
         val = "s:" + sign(val, secret);
       }
       if (opts.maxAge != null) {
@@ -24089,7 +24089,7 @@ var require_express = __commonJS({
     var EventEmitter = __require("node:events").EventEmitter;
     var mixin = require_merge_descriptors();
     var proto = require_application();
-    var Router9 = require_router();
+    var Router10 = require_router();
     var req = require_request();
     var res = require_response();
     exports = module.exports = createApplication;
@@ -24111,8 +24111,8 @@ var require_express = __commonJS({
     exports.application = proto;
     exports.request = req;
     exports.response = res;
-    exports.Route = Router9.Route;
-    exports.Router = Router9;
+    exports.Route = Router10.Route;
+    exports.Router = Router10;
     exports.json = bodyParser.json;
     exports.raw = bodyParser.raw;
     exports.static = require_serve_static();
@@ -27462,21 +27462,21 @@ var require_split2 = __commonJS({
     var kLast = /* @__PURE__ */ Symbol("last");
     var kDecoder = /* @__PURE__ */ Symbol("decoder");
     function transform(chunk, enc, cb) {
-      let list;
+      let list2;
       if (this.overflow) {
         const buf = this[kDecoder].write(chunk);
-        list = buf.split(this.matcher);
-        if (list.length === 1) return cb();
-        list.shift();
+        list2 = buf.split(this.matcher);
+        if (list2.length === 1) return cb();
+        list2.shift();
         this.overflow = false;
       } else {
         this[kLast] += this[kDecoder].write(chunk);
-        list = this[kLast].split(this.matcher);
+        list2 = this[kLast].split(this.matcher);
       }
-      this[kLast] = list.pop();
-      for (let i = 0; i < list.length; i++) {
+      this[kLast] = list2.pop();
+      for (let i = 0; i < list2.length; i++) {
         try {
-          push(this, this.mapper(list[i]));
+          push(this, this.mapper(list2[i]));
         } catch (error) {
           return cb(error);
         }
@@ -28280,9 +28280,9 @@ var require_pg_pool = __commonJS({
     var EventEmitter = __require("events").EventEmitter;
     var NOOP = function() {
     };
-    var removeWhere = (list, predicate) => {
-      const i = list.findIndex(predicate);
-      return i === -1 ? void 0 : list.splice(i, 1)[0];
+    var removeWhere = (list2, predicate) => {
+      const i = list2.findIndex(predicate);
+      return i === -1 ? void 0 : list2.splice(i, 1)[0];
     };
     var IdleItem = class {
       constructor(client, idleListener, timeoutId) {
@@ -29669,1166 +29669,144 @@ function localSmsbox() {
   };
 }
 
-// server/google.ts
+// server/routes/whatsapp.ts
 var import_express = __toESM(require_express2(), 1);
-import { randomBytes as randomBytes3, randomUUID as randomUUID3 } from "node:crypto";
+import { createHash as createHash4, createHmac, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
 
-// server/auth.ts
-import { createHash as createHash2, randomBytes, randomUUID as randomUUID2, scrypt, timingSafeEqual } from "node:crypto";
-import { promisify } from "node:util";
-var scryptAsync = promisify(scrypt);
-var SESSION_COOKIE = "sucreia_sesion";
-var SESSION_DAYS = 30;
-async function hashPassword(password) {
-  const salt = randomBytes(16);
-  const key = await scryptAsync(password, salt, 64);
-  return `scrypt$${salt.toString("base64")}$${key.toString("base64")}`;
-}
-async function verifyPassword(password, stored) {
-  const [scheme, salt, key] = stored.split("$");
-  if (scheme !== "scrypt" || !salt || !key) return false;
-  const expected = Buffer.from(key, "base64");
-  const actual = await scryptAsync(password, Buffer.from(salt, "base64"), expected.length);
-  return timingSafeEqual(actual, expected);
-}
-var hashToken = (token) => createHash2("sha256").update(token).digest("hex");
-async function createUser(db2, data) {
-  const now3 = (/* @__PURE__ */ new Date()).toISOString();
-  const complete = !!(data.name && data.documentNumber && data.address);
-  const user = {
-    id: randomUUID2(),
-    email: data.email,
-    name: data.name,
-    role: data.role,
-    emailVerifiedAt: data.emailVerified ? now3 : null,
-    profileComplete: complete,
-    verifyChannel: data.verifyChannel ?? "email",
-    phone: data.phone ?? null,
-    termsAccepted: !!data.termsVersion
-  };
-  await db2.prepare(
-    "INSERT INTO users (id, email, name, password_hash, role, created_at, document_number, home_address, emailVerifiedAt, profile_completed_at, verify_channel, phone, terms_accepted_at, terms_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
-  ).run(
-    user.id,
-    user.email,
-    user.name,
-    data.passwordHash,
-    user.role,
-    now3,
-    data.documentNumber ?? null,
-    data.address ?? null,
-    user.emailVerifiedAt,
-    complete ? now3 : null,
-    user.verifyChannel,
-    user.phone,
-    data.termsVersion ? now3 : null,
-    data.termsVersion ?? null
-  );
-  return user;
-}
-var toUser = ({ profile_completed_at, terms_accepted_at, ...row }) => ({
-  ...row,
-  profileComplete: !!profile_completed_at,
-  termsAccepted: !!terms_accepted_at
-});
-async function findUserByEmail(db2, email) {
-  const row = await db2.prepare(
-    "SELECT id, email, name, role, emailVerifiedAt, profile_completed_at, terms_accepted_at, verify_channel AS verifyChannel, phone, password_hash FROM users WHERE email = ?"
-  ).get(email);
-  if (!row) return void 0;
-  const { password_hash, ...rest } = row;
-  return { ...toUser(rest), password_hash };
-}
-async function findUserById(db2, id) {
-  const row = await db2.prepare(
-    "SELECT id, email, name, role, emailVerifiedAt, profile_completed_at, terms_accepted_at, verify_channel AS verifyChannel, phone FROM users WHERE id = ?"
-  ).get(id);
-  return row ? toUser(row) : void 0;
-}
-async function createSession(db2, userId) {
-  const token = randomBytes(32).toString("base64url");
-  const expires = new Date(Date.now() + SESSION_DAYS * 864e5);
-  await db2.prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)").run(hashToken(token), userId, expires.toISOString());
-  return { token, expires };
-}
-async function deleteSession(db2, token) {
-  await db2.prepare("DELETE FROM sessions WHERE token_hash = ?").run(hashToken(token));
-}
-async function sessionUser(db2, token) {
-  const row = await db2.prepare(
-    `SELECT u.id, u.email, u.name, u.role, u.emailVerifiedAt, u.profile_completed_at, u.terms_accepted_at, u.verify_channel AS verifyChannel, u.phone FROM sessions s JOIN users u ON u.id = s.user_id
-       WHERE s.token_hash = ? AND s.expires_at > ?`
-  ).get(hashToken(token), (/* @__PURE__ */ new Date()).toISOString());
-  return row ? toUser(row) : void 0;
-}
-function readCookie(req, name) {
-  for (const part of (req.headers.cookie ?? "").split(";")) {
-    const [key, ...value] = part.trim().split("=");
-    if (key === name) return decodeURIComponent(value.join("="));
-  }
-  return void 0;
-}
-function setSessionCookie(res, token, expires, secure) {
-  res.cookie(SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure,
-    expires,
-    path: "/"
-  });
-}
-function loadUser(db2) {
-  return async (req, res, next) => {
-    try {
-      const token = readCookie(req, SESSION_COOKIE);
-      res.locals.user = token ? await sessionUser(db2, token) : void 0;
-      next();
-    } catch (error) {
-      next(error);
-    }
-  };
-}
-function currentUser(res) {
-  return res.locals.user;
-}
-function requireUser(res, ...roles) {
-  const user = currentUser(res);
-  if (!user) throw new HttpError(401, "Inicia sesi\xF3n para continuar.");
-  if (roles.length && !roles.includes(user.role))
-    throw new HttpError(403, "Tu cuenta no tiene permiso para esta acci\xF3n.");
-  return user;
-}
+// server/platform.ts
+import { createHash as createHash3, randomInt as randomInt3, randomUUID as randomUUID5 } from "node:crypto";
 
-// server/account-tokens.ts
-import { createHash as createHash3, randomBytes as randomBytes2 } from "node:crypto";
-var hash = (token) => createHash3("sha256").update(token).digest("hex");
-async function issueToken(db2, userId, purpose) {
-  const token = randomBytes2(32).toString("base64url");
-  const expiresAt = new Date(
-    Date.now() + (purpose === "reset" ? 30 : 24 * 60) * 6e4
-  ).toISOString();
-  await db2.transaction(async (tx) => {
-    await tx.prepare("DELETE FROM account_tokens WHERE expires_at <= ? OR (user_id = ? AND purpose = ?)").run((/* @__PURE__ */ new Date()).toISOString(), userId, purpose);
-    await tx.prepare(
-      "INSERT INTO account_tokens (token_hash, user_id, purpose, expires_at) VALUES (?, ?, ?, ?)"
-    ).run(hash(token), userId, purpose, expiresAt);
-  });
-  return { token, expiresAt };
+// server/stores.ts
+import { randomUUID as randomUUID2 } from "node:crypto";
+var MAX_VERSIONS = 8;
+function toVersion(v) {
+  return { id: v.id, at: v.published_at, design: JSON.parse(v.design) };
 }
-async function consumeToken(db2, token, purpose) {
-  const row = await db2.prepare(
-    "DELETE FROM account_tokens WHERE token_hash = ? AND purpose = ? AND expires_at > ? RETURNING user_id"
-  ).get(hash(token), purpose, (/* @__PURE__ */ new Date()).toISOString());
-  if (!row) throw new HttpError(400, "Este enlace ya se us\xF3 o venci\xF3. Solicita uno nuevo.");
-  return row.user_id;
-}
-function localMailbox() {
-  const messages = [];
-  let sequence = 0;
+function toProject(row, all) {
   return {
-    send(to, purpose, token, expiresAt) {
-      messages.unshift({
-        id: ++sequence,
-        to,
-        expiresAt,
-        subject: purpose === "reset" ? "Recupera tu contrase\xF1a" : "Verifica tu correo",
-        path: `${purpose === "reset" ? "/recuperar" : "/verificar-correo"}?token=${encodeURIComponent(token)}`
-      });
-      messages.splice(100);
-    },
-    list() {
-      return messages.filter((m) => m.expiresAt > (/* @__PURE__ */ new Date()).toISOString());
-    }
+    id: row.id,
+    ownerId: row.owner_id,
+    registration: row.registration,
+    publicationRequested: !!row.review_design,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    draft: JSON.parse(row.draft),
+    published: all.find((v) => v.id === row.published_version_id) ?? null,
+    versions: all
   };
 }
-
-// src/domain/navigation.ts
-function internalReturn(value) {
-  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || /[\\\u0000-\u0020\u007f]/.test(value))
-    return "";
-  try {
-    const decoded = decodeURIComponent(value);
-    if (decoded.startsWith("//") || /[\\\u0000-\u0020\u007f]/.test(decoded)) return "";
-    const url = new URL(value, "https://sucreia.internal");
-    if (url.origin !== "https://sucreia.internal" || ["/ingresar", "/login", "/recuperar", "/verificar-correo"].includes(
-      decodeURIComponent(url.pathname).replace(/\/$/, "")
-    ))
-      return "";
-    return url.pathname + url.search + url.hash;
-  } catch {
-    return "";
+async function withVersions(db2, rows) {
+  if (!rows.length) return [];
+  const ids = rows.map((r) => r.id);
+  const found = await db2.prepare(
+    `SELECT id, store_id, design, published_at FROM store_versions WHERE store_id IN (${ids.map(() => "?").join(",")}) ORDER BY published_at DESC, rowid DESC`
+  ).all(...ids);
+  const byStore = /* @__PURE__ */ new Map();
+  for (const v of found) {
+    const list2 = byStore.get(v.store_id) ?? [];
+    list2.push(toVersion(v));
+    byStore.set(v.store_id, list2);
   }
+  return rows.map((r) => toProject(r, byStore.get(r.id) ?? []));
 }
-function returnTarget(routePath, routeFullPath, location) {
-  const trim = (p) => p.length > 1 ? p.replace(/\/+$/, "") : p;
-  if (location && trim(location.pathname) === trim(routePath))
-    return trim(location.pathname) + location.search + location.hash;
-  const i = routeFullPath.search(/[?#]/);
-  return i < 0 ? trim(routeFullPath) : trim(routeFullPath.slice(0, i)) + routeFullPath.slice(i);
+async function getStore(db2, id) {
+  const row = await db2.prepare("SELECT * FROM stores WHERE id = ?").get(id);
+  return row ? (await withVersions(db2, [row]))[0] : void 0;
 }
-
-// src/domain/terms.ts
-var USER_TERMS_VERSION = "2026-11-27";
-
-// server/google.ts
-function googleConfig(env2) {
-  if (!env2.GOOGLE_CLIENT_ID && !env2.GOOGLE_CLIENT_SECRET) return;
-  for (const key of ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "PUBLIC_URL"])
-    if (!env2[key]) throw new Error(`Falta configurar ${key} para ingresar con Google.`);
-  const origin = new URL(env2.PUBLIC_URL).origin;
-  return { clientId: env2.GOOGLE_CLIENT_ID, clientSecret: env2.GOOGLE_CLIENT_SECRET, origin };
+async function listStoresByOwner(db2, ownerId) {
+  const rows = await db2.prepare("SELECT * FROM stores WHERE owner_id = ? ORDER BY updated_at DESC").all(ownerId);
+  return withVersions(db2, rows);
 }
-var STATE_COOKIE = "sucreia_google";
-var TEN_MINUTES = 10 * 6e4;
-async function saveState(db2, kind, payload) {
-  const id = randomBytes3(24).toString("base64url");
-  await db2.prepare("DELETE FROM oauth_states WHERE expires_at < ?").run((/* @__PURE__ */ new Date()).toISOString());
-  await db2.prepare("INSERT INTO oauth_states (id, kind, payload, expires_at) VALUES (?, ?, ?, ?)").run(id, kind, JSON.stringify(payload), new Date(Date.now() + TEN_MINUTES).toISOString());
-  return id;
+async function listPublishedStores(db2) {
+  const rows = await db2.prepare("SELECT * FROM stores WHERE published_version_id IS NOT NULL ORDER BY updated_at DESC").all();
+  return withVersions(db2, rows);
 }
-async function takeState(db2, kind, id) {
-  if (!id) return null;
-  const row = await db2.prepare("SELECT payload, expires_at FROM oauth_states WHERE id = ? AND kind = ?").get(id, kind);
-  await db2.prepare("DELETE FROM oauth_states WHERE id = ?").run(id);
-  if (!row || row.expires_at < (/* @__PURE__ */ new Date()).toISOString()) return null;
-  return JSON.parse(row.payload);
+async function countStoresByOwner(db2, ownerId) {
+  return (await db2.prepare("SELECT COUNT(*) AS n FROM stores WHERE owner_id = ?").get(ownerId))?.n ?? 0;
 }
-function shortCookie(res, name, value, secure) {
-  res.cookie(name, value, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure,
-    maxAge: TEN_MINUTES,
-    path: "/api/auth"
-  });
+async function createStore(db2, ownerId, design, termsVersion) {
+  const id = `tienda-${randomUUID2()}`;
+  const now3 = (/* @__PURE__ */ new Date()).toISOString();
+  await db2.prepare(
+    "INSERT INTO stores (id, owner_id, draft, created_at, updated_at, terms_version, terms_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+  ).run(
+    id,
+    ownerId,
+    JSON.stringify(design),
+    now3,
+    now3,
+    termsVersion ?? null,
+    termsVersion ? now3 : null
+  );
+  return await getStore(db2, id);
 }
-function googleRoutes(db2, config, secure, fetchImpl = fetch, mailbox) {
-  const router = (0, import_express.Router)();
-  const redirectUri = config ? `${config.origin}/api/auth/google/callback` : "";
-  router.get("/google/estado", (_req, res) => {
-    res.json({ enabled: !!config });
-  });
-  router.get("/google", async (req, res) => {
-    if (!config) throw new HttpError(503, "El ingreso con Google todav\xEDa no est\xE1 configurado.");
-    const state2 = randomBytes3(24).toString("base64url");
-    const role = req.query.rol === "emprendedor" ? "emprendedor" : "cliente";
-    const id = await saveState(db2, "google-state", {
-      state: state2,
-      role,
-      back: internalReturn(req.query.volver),
-      // Marcó «Acepto la Política de uso» en el registro antes de elegir Google.
-      terms: req.query.terminos === "1"
-    });
-    shortCookie(res, STATE_COOKIE, id, secure);
-    const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
-    url.searchParams.set("client_id", config.clientId);
-    url.searchParams.set("redirect_uri", redirectUri);
-    url.searchParams.set("response_type", "code");
-    url.searchParams.set("scope", "openid email profile");
-    url.searchParams.set("state", state2);
-    url.searchParams.set("prompt", "select_account");
-    res.redirect(302, url.href);
-  });
-  router.get("/google/callback", async (req, res) => {
-    if (!config) throw new HttpError(503, "El ingreso con Google todav\xEDa no est\xE1 configurado.");
-    const saved = await takeState(db2, "google-state", readCookie(req, STATE_COOKIE));
-    res.clearCookie(STATE_COOKIE, { path: "/api/auth" });
-    if (!saved || typeof req.query.state !== "string" || req.query.state !== saved.state)
-      return res.redirect(302, "/ingresar/?google=error");
-    if (typeof req.query.code !== "string") return res.redirect(302, "/ingresar/?google=cancelado");
-    let profile;
-    try {
-      const tokenRes = await fetchImpl("https://oauth2.googleapis.com/token", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          code: req.query.code,
-          client_id: config.clientId,
-          client_secret: config.clientSecret,
-          redirect_uri: redirectUri,
-          grant_type: "authorization_code"
-        })
-      });
-      const token = await tokenRes.json();
-      if (!tokenRes.ok || !token.access_token) throw new Error("token");
-      const infoRes = await fetchImpl("https://openidconnect.googleapis.com/v1/userinfo", {
-        headers: { Authorization: `Bearer ${token.access_token}` }
-      });
-      if (!infoRes.ok) throw new Error("perfil");
-      profile = await infoRes.json();
-    } catch {
-      return res.redirect(302, "/ingresar/?google=error");
-    }
-    const email = profile.email?.toLowerCase() ?? "";
-    if (!email || profile.email_verified !== true)
-      return res.redirect(302, "/ingresar/?google=sin-correo");
-    const found = await findUserByEmail(db2, email);
-    if (found) {
-      if (!found.emailVerifiedAt)
-        await db2.prepare("UPDATE users SET emailVerifiedAt = ? WHERE id = ?").run((/* @__PURE__ */ new Date()).toISOString(), found.id);
-      const session2 = await createSession(db2, found.id);
-      setSessionCookie(res, session2.token, session2.expires, secure);
-      return res.redirect(302, saved.back || "/");
-    }
-    const user = await createUser(db2, {
-      email,
-      name: (profile.name ?? "").trim().slice(0, 80),
-      role: saved.role,
-      // Contraseña aleatoria que nadie conoce: se entra con Google (o se crea una con «Recuperar»).
-      passwordHash: await hashPassword(randomUUID3() + randomBytes3(16).toString("hex")),
-      // Si no aceptó la Política de uso en el registro, se le pide al completar el perfil.
-      termsVersion: saved.terms ? USER_TERMS_VERSION : void 0
-    });
-    const session = await createSession(db2, user.id);
-    setSessionCookie(res, session.token, session.expires, secure);
-    if (mailbox) {
-      try {
-        const { token, expiresAt } = await issueToken(db2, user.id, "verify");
-        await mailbox.send(user.email, "verify", token, expiresAt);
-      } catch {
-        console.warn("No se pudo entregar un correo de verificaci\xF3n (Google).");
-      }
-    }
-    res.redirect(302, "/verificar-correo/");
-  });
-  return router;
+async function updateDraft(db2, id, design) {
+  await db2.prepare("UPDATE stores SET draft = ?, updated_at = ? WHERE id = ?").run(JSON.stringify(design), (/* @__PURE__ */ new Date()).toISOString(), id);
+  return await getStore(db2, id);
 }
-
-// server/index.ts
-import { resolve as resolve3 } from "node:path";
-import { fileURLToPath } from "node:url";
-
-// server/images.ts
-import { createHash as createHash4, randomUUID as randomUUID4 } from "node:crypto";
-import {
-  existsSync,
-  mkdirSync as mkdirSync2,
-  readFileSync as readFileSync2,
-  renameSync,
-  unlinkSync as unlinkSync2,
-  writeFileSync as writeFileSync2
-} from "node:fs";
-import { join as join2 } from "node:path";
-import sharp from "sharp";
-var MAX_IMAGE_BYTES = 8 * 1024 * 1024;
-var MAX_ACCOUNT_BYTES = 128 * 1024 * 1024;
-var imageId = (url) => /^\/api\/imagenes\/([a-f0-9]{64})\.webp$/.exec(url)?.[1];
-function designImages(d) {
-  return [
-    d.logo,
-    d.content.heroImage,
-    d.content.storyImage,
-    ...d.products.flatMap((p) => [p.image, ...p.gallery ?? []])
-  ];
+async function savePublication(db2, id, version) {
+  await db2.transaction((tx) => writePublication(tx, id, version));
+  return await getStore(db2, id);
 }
-var THUMB_SIZE = 480;
-var encodeMain = (s) => s.resize({ width: 1200, height: 1200, fit: "inside", withoutEnlargement: true }).webp({ quality: 75, effort: 6, smartSubsample: true });
-var encodeThumb = (s) => s.resize({ width: THUMB_SIZE, height: THUMB_SIZE, fit: "inside", withoutEnlargement: true }).webp({ quality: 72, effort: 6, smartSubsample: true });
-var PUBLIC_CACHE_MS = 2e4;
-var ImageStorage = class {
-  db;
-  dir;
-  constructor(db2, dir) {
-    this.db = db2;
-    this.dir = dir;
-  }
-  row(id) {
-    return this.db.prepare("SELECT * FROM images WHERE id = ?").get(id);
-  }
-  path(id, thumb = false) {
-    if (!/^[a-f0-9]{64}$/.test(id)) throw new HttpError(404, "Imagen no encontrada.");
-    return join2(this.dir ?? "", thumb ? `${id}-${THUMB_SIZE}.webp` : `${id}.webp`);
-  }
-  // Fotos públicas (las de negocios publicados y domiciliarios aprobados). Calcularlas exige leer
-  // todos los diseños publicados: se guarda unos segundos para no hacerlo en CADA foto pedida.
-  publicCache = null;
-  /** Olvida la lista de fotos públicas (al publicar o retirar un negocio en este proceso). */
-  invalidate() {
-    this.publicCache = null;
-  }
-  async publicReferences(fresh = false) {
-    const now3 = Date.now();
-    if (fresh || !this.publicCache || now3 - this.publicCache.at > PUBLIC_CACHE_MS)
-      this.publicCache = { at: now3, counts: await this.allReferences(true) };
-    return this.publicCache.counts;
-  }
-  /** ¿La foto es pública? Un «no» se confirma con datos frescos (pudo publicarse hace un momento). */
-  async isPublic(id) {
-    const url = `/api/imagenes/${id}.webp`;
-    if (((await this.publicReferences()).get(url) ?? 0) > 0) return true;
-    return ((await this.publicReferences(true)).get(url) ?? 0) > 0;
-  }
-  /** Miniatura guardada; si la foto es anterior a las miniaturas, se crea ahora y se guarda. */
-  async readThumb(id) {
-    if (this.dir) {
-      if (existsSync(this.path(id, true))) return readFileSync2(this.path(id, true));
-    } else {
-      const row = await this.db.prepare("SELECT data FROM image_thumbs WHERE id = ?").get(id);
-      if (row) return Buffer.from(row.data);
-    }
-    const main = await this.readFile(id);
-    if (!main) return void 0;
-    const thumb = await encodeThumb(sharp(main)).toBuffer();
-    await this.saveThumb(id, thumb);
-    return thumb;
-  }
-  async saveThumb(id, data) {
-    if (this.dir) {
-      mkdirSync2(this.dir, { recursive: true });
-      if (!existsSync(this.path(id, true))) {
-        const temporary = join2(this.dir, `${id}-${randomUUID4()}.tmp`);
-        try {
-          writeFileSync2(temporary, data, { flag: "wx", mode: 384 });
-          renameSync(temporary, this.path(id, true));
-        } finally {
-          if (existsSync(temporary)) unlinkSync2(temporary);
-        }
-      }
-    } else
-      await this.db.prepare("INSERT OR IGNORE INTO image_thumbs (id, data) VALUES (?, ?)").run(id, data);
-  }
-  async hasFile(id) {
-    if (this.dir) return existsSync(this.path(id));
-    return !!await this.db.prepare("SELECT 1 AS ok FROM image_data WHERE id = ?").get(id);
-  }
-  async readFile(id) {
-    if (this.dir) return existsSync(this.path(id)) ? readFileSync2(this.path(id)) : void 0;
-    const row = await this.db.prepare("SELECT data FROM image_data WHERE id = ?").get(id);
-    return row ? Buffer.from(row.data) : void 0;
-  }
-  /** Todas las fotos usadas por tiendas (borradores y versiones), domiciliarios y entregas. */
-  async allReferences(publishedOnly) {
-    const [designs, avatars, historical] = await Promise.all([
-      publishedOnly ? this.db.prepare(
-        "SELECT v.design AS design FROM stores s JOIN store_versions v ON v.id = s.published_version_id"
-      ).all() : this.db.prepare(
-        "SELECT draft AS design FROM stores UNION ALL SELECT review_design AS design FROM stores WHERE review_design IS NOT NULL UNION ALL SELECT design FROM store_versions"
-      ).all(),
-      this.db.prepare(
-        `SELECT avatar FROM couriers WHERE avatar != '' ${publishedOnly ? "AND approved=1" : ""}`
-      ).all(),
-      publishedOnly ? Promise.resolve([]) : this.db.prepare(
-        "SELECT json_extract(payload,'$.courierAvatar') AS avatar FROM operations WHERE json_extract(payload,'$.courierAvatar') != ''"
-      ).all()
-    ]);
-    const counts = /* @__PURE__ */ new Map();
-    const add = (url) => counts.set(url, (counts.get(url) ?? 0) + 1);
-    for (const row of designs)
-      for (const url of new Set(designImages(JSON.parse(row.design))))
-        add(url);
-    for (const row of [...avatars, ...historical]) add(row.avatar);
-    return counts;
-  }
-  /** Busca referencias exactas; incluye versiones para poder restaurarlas sin perder fotos. */
-  async references(url, publishedOnly = false) {
-    return (await this.allReferences(publishedOnly)).get(url) ?? 0;
-  }
-  async list(owner) {
-    const [counts, rows] = await Promise.all([
-      this.allReferences(false),
-      this.db.prepare("SELECT * FROM images WHERE owner_id = ? ORDER BY created_at DESC").all(owner)
-    ]);
-    return rows.map((row) => ({
-      id: row.id,
-      url: `/api/imagenes/${row.id}.webp`,
-      bytes: row.bytes,
-      width: row.width,
-      height: row.height,
-      createdAt: row.created_at,
-      references: counts.get(`/api/imagenes/${row.id}.webp`) ?? 0
-    }));
-  }
-  async upload(owner, data) {
-    const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(data);
-    if (!match) throw new HttpError(400, "Elige una imagen JPG, PNG o WebP v\xE1lida.");
-    if (match[2].length > Math.ceil(MAX_IMAGE_BYTES / 3) * 4)
-      throw new HttpError(413, "La imagen debe pesar como m\xE1ximo 8 MB.");
-    const input = Buffer.from(match[2], "base64");
-    if (!input.length || input.length > MAX_IMAGE_BYTES || input.toString("base64") !== match[2])
-      throw new HttpError(400, "La imagen no es v\xE1lida.");
-    let output;
-    try {
-      const pipeline = sharp(input, { limitInputPixels: 4e7, failOn: "warning" });
-      const metadata = await pipeline.metadata();
-      if (metadata.format !== match[1] || (metadata.pages ?? 1) > 1)
-        throw new Error("Formato inv\xE1lido");
-      output = await encodeMain(pipeline.rotate()).toBuffer({ resolveWithObject: true });
-    } catch {
-      throw new HttpError(
-        400,
-        "No se pudo leer la imagen. Usa un JPG, PNG o WebP est\xE1tico de hasta 40 megap\xEDxeles."
-      );
-    }
-    const id = createHash4("sha256").update(owner).update("\0").update(output.data).digest("hex");
-    if (!await this.row(id)) {
-      const quota2 = await this.db.prepare(
-        "SELECT COUNT(*) AS count, COALESCE(SUM(bytes), 0) AS bytes FROM images WHERE owner_id = ?"
-      ).get(owner);
-      if ((quota2?.count ?? 0) >= 500 || (quota2?.bytes ?? 0) + output.data.length > MAX_ACCOUNT_BYTES)
-        throw new HttpError(
-          409,
-          "Tu biblioteca est\xE1 llena. Elimina im\xE1genes que ya no uses (m\xE1ximo 500 im\xE1genes o 128 MB)."
-        );
-    }
-    const insertRow = (db2) => db2.prepare(
-      "INSERT OR IGNORE INTO images (id, owner_id, bytes, width, height, created_at) VALUES (?, ?, ?, ?, ?, ?)"
-    ).run(
-      id,
-      owner,
-      output.data.length,
-      output.info.width,
-      output.info.height,
-      (/* @__PURE__ */ new Date()).toISOString()
-    );
-    if (this.dir) {
-      mkdirSync2(this.dir, { recursive: true });
-      if (!existsSync(this.path(id))) {
-        const temporary = join2(this.dir, `${id}-${randomUUID4()}.tmp`);
-        try {
-          writeFileSync2(temporary, output.data, { flag: "wx", mode: 384 });
-          renameSync(temporary, this.path(id));
-        } finally {
-          if (existsSync(temporary)) unlinkSync2(temporary);
-        }
-      }
-      await insertRow(this.db);
-    } else
-      await this.db.transaction(async (tx) => {
-        await insertRow(tx);
-        await tx.prepare("INSERT OR IGNORE INTO image_data (id, data) VALUES (?, ?)").run(id, output.data);
-      });
-    try {
-      await this.saveThumb(id, await encodeThumb(sharp(output.data)).toBuffer());
-    } catch {
-    }
-    return {
-      id,
-      url: `/api/imagenes/${id}.webp`,
-      bytes: output.data.length,
-      width: output.info.width,
-      height: output.info.height
-    };
-  }
-  async externalize(owner, design) {
-    const copy = structuredClone(design);
-    const convert = async (url) => {
-      if (url.startsWith("data:")) return (await this.upload(owner, url)).url;
-      const id = imageId(url);
-      if (id && (await this.row(id))?.owner_id !== owner)
-        throw new HttpError(400, "Esta imagen no pertenece a tu cuenta. S\xFAbela a tu biblioteca.");
-      if (id && !await this.hasFile(id))
-        throw new HttpError(400, "Falta el archivo de una imagen. Vuelve a subirla.");
-      return url;
-    };
-    copy.logo = await convert(copy.logo);
-    copy.content.heroImage = await convert(copy.content.heroImage);
-    copy.content.storyImage = await convert(copy.content.storyImage);
-    for (const product of copy.products) product.image = await convert(product.image);
-    for (const url of designImages(copy)) {
-      const id = imageId(url);
-      if (id && ((await this.row(id))?.owner_id !== owner || !await this.hasFile(id)))
-        throw new HttpError(400, "Una imagen ya no est\xE1 disponible. Vuelve a subirla.");
-    }
-    return copy;
-  }
-  async remove(owner, id) {
-    if ((await this.row(id))?.owner_id !== owner) throw new HttpError(404, "Imagen no encontrada.");
-    if (await this.references(`/api/imagenes/${id}.webp`))
+async function writePublication(tx, id, version) {
+  await tx.prepare("INSERT INTO store_versions (id, store_id, design, published_at) VALUES (?, ?, ?, ?)").run(version.id, id, JSON.stringify(version.design), version.at);
+  await tx.prepare("UPDATE stores SET published_version_id = ?, updated_at = ? WHERE id = ?").run(version.id, version.at, id);
+  await tx.prepare(
+    `DELETE FROM store_versions WHERE store_id = ? AND id NOT IN (
+         SELECT id FROM store_versions WHERE store_id = ? ORDER BY published_at DESC, rowid DESC LIMIT ?)`
+  ).run(id, id, MAX_VERSIONS);
+}
+async function unpublish(db2, id) {
+  await db2.prepare(
+    "UPDATE stores SET published_version_id = NULL, review_design=NULL, updated_at = ? WHERE id = ?"
+  ).run((/* @__PURE__ */ new Date()).toISOString(), id);
+  return await getStore(db2, id);
+}
+async function deleteStore(db2, id, hint = "") {
+  for (const table of ["operations", "whatsapp_orders", "reviews", "promotions"])
+    if (await db2.prepare(`SELECT id FROM ${table} WHERE store_id=? LIMIT 1`).get(id))
       throw new HttpError(
         409,
-        "Esta imagen est\xE1 en un borrador, publicaci\xF3n o versi\xF3n guardada. Quitarla de la biblioteca romper\xEDa esa tienda."
+        `Este negocio tiene pedidos, rese\xF1as o bonos y no se puede eliminar. ${hint}`
       );
-    if (this.dir && existsSync(this.path(id))) unlinkSync2(this.path(id));
-    if (this.dir && existsSync(this.path(id, true))) unlinkSync2(this.path(id, true));
-    await this.db.prepare("DELETE FROM images WHERE id = ?").run(id);
-  }
-  /** Devuelve la foto y si es pública (publicada): las públicas se pueden guardar en caché. */
-  async read(id, userId, thumb = false) {
-    const row = await this.row(id);
-    if (!row) throw new HttpError(404, "Imagen no encontrada.");
-    const isPublic = row.owner_id === userId ? ((await this.publicReferences()).get(`/api/imagenes/${id}.webp`) ?? 0) > 0 : await this.isPublic(id);
-    let allowed = isPublic || row.owner_id === userId;
-    if (!allowed && userId) {
-      const url = `/api/imagenes/${id}.webp`;
-      const [reviewer, participant] = await Promise.all([
-        // La administración revisa la foto de cada domiciliario y las de cada negocio aún sin
-        // publicar (logo, portada y catálogo del registro enviado o del borrador).
-        this.db.prepare(
-          "SELECT 1 AS ok FROM users WHERE id=? AND role='admin' AND (EXISTS(SELECT 1 FROM couriers WHERE avatar=?) OR EXISTS(SELECT 1 FROM stores WHERE review_design LIKE ? OR draft LIKE ?))"
-        ).get(userId, url, `%${url}%`, `%${url}%`),
-        this.db.prepare(
-          "SELECT 1 AS ok FROM operations WHERE json_extract(payload,'$.courierAvatar')=? AND (client_id=? OR json_extract(payload,'$.ownerId')=? OR json_extract(payload,'$.courierId')=?) LIMIT 1"
-        ).get(`/api/imagenes/${id}.webp`, userId, userId, userId)
-      ]);
-      allowed = !!reviewer || !!participant;
-    }
-    const data = allowed ? await (thumb ? this.readThumb(id) : this.readFile(id)) : void 0;
-    if (!data) throw new HttpError(404, "Imagen no encontrada.");
-    return { data, isPublic };
-  }
+  await db2.prepare("DELETE FROM stores WHERE id = ?").run(id);
+}
+
+// src/domain/platform.ts
+var statusNames = {
+  pending: "Recibido",
+  preparing: "En preparaci\xF3n",
+  ready: "Listo para entregar",
+  dispatched: "En camino",
+  quoted: "Cotizaci\xF3n enviada",
+  accepted: "Aceptado / confirmado",
+  completed: "Completado",
+  cancelled: "Cancelado",
+  refunded: "Devuelto",
+  no_show: "No asisti\xF3"
 };
-async function migrateImages(storage) {
-  const rows = await storage.db.prepare(
-    "SELECT id, owner_id, draft FROM stores WHERE draft LIKE '%data:image/%' OR id IN (SELECT store_id FROM store_versions WHERE design LIKE '%data:image/%')"
-  ).all();
-  let migrated = 0;
-  let skipped = 0;
-  for (const row of rows) {
-    const versions = await storage.db.prepare("SELECT id, design FROM store_versions WHERE store_id = ?").all(row.id);
-    try {
-      const draft = await storage.externalize(
-        row.owner_id,
-        JSON.parse(row.draft)
-      );
-      const converted = [];
-      for (const version of versions)
-        converted.push({
-          id: version.id,
-          design: await storage.externalize(
-            row.owner_id,
-            JSON.parse(version.design)
-          )
-        });
-      await storage.db.transaction(async (tx) => {
-        await tx.prepare("UPDATE stores SET draft = ? WHERE id = ?").run(JSON.stringify(draft), row.id);
-        for (const version of converted)
-          await tx.prepare("UPDATE store_versions SET design = ? WHERE id = ?").run(JSON.stringify(version.design), version.id);
-      });
-      migrated++;
-    } catch {
-      skipped++;
-    }
-  }
-  return { migrated, skipped };
+var dayNames = ["Domingo", "Lunes", "Martes", "Mi\xE9rcoles", "Jueves", "Viernes", "S\xE1bado"];
+function daySchedule(s, day) {
+  return s.week?.[day] ?? { closed: false, opens: s.opens, closes: s.closes };
 }
-
-// server/db.ts
-import { mkdirSync as mkdirSync3 } from "node:fs";
-import { dirname as dirname2 } from "node:path";
-
-// server/db-ssl.ts
-var supabaseRootCA = `-----BEGIN CERTIFICATE-----
-MIIDxDCCAqygAwIBAgIUbLxMod62P2ktCiAkxnKJwtE9VPYwDQYJKoZIhvcNAQEL
-BQAwazELMAkGA1UEBhMCVVMxEDAOBgNVBAgMB0RlbHdhcmUxEzARBgNVBAcMCk5l
-dyBDYXN0bGUxFTATBgNVBAoMDFN1cGFiYXNlIEluYzEeMBwGA1UEAwwVU3VwYWJh
-c2UgUm9vdCAyMDIxIENBMB4XDTIxMDQyODEwNTY1M1oXDTMxMDQyNjEwNTY1M1ow
-azELMAkGA1UEBhMCVVMxEDAOBgNVBAgMB0RlbHdhcmUxEzARBgNVBAcMCk5ldyBD
-YXN0bGUxFTATBgNVBAoMDFN1cGFiYXNlIEluYzEeMBwGA1UEAwwVU3VwYWJhc2Ug
-Um9vdCAyMDIxIENBMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqQXW
-QyHOB+qR2GJobCq/CBmQ40G0oDmCC3mzVnn8sv4XNeWtE5XcEL0uVih7Jo4Dkx1Q
-DmGHBH1zDfgs2qXiLb6xpw/CKQPypZW1JssOTMIfQppNQ87K75Ya0p25Y3ePS2t2
-GtvHxNjUV6kjOZjEn2yWEcBdpOVCUYBVFBNMB4YBHkNRDa/+S4uywAoaTWnCJLUi
-cvTlHmMw6xSQQn1UfRQHk50DMCEJ7Cy1RxrZJrkXXRP3LqQL2ijJ6F4yMfh+Gyb4
-O4XajoVj/+R4GwywKYrrS8PrSNtwxr5StlQO8zIQUSMiq26wM8mgELFlS/32Uclt
-NaQ1xBRizkzpZct9DwIDAQABo2AwXjALBgNVHQ8EBAMCAQYwHQYDVR0OBBYEFKjX
-uXY32CztkhImng4yJNUtaUYsMB8GA1UdIwQYMBaAFKjXuXY32CztkhImng4yJNUt
-aUYsMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggEBAB8spzNn+4VU
-tVxbdMaX+39Z50sc7uATmus16jmmHjhIHz+l/9GlJ5KqAMOx26mPZgfzG7oneL2b
-VW+WgYUkTT3XEPFWnTp2RJwQao8/tYPXWEJDc0WVQHrpmnWOFKU/d3MqBgBm5y+6
-jB81TU/RG2rVerPDWP+1MMcNNy0491CTL5XQZ7JfDJJ9CCmXSdtTl4uUQnSuv/Qx
-Cea13BX2ZgJc7Au30vihLhub52De4P/4gonKsNHYdbWjg7OWKwNv/zitGDVDB9Y2
-CMTyZKG3XEu5Ghl1LEnI3QmEKsqaCLv12BnVjbkSeZsMnevJPs1Ye6TjjJwdik5P
-o/bKiIz+Fq8=
------END CERTIFICATE-----
-`;
-function sslFor(url, env2 = process.env) {
-  let host2 = "";
-  try {
-    host2 = new URL(url).hostname;
-  } catch {
-    host2 = "";
-  }
-  if (["localhost", "127.0.0.1", "::1"].includes(host2)) return void 0;
-  if (env2.DATABASE_SSL === "no-verify") return { rejectUnauthorized: false };
-  if (env2.DATABASE_CA?.trim())
-    return { ca: env2.DATABASE_CA.replace(/\\n/g, "\n"), rejectUnauthorized: true };
-  if (/(^|\.)supabase\.(co|com)$/.test(host2))
-    return { ca: supabaseRootCA, rejectUnauthorized: true };
-  return { rejectUnauthorized: true };
-}
-
-// server/db.ts
-var migrations = [
-  `
-  CREATE TABLE users (
-    id TEXT PRIMARY KEY,
-    email TEXT NOT NULL UNIQUE,
-    name TEXT NOT NULL,
-    password_hash TEXT NOT NULL,
-    role TEXT NOT NULL CHECK (role IN ('cliente', 'emprendedor', 'admin')),
-    created_at TEXT NOT NULL
-  );
-  CREATE TABLE sessions (
-    token_hash TEXT PRIMARY KEY,
-    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    expires_at TEXT NOT NULL
-  );
-  CREATE INDEX sessions_user ON sessions(user_id);
-  CREATE TABLE stores (
-    id TEXT PRIMARY KEY,
-    owner_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    draft TEXT NOT NULL,
-    published_version_id TEXT,
-    created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL
-  );
-  CREATE INDEX stores_owner ON stores(owner_id);
-  CREATE TABLE store_versions (
-    id TEXT PRIMARY KEY,
-    store_id TEXT NOT NULL REFERENCES stores(id) ON DELETE CASCADE,
-    design TEXT NOT NULL,
-    published_at TEXT NOT NULL
-  );
-  CREATE INDEX versions_store ON store_versions(store_id, published_at);
-  `,
-  `
-  ALTER TABLE users ADD COLUMN emailVerifiedAt TEXT;
-  CREATE TABLE account_tokens (
-    token_hash TEXT PRIMARY KEY,
-    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    purpose TEXT NOT NULL CHECK (purpose IN ('reset', 'verify')),
-    expires_at TEXT NOT NULL
-  );
-  CREATE INDEX account_tokens_user ON account_tokens(user_id, purpose);
-  `,
-  `
-  CREATE TABLE images (
-    id TEXT PRIMARY KEY,
-    owner_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    bytes INTEGER NOT NULL,
-    width INTEGER NOT NULL,
-    height INTEGER NOT NULL,
-    created_at TEXT NOT NULL
-  );
-  CREATE INDEX images_owner ON images(owner_id);
-  `,
-  `
-  CREATE TABLE store_settings (store_id TEXT PRIMARY KEY REFERENCES stores(id) ON DELETE CASCADE, payload TEXT NOT NULL);
-  CREATE TABLE inventory (store_id TEXT NOT NULL REFERENCES stores(id) ON DELETE CASCADE, product_id TEXT NOT NULL, quantity INTEGER NOT NULL CHECK(quantity >= 0), PRIMARY KEY(store_id, product_id));
-  CREATE TABLE operations (id TEXT PRIMARY KEY, store_id TEXT NOT NULL REFERENCES stores(id), client_id TEXT NOT NULL REFERENCES users(id), kind TEXT NOT NULL, status TEXT NOT NULL, slot TEXT, idempotency TEXT NOT NULL, request_hash TEXT NOT NULL, payload TEXT NOT NULL, UNIQUE(client_id, idempotency));
-  CREATE INDEX operations_store ON operations(store_id, status);
-  CREATE INDEX operations_client ON operations(client_id);
-  CREATE UNIQUE INDEX unique_booking ON operations(store_id, slot) WHERE kind = 'booking' AND status IN ('pending', 'accepted');
-  CREATE TABLE favorites (user_id TEXT NOT NULL REFERENCES users(id), store_id TEXT NOT NULL REFERENCES stores(id) ON DELETE CASCADE, PRIMARY KEY(user_id,store_id));
-  CREATE TABLE points_ledger (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), amount INTEGER NOT NULL, note TEXT NOT NULL, created_at TEXT NOT NULL);
-  CREATE TABLE promotions (id TEXT PRIMARY KEY, store_id TEXT NOT NULL REFERENCES stores(id), payload TEXT NOT NULL);
-  CREATE TABLE coupons (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), store_id TEXT NOT NULL REFERENCES stores(id), used INTEGER NOT NULL DEFAULT 0, payload TEXT NOT NULL);
-  CREATE TABLE notifications (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), title TEXT NOT NULL, link TEXT NOT NULL, is_read INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL);
-  CREATE INDEX notifications_user ON notifications(user_id,created_at);
-  CREATE TABLE learning (user_id TEXT NOT NULL REFERENCES users(id), lesson_id TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(user_id, lesson_id));
-  CREATE TABLE couriers (user_id TEXT PRIMARY KEY REFERENCES users(id), phone TEXT NOT NULL, municipality TEXT NOT NULL, approved INTEGER NOT NULL DEFAULT 0);
-  CREATE TABLE reviews (id TEXT PRIMARY KEY, operation_id TEXT NOT NULL UNIQUE REFERENCES operations(id), store_id TEXT NOT NULL REFERENCES stores(id), user_id TEXT NOT NULL REFERENCES users(id), rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5), comment TEXT NOT NULL, created_at TEXT NOT NULL);
-  CREATE TABLE store_views (store_id TEXT NOT NULL REFERENCES stores(id) ON DELETE CASCADE, product_id TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY(store_id,product_id));
-  CREATE TABLE admin_audit (id TEXT PRIMARY KEY, actor_id TEXT NOT NULL REFERENCES users(id), action TEXT NOT NULL, target TEXT NOT NULL, note TEXT NOT NULL, created_at TEXT NOT NULL);
-  `,
-  `
-  ALTER TABLE couriers ADD COLUMN avatar TEXT NOT NULL DEFAULT '';
-  ALTER TABLE reviews ADD COLUMN courier_rating INTEGER CHECK(courier_rating BETWEEN 1 AND 5);
-  `,
-  `CREATE TABLE certificates (id TEXT PRIMARY KEY, user_id TEXT NOT NULL UNIQUE REFERENCES users(id), name TEXT NOT NULL, lessons INTEGER NOT NULL, created_at TEXT NOT NULL);`,
-  `CREATE INDEX points_user ON points_ledger(user_id);
-  CREATE INDEX coupons_user ON coupons(user_id);
-  CREATE INDEX reviews_store ON reviews(store_id);
-  CREATE INDEX operations_courier ON operations(json_extract(payload,'$.courierId'),status);`,
-  `CREATE TABLE referral_codes (user_id TEXT PRIMARY KEY REFERENCES users(id), code TEXT NOT NULL UNIQUE);
-  CREATE TABLE referrals (user_id TEXT PRIMARY KEY REFERENCES users(id), inviter_id TEXT NOT NULL REFERENCES users(id), created_at TEXT NOT NULL);
-  CREATE INDEX referrals_inviter ON referrals(inviter_id);
-  CREATE TABLE events (id TEXT PRIMARY KEY, title TEXT NOT NULL, place TEXT NOT NULL, municipality TEXT NOT NULL, date TEXT NOT NULL, points INTEGER NOT NULL CHECK(points BETWEEN 1 AND 100), code_hash TEXT NOT NULL, created_by TEXT NOT NULL REFERENCES users(id), created_at TEXT NOT NULL);
-  CREATE TABLE event_attendance (event_id TEXT NOT NULL REFERENCES events(id) ON DELETE CASCADE, user_id TEXT NOT NULL REFERENCES users(id), created_at TEXT NOT NULL, PRIMARY KEY(event_id, user_id));`,
-  // Fotos dentro de la base (Vercel no conserva archivos). En disco siguen funcionando.
-  `CREATE TABLE image_data (id TEXT PRIMARY KEY REFERENCES images(id) ON DELETE CASCADE, data BLOB NOT NULL);`,
-  // Postgres no tiene «rowid»: se agrega una columna con ese nombre al final de las tablas que
-  // se ordenan por orden de inserción (los INSERT por posición siguen funcionando).
-  {
-    sqlite: "SELECT 1;",
-    postgres: [
-      "store_versions",
-      "admin_audit",
-      "operations",
-      "points_ledger",
-      "notifications",
-      "reviews"
-    ].map((t) => `ALTER TABLE ${t} ADD COLUMN rowid BIGSERIAL;`).join("\n")
-  },
-  // Logística estilo Uber: vehículo, disponibilidad y última ubicación del domiciliario.
-  `ALTER TABLE couriers ADD COLUMN vehicle TEXT NOT NULL DEFAULT '';
-  ALTER TABLE couriers ADD COLUMN available INTEGER NOT NULL DEFAULT 0;
-  ALTER TABLE couriers ADD COLUMN lat REAL;
-  ALTER TABLE couriers ADD COLUMN lng REAL;
-  ALTER TABLE couriers ADD COLUMN location_at TEXT;`,
-  // Varias citas a la misma hora (cupo del negocio): la comprobación se hace en la transacción.
-  `DROP INDEX unique_booking;
-  CREATE INDEX booking_slots ON operations(store_id, slot);`,
-  `ALTER TABLE users ADD COLUMN document_number TEXT;
-   ALTER TABLE users ADD COLUMN home_address TEXT;
-   ALTER TABLE stores ADD COLUMN registration TEXT NOT NULL DEFAULT 'pending';
-   UPDATE stores SET registration='approved' WHERE published_version_id IS NOT NULL;
-   ALTER TABLE stores ADD COLUMN review_design TEXT;
-   ALTER TABLE stores ADD COLUMN terms_version TEXT;
-   ALTER TABLE stores ADD COLUMN terms_at TEXT;
-   CREATE TABLE pqrs (id TEXT PRIMARY KEY, kind TEXT NOT NULL, user_id TEXT NOT NULL REFERENCES users(id), message TEXT NOT NULL, created_at TEXT NOT NULL);`,
-  // Documentos del registro previo (revisados por la administración) y respuesta a las PQRS.
-  `CREATE TABLE store_documents (store_id TEXT NOT NULL REFERENCES stores(id) ON DELETE CASCADE, kind TEXT NOT NULL, name TEXT NOT NULL, mime TEXT NOT NULL, data TEXT NOT NULL, uploaded_at TEXT NOT NULL, PRIMARY KEY(store_id, kind));
-   ALTER TABLE stores ADD COLUMN legal_type TEXT NOT NULL DEFAULT 'natural';
-   ALTER TABLE pqrs ADD COLUMN status TEXT NOT NULL DEFAULT 'open';
-   ALTER TABLE pqrs ADD COLUMN response TEXT;
-   ALTER TABLE pqrs ADD COLUMN responded_at TEXT;`,
-  // Compras que se cierran por WhatsApp: queda el registro para el cliente y el negocio.
-  `CREATE TABLE whatsapp_orders (id TEXT PRIMARY KEY, store_id TEXT NOT NULL REFERENCES stores(id) ON DELETE CASCADE, client_id TEXT NOT NULL REFERENCES users(id), payload TEXT NOT NULL, created_at TEXT NOT NULL);
-   CREATE INDEX whatsapp_orders_client ON whatsapp_orders(client_id, created_at);
-   CREATE INDEX whatsapp_orders_store ON whatsapp_orders(store_id, created_at);`,
-  // Estados temporales del ingreso con Google (anti-CSRF y cuenta nueva por completar).
-  `CREATE TABLE oauth_states (id TEXT PRIMARY KEY, kind TEXT NOT NULL, payload TEXT NOT NULL, expires_at TEXT NOT NULL);`,
-  // Flujo de cuenta: correo confirmado → datos personales. Las cuentas que ya existían quedan
-  // como confirmadas y completas (se crearon con el flujo anterior).
-  `ALTER TABLE users ADD COLUMN profile_completed_at TEXT;
-   UPDATE users SET profile_completed_at = created_at;
-   UPDATE users SET emailVerifiedAt = created_at WHERE emailVerifiedAt IS NULL;
-   DELETE FROM oauth_states WHERE kind = 'google-pending';`,
-  // Valoración de cada producto: una por persona y producto (la puede cambiar), solo de quien
-  // lo compró o lo contrató.
-  `CREATE TABLE product_reviews (id TEXT PRIMARY KEY, store_id TEXT NOT NULL REFERENCES stores(id) ON DELETE CASCADE, product_id TEXT NOT NULL, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5), comment TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(store_id, product_id, user_id));
-   CREATE INDEX product_reviews_product ON product_reviews(store_id, product_id);`,
-  // PQRS como conversación: cada caso tiene mensajes de la persona y de la administración.
-  // Estados: pending (espera a la administración), answered (caso abierto: respondido y la
-  // persona puede contestar) y closed (resuelto y cerrado por la administración).
-  `CREATE TABLE pqrs_messages (id TEXT PRIMARY KEY, pqrs_id TEXT NOT NULL REFERENCES pqrs(id) ON DELETE CASCADE, author_id TEXT NOT NULL REFERENCES users(id), from_admin INTEGER NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL);
-   CREATE INDEX pqrs_messages_case ON pqrs_messages(pqrs_id, created_at);
-   ALTER TABLE pqrs ADD COLUMN closed_at TEXT;
-   ALTER TABLE pqrs ADD COLUMN updated_at TEXT;
-   UPDATE pqrs SET updated_at = COALESCE(responded_at, created_at);
-   UPDATE pqrs SET status = 'pending' WHERE status = 'open';
-   INSERT INTO pqrs_messages (id, pqrs_id, author_id, from_admin, body, created_at)
-     SELECT id || '-r', id, user_id, 1, response, responded_at FROM pqrs WHERE response IS NOT NULL AND responded_at IS NOT NULL;
-   CREATE INDEX pqrs_user ON pqrs(user_id, created_at);`,
-  // Miniaturas (480 px) de las fotos guardadas en la base: tarjetas y listas cargan mucho menos.
-  `CREATE TABLE image_thumbs (id TEXT PRIMARY KEY REFERENCES images(id) ON DELETE CASCADE, data BLOB NOT NULL);`,
-  // Reseña directa del negocio (botón «Añadir reseña»): la escribe un cliente sin operación de
-  // por medio. operation_id pasa a ser opcional y cada cliente tiene una sola directa por negocio.
-  {
-    sqlite: `CREATE TABLE reviews_new (id TEXT PRIMARY KEY, operation_id TEXT UNIQUE REFERENCES operations(id), store_id TEXT NOT NULL REFERENCES stores(id), user_id TEXT NOT NULL REFERENCES users(id), rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5), comment TEXT NOT NULL, created_at TEXT NOT NULL, courier_rating INTEGER CHECK(courier_rating BETWEEN 1 AND 5));
-      INSERT INTO reviews_new (id, operation_id, store_id, user_id, rating, comment, created_at, courier_rating)
-        SELECT id, operation_id, store_id, user_id, rating, comment, created_at, courier_rating FROM reviews ORDER BY rowid;
-      DROP TABLE reviews;
-      ALTER TABLE reviews_new RENAME TO reviews;
-      CREATE INDEX reviews_store ON reviews(store_id);
-      CREATE UNIQUE INDEX reviews_direct ON reviews(store_id, user_id) WHERE operation_id IS NULL;`,
-    postgres: `ALTER TABLE reviews ALTER COLUMN operation_id DROP NOT NULL;
-      CREATE UNIQUE INDEX reviews_direct ON reviews(store_id, user_id) WHERE operation_id IS NULL;`
-  },
-  // Confirmar la cuenta por mensaje de texto (Onurix) además de por correo. emailVerifiedAt sigue
-  // siendo «cuenta confirmada»; verify_channel dice por dónde se confirma. El código de 6 dígitos
-  // se guarda solo como hash, vence a los 10 minutos y admite pocos intentos.
-  `ALTER TABLE users ADD COLUMN phone TEXT;
-   ALTER TABLE users ADD COLUMN verify_channel TEXT NOT NULL DEFAULT 'email';
-   CREATE TABLE sms_codes (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, phone TEXT NOT NULL, code_hash TEXT NOT NULL, expires_at TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, sent_at TEXT NOT NULL);`,
-  // Archivo adjunto de las PQRS (foto o PDF, máx. 5 MB), solo visible para su autor y la
-  // administración.
-  `CREATE TABLE pqrs_files (id TEXT PRIMARY KEY, pqrs_id TEXT NOT NULL REFERENCES pqrs(id) ON DELETE CASCADE, message_id TEXT, name TEXT NOT NULL, mime TEXT NOT NULL, size INTEGER NOT NULL, data TEXT NOT NULL, created_at TEXT NOT NULL);
-   CREATE INDEX pqrs_files_case ON pqrs_files(pqrs_id);`,
-  // Política de uso y condiciones generales: cuándo y qué versión aceptó cada cuenta al
-  // registrarse (o al completar su perfil, si entró con Google). Solo agrega columnas.
-  `ALTER TABLE users ADD COLUMN terms_accepted_at TEXT;
-   ALTER TABLE users ADD COLUMN terms_version TEXT;`,
-  // Cupones con código de cada negocio (panel «Promociones y reseñas»). Tabla nueva.
-  `CREATE TABLE store_coupons (id TEXT PRIMARY KEY, store_id TEXT NOT NULL REFERENCES stores(id) ON DELETE CASCADE, code TEXT NOT NULL, percent INTEGER NOT NULL, expires TEXT, max_uses INTEGER, uses INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, UNIQUE(store_id, code));
-   CREATE INDEX store_coupons_store ON store_coupons(store_id);`,
-  // Seguimiento privado. Conteos agregados por día y sección.
-  `CREATE TABLE site_traffic (day TEXT NOT NULL, page TEXT NOT NULL, views INTEGER NOT NULL CHECK(views > 0), PRIMARY KEY (day, page));
-   CREATE TABLE operations_settings (id INTEGER PRIMARY KEY CHECK(id = 1), payload TEXT NOT NULL);`
-];
-var sqlOf = (m, dialect) => typeof m === "string" ? m : m[dialect];
-async function migrate(db2) {
-  await db2.exec("CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL)");
-  const row = await db2.prepare("SELECT version FROM schema_version").get();
-  if (!row) await db2.prepare("INSERT INTO schema_version (version) VALUES (0)").run();
-  for (let version = row?.version ?? 0; version < migrations.length; version++)
-    await db2.transaction(async (tx) => {
-      await tx.exec(sqlOf(migrations[version], tx.dialect));
-      await tx.prepare("UPDATE schema_version SET version = ?").run(version + 1);
-    });
-}
-async function openDb(target) {
-  if (target === "pglite:" || target === ":memory:" && process.env.SUCREIA_TEST_DB === "pglite")
-    return openPglite();
-  const db2 = /^postgres(ql)?:\/\//.test(target) ? await openPostgres(target) : await openSqlite(target);
-  await migrate(db2);
-  return db2;
-}
-async function openSqlite(path) {
-  const { DatabaseSync } = await import("node:sqlite");
-  if (path !== ":memory:") mkdirSync3(dirname2(path), { recursive: true });
-  const raw = new DatabaseSync(path);
-  raw.exec("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;");
-  let queue = Promise.resolve();
-  const values = (params) => params;
-  const db2 = {
-    dialect: "sqlite",
-    prepare(sql) {
-      const statement = raw.prepare(sql);
-      return {
-        get: async (...p) => statement.get(...values(p)),
-        all: async (...p) => statement.all(...values(p)),
-        run: async (...p) => ({ changes: Number(statement.run(...values(p)).changes) })
-      };
-    },
-    async exec(sql) {
-      raw.exec(sql);
-    },
-    transaction(fn) {
-      const run = queue.then(async () => {
-        raw.exec("BEGIN IMMEDIATE");
-        try {
-          const result = await fn(db2);
-          raw.exec("COMMIT");
-          return result;
-        } catch (error) {
-          raw.exec("ROLLBACK");
-          throw error;
-        }
-      });
-      queue = run.catch(() => void 0);
-      return run;
-    },
-    async close() {
-      raw.close();
-    }
-  };
-  return db2;
-}
-function toPostgres(sql) {
-  let text2 = sql.replace(/json_extract\(\s*([\w.]+)\s*,\s*'\$\.(\w+)'\s*\)/g, "($1::jsonb->>'$2')").replace(/\bBEGIN IMMEDIATE\b/g, "BEGIN");
-  const ignore = /\bINSERT OR IGNORE INTO\b/i.test(text2);
-  if (ignore) text2 = text2.replace(/\bINSERT OR IGNORE INTO\b/gi, "INSERT INTO");
-  let out = "";
-  let n = 0;
-  for (const part of text2.split(/('(?:[^']|'')*')/)) {
-    if (part.startsWith("'")) {
-      out += part;
-      continue;
-    }
-    out += part.replace(/\?/g, () => `$${++n}`).replace(/\bBLOB\b/g, "BYTEA").replace(/\bREAL\b/g, "DOUBLE PRECISION").replace(/(?<!["\w$])([a-z][a-z0-9]*[A-Z][A-Za-z0-9]*)\b/g, '"$1"');
-  }
-  if (ignore) out = out.replace(/;?\s*$/, " ON CONFLICT DO NOTHING");
-  return out;
-}
-function postgresDb(driver) {
-  const cache = /* @__PURE__ */ new Map();
-  const sqlFor = (sql) => {
-    let t = cache.get(sql);
-    if (!t) cache.set(sql, t = toPostgres(sql));
-    return t;
-  };
-  const make = (conn, inTransaction) => ({
-    dialect: "postgres",
-    prepare(sql) {
-      const text2 = sqlFor(sql);
-      return {
-        get: async (...p) => (await conn.query(text2, p)).rows[0],
-        all: async (...p) => (await conn.query(text2, p)).rows,
-        run: async (...p) => ({ changes: (await conn.query(text2, p)).rowCount })
-      };
-    },
-    exec: (sql) => conn.exec(toPostgres(sql)),
-    transaction(fn) {
-      if (inTransaction) return fn(make(conn, true));
-      return driver.withTransaction(async (c) => {
-        await c.query("SELECT pg_advisory_xact_lock(4242)");
-        return fn(make(c, true));
-      });
-    },
-    close: async () => {
-      if (!inTransaction) await driver.end();
-    }
-  });
-  return make(driver, false);
-}
-function withoutSslParams(url) {
-  return url.replace(/([?&])(sslmode|sslcert|sslkey|sslrootcert|uselibpqcompat)=[^&]*/g, "$1").replace(/&{2,}/g, "&").replace(/\?&/, "?").replace(/[?&]+$/, "");
-}
-async function openPostgres(url) {
-  const pg2 = (await Promise.resolve().then(() => (init_esm(), esm_exports))).default;
-  pg2.types.setTypeParser(20, (v) => Number.parseInt(v, 10));
-  pg2.types.setTypeParser(1700, (v) => Number.parseFloat(v));
-  const pool = new pg2.Pool({
-    // Los parámetros ssl* de la URL reemplazarían la verificación de abajo: se quitan.
-    connectionString: withoutSslParams(url),
-    max: Number(process.env.DATABASE_POOL ?? 3),
-    // Cifrada y verificada con el certificado de Supabase (ver db-ssl.ts).
-    ssl: sslFor(url),
-    // Conexiones inactivas se cierran pronto: Supabase admite pocos clientes a la vez.
-    idleTimeoutMillis: 5e3
-  });
-  const wrap = (q) => ({
-    query: async (text2, values) => {
-      const r = await q.query(text2, values);
-      return { rows: r.rows, rowCount: r.rowCount ?? 0 };
-    },
-    exec: async (sql) => {
-      await q.query(sql);
-    }
-  });
-  return postgresDb({
-    ...wrap(pool),
-    async withTransaction(fn) {
-      const client = await pool.connect();
-      try {
-        await client.query("BEGIN");
-        const result = await fn(wrap(client));
-        await client.query("COMMIT");
-        return result;
-      } catch (error) {
-        await client.query("ROLLBACK").catch(() => void 0);
-        throw error;
-      } finally {
-        client.release();
-      }
-    },
-    end: () => pool.end()
-  });
-}
-async function openPglite() {
-  const { PGlite } = await import("@electric-sql/pglite");
-  const pgl = new PGlite({
-    parsers: {
-      20: (v) => Number.parseInt(v, 10),
-      1700: (v) => Number.parseFloat(v)
-    }
-  });
-  let queue = Promise.resolve();
-  const conn = {
-    query: async (text2, values) => {
-      const r = await pgl.query(text2, values);
-      return { rows: r.rows, rowCount: r.affectedRows ?? 0 };
-    },
-    exec: async (sql) => {
-      await pgl.exec(sql);
-    }
-  };
-  const db2 = postgresDb({
-    ...conn,
-    withTransaction(fn) {
-      const run = queue.then(async () => {
-        await pgl.exec("BEGIN");
-        try {
-          const result = await fn(conn);
-          await pgl.exec("COMMIT");
-          return result;
-        } catch (error) {
-          await pgl.exec("ROLLBACK");
-          throw error;
-        }
-      });
-      queue = run.catch(() => void 0);
-      return run;
-    },
-    end: () => pgl.close()
-  });
-  await migrate(db2);
-  return db2;
-}
-
-// server/app.ts
-var import_express9 = __toESM(require_express2(), 1);
-import { existsSync as existsSync2 } from "node:fs";
-import { join as join3, resolve as resolve2 } from "node:path";
-
-// server/routes/images.ts
-var import_express2 = __toESM(require_express2(), 1);
-function imageRoutes(storage) {
-  const router = (0, import_express2.Router)();
-  router.get("/", async (_req, res) => {
-    const user = requireUser(res);
-    res.json({ images: await storage.list(user.id) });
-  });
-  router.post("/", async (req, res) => {
-    const user = requireUser(res);
-    if (typeof req.body?.data !== "string") throw new HttpError(400, "Selecciona una imagen.");
-    res.status(201).json({ image: await storage.upload(user.id, req.body.data) });
-  });
-  router.get("/:file", async (req, res) => {
-    const match = /^([a-f0-9]{64})(-480)?\.webp$/.exec(req.params.file);
-    if (!match) throw new HttpError(404, "Imagen no encontrada.");
-    const { data, isPublic } = await storage.read(match[1], currentUser(res)?.id, !!match[2]);
-    res.setHeader("Cache-Control", isPublic ? "public, max-age=86400" : "private, no-store");
-    res.type("image/webp").send(data);
-  });
-  router.delete("/:id", async (req, res) => {
-    await storage.remove(requireUser(res).id, req.params.id);
-    res.status(204).end();
-  });
-  return router;
-}
-
-// src/domain/access.ts
-function requiresSession(path) {
-  const clean = path.replace(/\/+$/, "") || "/";
-  return [
-    "/inicio",
-    "/notificaciones",
-    "/asistente",
-    "/panel",
-    "/registro-negocio",
-    "/perfil",
-    "/carrito",
-    "/pedidos",
-    "/solicitudes",
-    "/favoritos",
-    "/puntos",
-    "/logistica",
-    "/escuela",
-    "/recomendaciones",
-    "/domiciliario",
-    "/admin",
-    "/equipo"
-  ].some((base) => clean === base || clean.startsWith(base + "/"));
-}
-
-// src/domain/roles.ts
-var recursos = {
-  href: "/recursos-de-apoyo",
-  label: "Recursos de apoyo",
-  icon: "book"
-};
-var recursosCorto = { ...recursos, label: "Recursos" };
-var principal = {
-  id: "principal",
-  title: "",
-  items: [
-    { href: "/", label: "Buscar negocios", icon: "search", also: ["/buscar"] },
-    { href: "/mapa", label: "Mapa de emprendimientos", icon: "map" },
-    { href: "/pedidos", label: "Mis compras", icon: "cart" },
-    { href: "/solicitudes", label: "Mis reservas", icon: "calendar" },
-    { href: "/favoritos", label: "Favoritos", icon: "heart" }
-  ]
-};
-var principalCliente = {
-  ...principal,
-  items: [
-    ...principal.items,
-    { href: "/emprender", label: "\xBFQuieres montar tu propio emprendimiento?", icon: "rocket" }
-  ]
-};
-var registrar = {
-  href: "/panel/configurar",
-  label: "Registrar emprendimiento",
-  icon: "wand"
-};
-var registrarPrimero = { ...registrar, label: "Registra tu emprendimiento" };
-var canBuyRole = (role) => role === "cliente" || role === "emprendedor";
-function roleHome(_role) {
-  return "/";
-}
-function requiredRole(path) {
-  const clean = path.replace(/\/+$/, "") || "/";
-  if (/^\/(admin|equipo)(\/|$)/.test(clean)) return "admin";
-  if (/^\/(panel|registro-negocio)(\/|$)/.test(clean)) return "emprendedor";
-  if (/^\/(pedidos|solicitudes|favoritos|carrito)(\/|$)/.test(clean)) return "cliente";
-  return null;
-}
-
-// server/routes/platform.ts
-var import_express4 = __toESM(require_express2(), 1);
+var defaultSettings = () => ({
+  suspended: false,
+  delivery: false,
+  deliveryFee: 0,
+  paymentInstructions: "",
+  opens: 9,
+  closes: 17,
+  duration: 60,
+  latitude: null,
+  longitude: null,
+  verification: "none",
+  verificationNote: ""
+});
+var WHATSAPP_CLICKS = ":whatsapp";
+var pqrsKinds = ["Petici\xF3n", "Queja", "Reclamo", "Sugerencia"];
+var pqrsFileMimes = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
+var pqrsFileMaxBytes = 5 * 1024 * 1024;
+var radicado = (id) => id.slice(0, 8).toUpperCase();
 
 // src/features/community/lessons.ts
 var lessons = [
@@ -30925,144 +29903,8 @@ var lessons = [
   }
 ];
 
-// server/routes/platform.ts
-import { randomUUID as randomUUID10 } from "node:crypto";
-
-// server/routes/pqrs.ts
-var import_express3 = __toESM(require_express2(), 1);
-import { randomUUID as randomUUID9 } from "node:crypto";
-
-// server/platform.ts
-import { createHash as createHash6, randomInt as randomInt3, randomUUID as randomUUID8 } from "node:crypto";
-
-// server/stores.ts
-import { randomUUID as randomUUID5 } from "node:crypto";
-var MAX_VERSIONS = 8;
-function toVersion(v) {
-  return { id: v.id, at: v.published_at, design: JSON.parse(v.design) };
-}
-function toProject(row, all) {
-  return {
-    id: row.id,
-    ownerId: row.owner_id,
-    registration: row.registration,
-    publicationRequested: !!row.review_design,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
-    draft: JSON.parse(row.draft),
-    published: all.find((v) => v.id === row.published_version_id) ?? null,
-    versions: all
-  };
-}
-async function withVersions(db2, rows) {
-  if (!rows.length) return [];
-  const ids = rows.map((r) => r.id);
-  const found = await db2.prepare(
-    `SELECT id, store_id, design, published_at FROM store_versions WHERE store_id IN (${ids.map(() => "?").join(",")}) ORDER BY published_at DESC, rowid DESC`
-  ).all(...ids);
-  const byStore = /* @__PURE__ */ new Map();
-  for (const v of found) {
-    const list = byStore.get(v.store_id) ?? [];
-    list.push(toVersion(v));
-    byStore.set(v.store_id, list);
-  }
-  return rows.map((r) => toProject(r, byStore.get(r.id) ?? []));
-}
-async function getStore(db2, id) {
-  const row = await db2.prepare("SELECT * FROM stores WHERE id = ?").get(id);
-  return row ? (await withVersions(db2, [row]))[0] : void 0;
-}
-async function listStoresByOwner(db2, ownerId) {
-  const rows = await db2.prepare("SELECT * FROM stores WHERE owner_id = ? ORDER BY updated_at DESC").all(ownerId);
-  return withVersions(db2, rows);
-}
-async function listPublishedStores(db2) {
-  const rows = await db2.prepare("SELECT * FROM stores WHERE published_version_id IS NOT NULL ORDER BY updated_at DESC").all();
-  return withVersions(db2, rows);
-}
-async function countStoresByOwner(db2, ownerId) {
-  return (await db2.prepare("SELECT COUNT(*) AS n FROM stores WHERE owner_id = ?").get(ownerId))?.n ?? 0;
-}
-async function createStore(db2, ownerId, design, termsVersion) {
-  const id = `tienda-${randomUUID5()}`;
-  const now3 = (/* @__PURE__ */ new Date()).toISOString();
-  await db2.prepare(
-    "INSERT INTO stores (id, owner_id, draft, created_at, updated_at, terms_version, terms_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
-  ).run(
-    id,
-    ownerId,
-    JSON.stringify(design),
-    now3,
-    now3,
-    termsVersion ?? null,
-    termsVersion ? now3 : null
-  );
-  return await getStore(db2, id);
-}
-async function updateDraft(db2, id, design) {
-  await db2.prepare("UPDATE stores SET draft = ?, updated_at = ? WHERE id = ?").run(JSON.stringify(design), (/* @__PURE__ */ new Date()).toISOString(), id);
-  return await getStore(db2, id);
-}
-async function savePublication(db2, id, version) {
-  await db2.transaction((tx) => writePublication(tx, id, version));
-  return await getStore(db2, id);
-}
-async function writePublication(tx, id, version) {
-  await tx.prepare("INSERT INTO store_versions (id, store_id, design, published_at) VALUES (?, ?, ?, ?)").run(version.id, id, JSON.stringify(version.design), version.at);
-  await tx.prepare("UPDATE stores SET published_version_id = ?, updated_at = ? WHERE id = ?").run(version.id, version.at, id);
-  await tx.prepare(
-    `DELETE FROM store_versions WHERE store_id = ? AND id NOT IN (
-         SELECT id FROM store_versions WHERE store_id = ? ORDER BY published_at DESC, rowid DESC LIMIT ?)`
-  ).run(id, id, MAX_VERSIONS);
-}
-async function unpublish(db2, id) {
-  await db2.prepare(
-    "UPDATE stores SET published_version_id = NULL, review_design=NULL, updated_at = ? WHERE id = ?"
-  ).run((/* @__PURE__ */ new Date()).toISOString(), id);
-  return await getStore(db2, id);
-}
-async function deleteStore(db2, id) {
-  await db2.prepare("DELETE FROM stores WHERE id = ?").run(id);
-}
-
-// src/domain/platform.ts
-var statusNames = {
-  pending: "Recibido",
-  preparing: "En preparaci\xF3n",
-  ready: "Listo para entregar",
-  dispatched: "En camino",
-  quoted: "Cotizaci\xF3n enviada",
-  accepted: "Aceptado / confirmado",
-  completed: "Completado",
-  cancelled: "Cancelado",
-  refunded: "Devuelto",
-  no_show: "No asisti\xF3"
-};
-var dayNames = ["Domingo", "Lunes", "Martes", "Mi\xE9rcoles", "Jueves", "Viernes", "S\xE1bado"];
-function daySchedule(s, day) {
-  return s.week?.[day] ?? { closed: false, opens: s.opens, closes: s.closes };
-}
-var defaultSettings = () => ({
-  suspended: false,
-  delivery: false,
-  deliveryFee: 0,
-  paymentInstructions: "",
-  opens: 9,
-  closes: 17,
-  duration: 60,
-  latitude: null,
-  longitude: null,
-  verification: "none",
-  verificationNote: ""
-});
-var WHATSAPP_CLICKS = ":whatsapp";
-var pqrsKinds = ["Petici\xF3n", "Queja", "Reclamo", "Sugerencia"];
-var pqrsFileMimes = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
-var pqrsFileMaxBytes = 5 * 1024 * 1024;
-var radicado = (id) => id.slice(0, 8).toUpperCase();
-
 // server/rewards.ts
-import { createHash as createHash5, randomInt as randomInt2, randomUUID as randomUUID6, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
+import { createHash as createHash2, randomInt as randomInt2, randomUUID as randomUUID3, timingSafeEqual } from "node:crypto";
 
 // src/domain/rewards.ts
 var REWARDS = {
@@ -31121,6 +29963,8 @@ var catalog = {
     "Turismo de playa"
   ],
   "Moda y confecci\xF3n": [
+    "Artesan\xEDas",
+    "Tejedores",
     "Tiendas de ropa para mujer",
     "Tiendas de ropa para hombre",
     "Ropa infantil",
@@ -31664,7 +30508,7 @@ var today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" 
 async function award(db2, userId, id, amount, note) {
   const result = await db2.prepare("INSERT OR IGNORE INTO points_ledger VALUES (?,?,?,?,?)").run(id, userId, amount, note, now());
   if (result.changes > 0)
-    await db2.prepare("INSERT INTO notifications (id,user_id,title,link,created_at) VALUES (?,?,?,?,?)").run(randomUUID6(), userId, `+${amount} SucrePuntos: ${note}`, "/puntos", now());
+    await db2.prepare("INSERT INTO notifications (id,user_id,title,link,created_at) VALUES (?,?,?,?,?)").run(randomUUID3(), userId, `+${amount} SucrePuntos: ${note}`, "/puntos", now());
   return result.changes > 0;
 }
 var ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -31750,7 +30594,7 @@ async function afterReview(db2, userId, operationId, storeName) {
   );
   await checkChallenges(db2, userId);
 }
-var hash2 = (code) => createHash5("sha256").update(code.trim().toUpperCase()).digest();
+var hash = (code) => createHash2("sha256").update(code.trim().toUpperCase()).digest();
 var attempts = /* @__PURE__ */ new Map();
 function str(v, max, label) {
   if (typeof v !== "string" || !v.trim() || v.length > max)
@@ -31768,8 +30612,8 @@ async function createEvent(db2, admin, body) {
   const points2 = Number(b.points);
   if (!Number.isInteger(points2) || points2 < 1 || points2 > REWARDS.eventMax)
     throw new HttpError(400, `Los puntos deben estar entre 1 y ${REWARDS.eventMax}.`);
-  const id = randomUUID6();
-  await db2.prepare("INSERT INTO events VALUES (?,?,?,?,?,?,?,?,?)").run(id, title, place, municipality, date, points2, hash2(code).toString("hex"), admin.id, now());
+  const id = randomUUID3();
+  await db2.prepare("INSERT INTO events VALUES (?,?,?,?,?,?,?,?,?)").run(id, title, place, municipality, date, points2, hash(code).toString("hex"), admin.id, now());
   return id;
 }
 async function deleteEvent(db2, id) {
@@ -31791,11 +30635,11 @@ async function attendEvent(db2, user, id, code) {
   const row = await db2.prepare("SELECT * FROM events WHERE id=?").get(id);
   if (!row) throw new HttpError(404, "Evento no encontrado.");
   const day = today();
-  const last = new Date(Date.parse(row.date) + EVENT_CLAIM_DAYS * 864e5).toISOString().slice(0, 10);
+  const last2 = new Date(Date.parse(row.date) + EVENT_CLAIM_DAYS * 864e5).toISOString().slice(0, 10);
   if (day < row.date) throw new HttpError(409, "El evento todav\xEDa no ha empezado.");
-  if (day > last) throw new HttpError(409, "Ya pas\xF3 el plazo para registrar la asistencia.");
-  const given = typeof code === "string" ? hash2(code) : Buffer.alloc(32);
-  if (!timingSafeEqual2(given, Buffer.from(row.code_hash, "hex"))) {
+  if (day > last2) throw new HttpError(409, "Ya pas\xF3 el plazo para registrar la asistencia.");
+  const given = typeof code === "string" ? hash(code) : Buffer.alloc(32);
+  if (!timingSafeEqual(given, Buffer.from(row.code_hash, "hex"))) {
     attempts.set(key, { n: (tries?.n ?? 0) + 1, at: Date.now() });
     throw new HttpError(
       400,
@@ -31814,7 +30658,7 @@ async function attendEvent(db2, user, id, code) {
 }
 
 // server/offers.ts
-import { randomUUID as randomUUID7 } from "node:crypto";
+import { randomUUID as randomUUID4 } from "node:crypto";
 
 // src/domain/offers.ts
 var MAX_PERCENT = 70;
@@ -31933,7 +30777,7 @@ async function createCoupon(db2, storeId, body) {
   if (await db2.prepare("SELECT id FROM store_coupons WHERE store_id=? AND code=?").get(storeId, code))
     throw new HttpError(409, `Ya tienes un cup\xF3n con el c\xF3digo ${code}.`);
   const coupon = {
-    id: randomUUID7(),
+    id: randomUUID4(),
     storeId,
     code,
     percent,
@@ -32069,7 +30913,7 @@ async function setSettings(db2, storeId, data) {
   ).run(storeId, JSON.stringify(data));
 }
 async function notify(db2, userId, title, link2) {
-  await db2.prepare("INSERT INTO notifications (id,user_id,title,link,created_at) VALUES (?,?,?,?,?)").run(randomUUID8(), userId, title, link2, now2());
+  await db2.prepare("INSERT INTO notifications (id,user_id,title,link,created_at) VALUES (?,?,?,?,?)").run(randomUUID5(), userId, title, link2, now2());
 }
 async function balance(db2, userId) {
   return (await db2.prepare("SELECT COALESCE(SUM(amount),0) AS n FROM points_ledger WHERE user_id=?").get(userId))?.n ?? 0;
@@ -32142,7 +30986,9 @@ async function state(db2, user) {
     ).all(user.id),
     db2.prepare("SELECT payload,used FROM coupons WHERE user_id=?").all(user.id),
     db2.prepare(
-      "SELECT id,title,link,is_read AS read,created_at AS at FROM notifications WHERE user_id=? ORDER BY rowid DESC LIMIT 100"
+      `SELECT n.id,n.title,n.link,n.is_read AS read,n.created_at AS at,n.seen_at,n.liked,b.card,b.message,b.image
+         FROM notifications n LEFT JOIN broadcasts b ON b.id=n.broadcast_id
+         WHERE n.user_id=? ORDER BY n.rowid DESC LIMIT 100`
     ).all(user.id),
     db2.prepare("SELECT lesson_id FROM learning WHERE user_id=?").all(user.id),
     referralCode(db2, user.id),
@@ -32176,9 +31022,20 @@ async function state(db2, user) {
     ledger,
     promotions: activePromos.filter((p) => p.active && p.expires > now2()),
     coupons: coupons.map((r) => ({ ...JSON.parse(r.payload), used: !!r.used })),
-    notifications: notes.map((r) => ({
-      ...r,
-      read: !!r.read
+    notifications: notes.map((n) => ({
+      id: n.id,
+      title: n.title,
+      link: n.link,
+      read: !!n.read,
+      at: n.at,
+      announcement: n.card && {
+        card: n.card,
+        title: n.title,
+        message: n.message ?? "",
+        image: n.image ?? "",
+        seen: !!n.seen_at,
+        liked: !!n.liked
+      }
     })),
     lessons: learned.map((r) => r.lesson_id),
     couriers: user.role === "emprendedor" || user.role === "admin" ? allCouriers.filter((c) => c.approved) : [],
@@ -32269,7 +31126,8 @@ async function commerceStore(db2, storeId) {
   const offers = splitOffers(cfg.storeDiscount, cfg.productDiscounts);
   return {
     reviewCount: reviewStats?.n ?? 0,
-    settings: cfg,
+    // El permiso de los avisos por WhatsApp es privado: tiene su propia ruta para el dueño.
+    settings: { ...cfg, orderAlerts: void 0, newsAlerts: void 0 },
     stock: Object.fromEntries(stock.map((r) => [r.product_id, r.quantity])),
     views: Object.fromEntries(views.map((r) => [r.product_id, r.count])),
     // Valoración de cada producto (de quienes lo compraron o contrataron), con un decimal.
@@ -32331,15 +31189,15 @@ async function slots(db2, storeId, date, productId) {
 async function slotAvailability(db2, storeId, date, productId) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date + "T12:00:00Z")) || (/* @__PURE__ */ new Date(date + "T12:00:00Z")).toISOString().slice(0, 10) !== date)
     throw new HttpError(400, "Selecciona una fecha v\xE1lida.");
-  const cfg = await settings(db2, storeId), list = [];
+  const cfg = await settings(db2, storeId), list2 = [];
   const store = await getStore(db2, storeId);
   const offer = store?.published?.design.products.find((p) => p.id === productId);
   const duration = offer?.duration ?? cfg.duration;
   const day = daySchedule(cfg, (/* @__PURE__ */ new Date(date + "T12:00:00Z")).getUTCDay());
-  if (day.closed) return list;
+  if (day.closed) return list2;
   const capacity = Math.max(1, cfg.capacity ?? 1);
   const blocks = (cfg.blocks ?? []).filter((b) => b.date === date);
-  if (blocks.some((b) => !b.from || !b.to)) return list;
+  if (blocks.some((b) => !b.from || !b.to)) return list2;
   const busy = parse(
     await db2.prepare(
       "SELECT payload FROM operations WHERE store_id=? AND kind='booking' AND status IN ('pending','accepted')"
@@ -32352,15 +31210,15 @@ async function slotAvailability(db2, storeId, date, productId) {
     ).length;
     const blocked = blocks.some((b) => min < minutes(b.to) && min + duration > minutes(b.from));
     if (start > Date.now() && start < Date.now() + 90 * 864e5 && !blocked)
-      list.push({ slot, free: Math.max(0, capacity - overlapping), capacity });
+      list2.push({ slot, free: Math.max(0, capacity - overlapping), capacity });
   }
-  return list;
+  return list2;
 }
 async function createOperation(db2, actor, data) {
   if (!data || typeof data !== "object")
     throw new HttpError(400, "Revisa los datos de la solicitud.");
   const key = string(data.key, 80, "el identificador de solicitud");
-  const hash3 = createHash6("sha256").update(JSON.stringify(data)).digest("hex");
+  const hash3 = createHash3("sha256").update(JSON.stringify(data)).digest("hex");
   return transaction(db2, async (db3) => {
     const existing = await db3.prepare("SELECT payload,request_hash FROM operations WHERE client_id=? AND idempotency=?").get(actor.id, key);
     if (existing) {
@@ -32379,7 +31237,7 @@ async function createOperation(db2, actor, data) {
     if (!/^\+?[1-9]\d{9,14}$/.test(phone))
       throw new HttpError(400, "Escribe un WhatsApp con c\xF3digo de pa\xEDs.");
     const op = {
-      id: randomUUID8(),
+      id: randomUUID5(),
       storeId: store.id,
       storeName: design.name,
       clientId: actor.id,
@@ -32724,7 +31582,7 @@ async function redeem(db2, actor, id) {
       return c.expires > now2() && c.storeId === p.storeId;
     });
     if (unused) throw new HttpError(409, "Ya tienes un bono disponible de este negocio.");
-    const coupon = { ...p, id: randomUUID8(), used: false };
+    const coupon = { ...p, id: randomUUID5(), used: false };
     await points(db3, actor.id, `redeem:${coupon.id}`, -p.cost, `Bono: ${p.title}`);
     await db3.prepare("INSERT INTO coupons VALUES (?,?,?,?,?)").run(coupon.id, actor.id, p.storeId, 0, JSON.stringify(coupon));
     return coupon;
@@ -32739,7 +31597,1535 @@ async function lessonAnswer(db2, actor, id, answer2) {
   await checkChallenges(db2, actor.id);
 }
 
+// server/routes/whatsapp.ts
+function whatsappWebhookFromEnv(env2) {
+  const verifyToken = env2.WHATSAPP_VERIFY_TOKEN?.trim(), appSecret = env2.WHATSAPP_APP_SECRET?.trim();
+  if (!verifyToken && !appSecret) return void 0;
+  if (!verifyToken || !appSecret) {
+    console.warn(
+      "Webhook de WhatsApp desactivado: faltan WHATSAPP_VERIFY_TOKEN o WHATSAPP_APP_SECRET."
+    );
+    return void 0;
+  }
+  return { verifyToken, appSecret };
+}
+var WEBHOOK_PATH = "/whatsapp/webhook";
+var rawBodies = /* @__PURE__ */ new WeakMap();
+function keepRawBody(req, _res, body) {
+  if (req.url?.split("?")[0].replace(/\/$/, "") === WEBHOOK_PATH) rawBodies.set(req, body);
+}
+var same = (a, b) => {
+  const hash3 = (s) => createHash4("sha256").update(s).digest();
+  return timingSafeEqual2(hash3(a), hash3(b));
+};
+function signed(req, secret) {
+  const raw = rawBodies.get(req);
+  const signature = req.get("x-hub-signature-256") ?? "";
+  return !!raw && same(signature, "sha256=" + createHmac("sha256", secret).update(raw).digest("hex"));
+}
+var list = (value) => Array.isArray(value) ? value.filter((v) => !!v && typeof v === "object") : [];
+async function stopAlerts(db2, phone) {
+  const rows = await db2.prepare("SELECT store_id FROM store_settings WHERE payload LIKE ?").all(`%"phone":"${phone}"%`);
+  for (const row of rows) {
+    const id = String(row.store_id);
+    const current = await settings(db2, id);
+    const orders = current.orderAlerts?.phone === phone, news = current.newsAlerts?.phone === phone;
+    if (orders || news)
+      await setSettings(db2, id, {
+        ...current,
+        ...orders ? { orderAlerts: null } : {},
+        ...news ? { newsAlerts: null } : {}
+      });
+  }
+}
+function whatsappWebhookRoutes(db2, config) {
+  const r = (0, import_express.Router)();
+  r.get(WEBHOOK_PATH, (req, res, next) => {
+    if (!config) return next();
+    const challenge = String(req.query["hub.challenge"] ?? "");
+    if (req.query["hub.mode"] !== "subscribe" || !same(String(req.query["hub.verify_token"] ?? ""), config.verifyToken) || !/^\w{1,200}$/.test(challenge))
+      throw new HttpError(403, "Verificaci\xF3n rechazada.");
+    res.type("text/plain").send(challenge);
+  });
+  r.post(WEBHOOK_PATH, async (req, res, next) => {
+    if (!config) return next();
+    if (!signed(req, config.appSecret)) throw new HttpError(403, "Firma no v\xE1lida.");
+    const body = req.body ?? {};
+    for (const entry of list(body.entry))
+      for (const change of list(entry.changes)) {
+        const value = change.value ?? {};
+        for (const status of list(value.statuses))
+          if (status.status === "failed") {
+            const codes = list(status.errors).map((e) => Number(e.code) || "desconocido");
+            console.warn(
+              `WhatsApp no entreg\xF3 un mensaje: c\xF3digo ${codes.join(", ") || "desconocido"}`
+            );
+          }
+        for (const message of list(value.messages)) {
+          const text2 = message.text?.body;
+          const from = String(message.from ?? "");
+          if (typeof text2 === "string" && /^\s*(baja|stop)[\s.!]*$/i.test(text2) && /^\d{8,15}$/.test(from))
+            await stopAlerts(db2, from);
+        }
+      }
+    res.sendStatus(200);
+  });
+  return r;
+}
+
+// src/domain/rules.ts
+var currency = (value) => new Intl.NumberFormat("es-CO", {
+  style: "currency",
+  currency: "COP",
+  maximumFractionDigits: 0
+}).format(value);
+function sucreiaMessage(clientMessage) {
+  return [
+    "*Te han contactado a trav\xE9s de SucreIA.*",
+    "",
+    "*Mensaje del cliente:*",
+    clientMessage
+  ].join("\n");
+}
+
+// src/domain/whatsapp-order.ts
+function whatsappDigits(phone) {
+  if (!phone || !/^\+?[1-9]\d{9,14}$/.test(phone)) return null;
+  return /^3\d{9}$/.test(phone) ? "57" + phone : phone.replace("+", "");
+}
+var orderCode = (id) => id.slice(0, 6).toUpperCase();
+function orderMessage(order2) {
+  const lines = order2.lines.map(
+    (l) => `\u2022 ${l.quantity} \xD7 ${l.name} \u2014 ${currency(l.price * l.quantity)}`
+  );
+  const body = [
+    `Hola, ${order2.storeName}. Quiero hacer este pedido:`,
+    "",
+    ...lines,
+    "",
+    ...order2.discount ? [
+      `Subtotal: ${currency(order2.subtotal ?? order2.total + order2.discount)}`,
+      `${order2.discountLabel || "Descuento"}: \u2212${currency(order2.discount)}`
+    ] : [],
+    `*Total: ${currency(order2.total)}*`,
+    ...order2.note.trim() ? ["", `Nota: ${order2.note.trim()}`] : [],
+    "",
+    `Pedido ${orderCode(order2.id)}. \xBFMe confirmas disponibilidad, forma de pago y entrega?`
+  ].join("\n");
+  return sucreiaMessage(body);
+}
+function orderLink(phone, message) {
+  const digits = whatsappDigits(phone);
+  return digits ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}` : null;
+}
+
+// server/order-alerts.ts
+var cleanParam = (text2, max) => {
+  const flat = text2.replace(/\s+/g, " ").trim();
+  return flat.length > max ? `${flat.slice(0, max - 1).trimEnd()}\u2026` : flat;
+};
+function orderAlertParams(order2) {
+  return [
+    cleanParam(order2.storeName, 80),
+    orderCode(order2.id),
+    cleanParam(order2.lines.map((l) => `${l.quantity} \xD7 ${l.name}`).join(", "), 300),
+    cleanParam(currency(order2.total), 40)
+  ];
+}
+function metaOrderAlerts(config) {
+  const doFetch = config.fetch ?? fetch;
+  return {
+    async send(phone, params, template = "order") {
+      const res = await doFetch(
+        `https://graph.facebook.com/${config.version}/${config.phoneId}/messages`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${config.token}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            messaging_product: "whatsapp",
+            to: phone,
+            type: "template",
+            template: {
+              name: template === "news" ? config.newsTemplate : config.template,
+              language: { code: config.language },
+              components: [
+                { type: "body", parameters: params.map((text2) => ({ type: "text", text: text2 })) }
+              ]
+            }
+          }),
+          signal: AbortSignal.timeout(15e3)
+        }
+      );
+      if (res.ok) return;
+      const data = await res.json().catch(() => ({}));
+      throw new Error(`Meta respondi\xF3 ${res.status}, c\xF3digo ${data.error?.code ?? "desconocido"}`);
+    }
+  };
+}
+function orderAlertsFromEnv(env2) {
+  const token = env2.WHATSAPP_TOKEN?.trim(), phoneId = env2.WHATSAPP_PHONE_ID?.trim(), template = env2.WHATSAPP_TEMPLATE?.trim() || "pedido_nuevo", newsTemplate = env2.WHATSAPP_NEWS_TEMPLATE?.trim() || "novedades_sucreia", language = env2.WHATSAPP_TEMPLATE_LANG?.trim() || "es", version = env2.WHATSAPP_API_VERSION?.trim() || "v24.0";
+  if (!token && !phoneId) return void 0;
+  if (!token || !phoneId || !/^\d+$/.test(phoneId) || !/^v\d+\.\d+$/.test(version)) {
+    console.warn(
+      "Avisos de WhatsApp desactivados: revisa WHATSAPP_TOKEN, WHATSAPP_PHONE_ID (solo n\xFAmeros) y WHATSAPP_API_VERSION."
+    );
+    return void 0;
+  }
+  return metaOrderAlerts({ token, phoneId, template, newsTemplate, language, version });
+}
+var REPEAT_MS = 10 * 6e4;
+var DAILY_LIMIT = 100;
+async function sendOrderAlert(db2, transport, order2, clientId, whatsapp) {
+  if (!transport) return false;
+  const phone = whatsappDigits(whatsapp);
+  if (!phone || (await settings(db2, order2.storeId)).orderAlerts?.phone !== phone) return false;
+  const since = (ms) => new Date(Date.parse(order2.createdAt) - ms).toISOString();
+  const repeated = await db2.prepare(
+    "SELECT COUNT(*) AS n FROM whatsapp_orders WHERE store_id=? AND client_id=? AND id<>? AND created_at>?"
+  ).get(order2.storeId, clientId, order2.id, since(REPEAT_MS));
+  if (Number(repeated?.n ?? 0) > 0) return false;
+  const today2 = await db2.prepare("SELECT COUNT(*) AS n FROM whatsapp_orders WHERE store_id=? AND created_at>?").get(order2.storeId, since(864e5));
+  if (Number(today2?.n ?? 0) > DAILY_LIMIT) return false;
+  await transport.send(phone, orderAlertParams(order2));
+  return true;
+}
+
+// src/domain/broadcasts.ts
+var audienceNames = {
+  owners: "Due\xF1os de negocios",
+  clients: "Clientes",
+  all: "Todas las cuentas"
+};
+function welcomeMessage(role) {
+  if (role === "cliente")
+    return "\xA1Gracias por unirte a SucreIA! Aqu\xED encuentras comida, moda, belleza, servicios y mucho m\xE1s de emprendedores de Sucre. Busca lo que necesitas, agr\xE9galo al carrito y haz tu pedido por WhatsApp. Cada compra apoya a un negocio de nuestra tierra.";
+  if (role === "emprendedor")
+    return "\xA1Gracias por unirte a SucreIA, el ecosistema digital de emprendimientos de Sucre! Registra tu negocio y mant\xE9n al d\xEDa tus productos, fotos y precios para que m\xE1s clientes te encuentren. Estamos felices de crecer contigo.";
+  return null;
+}
+var BROADCAST_LENGTH = [10, 600];
+var ANNOUNCEMENT_TITLE_LENGTH = [3, 70];
+var announcementStyles = {
+  photo: { name: "Con foto", hint: "Una foto grande arriba" },
+  poster: { name: "Cartel", hint: "Fondo azul y letras grandes" },
+  short: { name: "Mensaje corto", hint: "Peque\xF1a, con el logo" }
+};
+
+// server/broadcasts.ts
+var META_DAILY_LIMIT = 250;
+var OWNERS = "id IN (SELECT owner_id FROM stores)";
+var audienceSql = {
+  owners: OWNERS,
+  clients: `role='cliente' AND NOT ${OWNERS}`,
+  all: `(role<>'admin' OR ${OWNERS})`
+};
+async function audienceCounts(db2, senderId) {
+  const count = async (audience) => Number(
+    (await db2.prepare(`SELECT COUNT(*) AS n FROM users WHERE id<>? AND ${audienceSql[audience]}`).get(senderId))?.n ?? 0
+  );
+  return {
+    owners: await count("owners"),
+    clients: await count("clients"),
+    all: await count("all")
+  };
+}
+async function broadcastPhones(db2, senderId) {
+  const stores = await db2.prepare(
+    `SELECT s.id, s.draft, v.design FROM stores s
+       LEFT JOIN store_versions v ON v.id = s.published_version_id
+       WHERE s.owner_id <> ? ORDER BY s.created_at`
+  ).all(senderId);
+  const consents = await settingsMany(
+    db2,
+    stores.map((s) => s.id)
+  );
+  const phones = /* @__PURE__ */ new Map();
+  for (const s of stores) {
+    const cfg = consents.get(s.id);
+    if (!cfg?.newsAlerts || cfg.suspended) continue;
+    const design = JSON.parse(s.design ?? s.draft);
+    const phone = whatsappDigits(design.whatsapp);
+    if (phone && phone === cfg.newsAlerts.phone && !phones.has(phone))
+      phones.set(phone, cleanParam(design.name, 80) || "emprendedor");
+  }
+  return [...phones].map(([phone, name]) => ({ phone, name }));
+}
+async function listBroadcasts(db2) {
+  const rows = await db2.prepare(
+    `SELECT id, message, card, title, image, audience, created_at AS createdAt, finished_at AS finishedAt, notified, recipients, sent, failed, error,
+         (SELECT COUNT(*) FROM notifications n WHERE n.broadcast_id=broadcasts.id AND n.liked=1) AS likes
+       FROM broadcasts ORDER BY created_at DESC LIMIT 30`
+  ).all();
+  return rows.map(({ finishedAt, likes, ...row }) => ({
+    ...row,
+    likes: Number(likes),
+    finished: !!finishedAt
+  }));
+}
+async function createBroadcast(db2, data) {
+  return db2.transaction(async (tx) => {
+    const at = (/* @__PURE__ */ new Date()).toISOString();
+    const created = await tx.prepare(
+      "INSERT OR IGNORE INTO broadcasts (id,actor_id,message,audience,created_at,finished_at,recipients,card,title,image) VALUES (?,?,?,?,?,?,?,?,?,?)"
+    ).run(
+      data.id,
+      data.actorId,
+      data.message,
+      data.audience,
+      at,
+      data.recipients ? null : at,
+      data.recipients,
+      data.announcement?.card ?? null,
+      data.announcement?.title ?? null,
+      data.announcement?.image || null
+    );
+    if (!created.changes) return false;
+    if (data.recipients) return true;
+    const { changes } = await tx.prepare(
+      `INSERT INTO notifications (id,user_id,title,link,created_at,broadcast_id)
+         SELECT CAST(? AS TEXT) || ':' || id, id, CAST(? AS TEXT), CASE WHEN role='cliente' AND NOT ${OWNERS} THEN '/buscar' ELSE '/panel' END, CAST(? AS TEXT), CAST(? AS TEXT)
+         FROM users WHERE id<>? AND ${audienceSql[data.audience]}`
+    ).run(data.id, data.announcement?.title ?? data.message, at, data.id, data.actorId);
+    await tx.prepare("UPDATE broadcasts SET notified=? WHERE id=?").run(changes, data.id);
+    return true;
+  });
+}
+async function answerAnnouncement(db2, userId, id, liked) {
+  const found = await db2.prepare(
+    `SELECT n.created_at AS at FROM notifications n JOIN broadcasts b ON b.id=n.broadcast_id
+       WHERE n.id=? AND n.user_id=? AND b.card IS NOT NULL`
+  ).get(id, userId);
+  if (!found) return false;
+  const now3 = (/* @__PURE__ */ new Date()).toISOString();
+  await db2.prepare(
+    `UPDATE notifications SET is_read=CASE WHEN seen_at IS NULL THEN is_read ELSE 1 END,
+         liked=CASE WHEN CAST(? AS INTEGER)=1 THEN 1 ELSE liked END, seen_at=COALESCE(seen_at, CAST(? AS TEXT)) WHERE id=?`
+  ).run(liked ? 1 : 0, now3, id);
+  await db2.prepare(
+    "UPDATE notifications SET seen_at=? WHERE user_id=? AND broadcast_id IS NOT NULL AND seen_at IS NULL AND created_at<?"
+  ).run(now3, userId, found.at);
+  return true;
+}
+async function sendWelcome(db2, user) {
+  const message = welcomeMessage(user.role);
+  if (!message) return;
+  try {
+    await notify(db2, user.id, message, user.role === "cliente" ? "/buscar" : "/panel");
+  } catch {
+    console.warn("No se pudo guardar la bienvenida de una cuenta nueva.");
+  }
+}
+async function deliverBroadcast(db2, transport, id, message, phones) {
+  let sent = 0, failed = 0, error = null;
+  const save = (done) => db2.prepare("UPDATE broadcasts SET sent=?, failed=?, error=?, finished_at=? WHERE id=?").run(sent, failed, error, done ? (/* @__PURE__ */ new Date()).toISOString() : null, id);
+  for (const { phone, name } of phones) {
+    try {
+      await transport.send(phone, [name, cleanParam(message, 600)], "news");
+      sent++;
+    } catch (e) {
+      failed++;
+      error = e.message.slice(0, 200);
+      if (!sent && failed >= 5) {
+        failed = phones.length;
+        break;
+      }
+    }
+    if ((sent + failed) % 10 === 0) await save(false);
+  }
+  await save(true);
+}
+
+// server/google.ts
+var import_express2 = __toESM(require_express2(), 1);
+import { randomBytes as randomBytes3, randomUUID as randomUUID7 } from "node:crypto";
+
+// server/auth.ts
+import { createHash as createHash5, randomBytes, randomUUID as randomUUID6, scrypt, timingSafeEqual as timingSafeEqual3 } from "node:crypto";
+import { promisify } from "node:util";
+var scryptAsync = promisify(scrypt);
+var SESSION_COOKIE = "sucreia_sesion";
+var SESSION_DAYS = 30;
+async function hashPassword(password) {
+  const salt = randomBytes(16);
+  const key = await scryptAsync(password, salt, 64);
+  return `scrypt$${salt.toString("base64")}$${key.toString("base64")}`;
+}
+async function verifyPassword(password, stored) {
+  const [scheme, salt, key] = stored.split("$");
+  if (scheme !== "scrypt" || !salt || !key) return false;
+  const expected = Buffer.from(key, "base64");
+  const actual = await scryptAsync(password, Buffer.from(salt, "base64"), expected.length);
+  return timingSafeEqual3(actual, expected);
+}
+var hashToken = (token) => createHash5("sha256").update(token).digest("hex");
+async function createUser(db2, data) {
+  const now3 = (/* @__PURE__ */ new Date()).toISOString();
+  const complete = !!(data.name && data.documentNumber && data.address);
+  const user = {
+    id: randomUUID6(),
+    email: data.email,
+    name: data.name,
+    role: data.role,
+    emailVerifiedAt: data.emailVerified ? now3 : null,
+    profileComplete: complete,
+    verifyChannel: data.verifyChannel ?? "email",
+    phone: data.phone ?? null,
+    termsAccepted: !!data.termsVersion
+  };
+  await db2.prepare(
+    "INSERT INTO users (id, email, name, password_hash, role, created_at, document_number, home_address, emailVerifiedAt, profile_completed_at, verify_channel, phone, terms_accepted_at, terms_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+  ).run(
+    user.id,
+    user.email,
+    user.name,
+    data.passwordHash,
+    user.role,
+    now3,
+    data.documentNumber ?? null,
+    data.address ?? null,
+    user.emailVerifiedAt,
+    complete ? now3 : null,
+    user.verifyChannel,
+    user.phone,
+    data.termsVersion ? now3 : null,
+    data.termsVersion ?? null
+  );
+  return user;
+}
+var toUser = ({ profile_completed_at, terms_accepted_at, ...row }) => ({
+  ...row,
+  profileComplete: !!profile_completed_at,
+  termsAccepted: !!terms_accepted_at
+});
+async function findUserByEmail(db2, email) {
+  const row = await db2.prepare(
+    "SELECT id, email, name, role, emailVerifiedAt, profile_completed_at, terms_accepted_at, verify_channel AS verifyChannel, phone, password_hash FROM users WHERE email = ?"
+  ).get(email);
+  if (!row) return void 0;
+  const { password_hash, ...rest } = row;
+  return { ...toUser(rest), password_hash };
+}
+async function findUserById(db2, id) {
+  const row = await db2.prepare(
+    "SELECT id, email, name, role, emailVerifiedAt, profile_completed_at, terms_accepted_at, verify_channel AS verifyChannel, phone FROM users WHERE id = ?"
+  ).get(id);
+  return row ? toUser(row) : void 0;
+}
+async function createSession(db2, userId) {
+  const token = randomBytes(32).toString("base64url");
+  const expires = new Date(Date.now() + SESSION_DAYS * 864e5);
+  await db2.prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)").run(hashToken(token), userId, expires.toISOString());
+  return { token, expires };
+}
+async function deleteSession(db2, token) {
+  await db2.prepare("DELETE FROM sessions WHERE token_hash = ?").run(hashToken(token));
+}
+async function sessionUser(db2, token) {
+  const row = await db2.prepare(
+    `SELECT u.id, u.email, u.name, u.role, u.emailVerifiedAt, u.profile_completed_at, u.terms_accepted_at, u.verify_channel AS verifyChannel, u.phone FROM sessions s JOIN users u ON u.id = s.user_id
+       WHERE s.token_hash = ? AND s.expires_at > ?`
+  ).get(hashToken(token), (/* @__PURE__ */ new Date()).toISOString());
+  return row ? toUser(row) : void 0;
+}
+function readCookie(req, name) {
+  for (const part of (req.headers.cookie ?? "").split(";")) {
+    const [key, ...value] = part.trim().split("=");
+    if (key === name) return decodeURIComponent(value.join("="));
+  }
+  return void 0;
+}
+function setSessionCookie(res, token, expires, secure) {
+  res.cookie(SESSION_COOKIE, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure,
+    expires,
+    path: "/"
+  });
+}
+function loadUser(db2) {
+  return async (req, res, next) => {
+    try {
+      const token = readCookie(req, SESSION_COOKIE);
+      res.locals.user = token ? await sessionUser(db2, token) : void 0;
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
+}
+function currentUser(res) {
+  return res.locals.user;
+}
+function requireUser(res, ...roles) {
+  const user = currentUser(res);
+  if (!user) throw new HttpError(401, "Inicia sesi\xF3n para continuar.");
+  if (roles.length && !roles.includes(user.role))
+    throw new HttpError(403, "Tu cuenta no tiene permiso para esta acci\xF3n.");
+  return user;
+}
+
+// server/account-tokens.ts
+import { createHash as createHash6, randomBytes as randomBytes2 } from "node:crypto";
+var hash2 = (token) => createHash6("sha256").update(token).digest("hex");
+async function issueToken(db2, userId, purpose) {
+  const token = randomBytes2(32).toString("base64url");
+  const expiresAt = new Date(
+    Date.now() + (purpose === "reset" ? 30 : 24 * 60) * 6e4
+  ).toISOString();
+  await db2.transaction(async (tx) => {
+    await tx.prepare("DELETE FROM account_tokens WHERE expires_at <= ? OR (user_id = ? AND purpose = ?)").run((/* @__PURE__ */ new Date()).toISOString(), userId, purpose);
+    await tx.prepare(
+      "INSERT INTO account_tokens (token_hash, user_id, purpose, expires_at) VALUES (?, ?, ?, ?)"
+    ).run(hash2(token), userId, purpose, expiresAt);
+  });
+  return { token, expiresAt };
+}
+async function consumeToken(db2, token, purpose) {
+  const row = await db2.prepare(
+    "DELETE FROM account_tokens WHERE token_hash = ? AND purpose = ? AND expires_at > ? RETURNING user_id"
+  ).get(hash2(token), purpose, (/* @__PURE__ */ new Date()).toISOString());
+  if (!row) throw new HttpError(400, "Este enlace ya se us\xF3 o venci\xF3. Solicita uno nuevo.");
+  return row.user_id;
+}
+function localMailbox() {
+  const messages = [];
+  let sequence = 0;
+  return {
+    send(to, purpose, token, expiresAt) {
+      messages.unshift({
+        id: ++sequence,
+        to,
+        expiresAt,
+        subject: purpose === "reset" ? "Recupera tu contrase\xF1a" : "Verifica tu correo",
+        path: `${purpose === "reset" ? "/recuperar" : "/verificar-correo"}?token=${encodeURIComponent(token)}`
+      });
+      messages.splice(100);
+    },
+    list() {
+      return messages.filter((m) => m.expiresAt > (/* @__PURE__ */ new Date()).toISOString());
+    }
+  };
+}
+
+// src/domain/navigation.ts
+function internalReturn(value) {
+  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || /[\\\u0000-\u0020\u007f]/.test(value))
+    return "";
+  try {
+    const decoded = decodeURIComponent(value);
+    if (decoded.startsWith("//") || /[\\\u0000-\u0020\u007f]/.test(decoded)) return "";
+    const url = new URL(value, "https://sucreia.internal");
+    if (url.origin !== "https://sucreia.internal" || ["/ingresar", "/login", "/recuperar", "/verificar-correo"].includes(
+      decodeURIComponent(url.pathname).replace(/\/$/, "")
+    ))
+      return "";
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return "";
+  }
+}
+function returnTarget(routePath, routeFullPath, location) {
+  const trim = (p) => p.length > 1 ? p.replace(/\/+$/, "") : p;
+  if (location && trim(location.pathname) === trim(routePath))
+    return trim(location.pathname) + location.search + location.hash;
+  const i = routeFullPath.search(/[?#]/);
+  return i < 0 ? trim(routeFullPath) : trim(routeFullPath.slice(0, i)) + routeFullPath.slice(i);
+}
+
+// src/domain/terms.ts
+var USER_TERMS_VERSION = "2026-11-27";
+
+// server/google.ts
+function googleConfig(env2) {
+  if (!env2.GOOGLE_CLIENT_ID && !env2.GOOGLE_CLIENT_SECRET) return;
+  for (const key of ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "PUBLIC_URL"])
+    if (!env2[key]) throw new Error(`Falta configurar ${key} para ingresar con Google.`);
+  const origin = new URL(env2.PUBLIC_URL).origin;
+  return { clientId: env2.GOOGLE_CLIENT_ID, clientSecret: env2.GOOGLE_CLIENT_SECRET, origin };
+}
+var STATE_COOKIE = "sucreia_google";
+var TEN_MINUTES = 10 * 6e4;
+async function saveState(db2, kind, payload) {
+  const id = randomBytes3(24).toString("base64url");
+  await db2.prepare("DELETE FROM oauth_states WHERE expires_at < ?").run((/* @__PURE__ */ new Date()).toISOString());
+  await db2.prepare("INSERT INTO oauth_states (id, kind, payload, expires_at) VALUES (?, ?, ?, ?)").run(id, kind, JSON.stringify(payload), new Date(Date.now() + TEN_MINUTES).toISOString());
+  return id;
+}
+async function takeState(db2, kind, id) {
+  if (!id) return null;
+  const row = await db2.prepare("SELECT payload, expires_at FROM oauth_states WHERE id = ? AND kind = ?").get(id, kind);
+  await db2.prepare("DELETE FROM oauth_states WHERE id = ?").run(id);
+  if (!row || row.expires_at < (/* @__PURE__ */ new Date()).toISOString()) return null;
+  return JSON.parse(row.payload);
+}
+function shortCookie(res, name, value, secure) {
+  res.cookie(name, value, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure,
+    maxAge: TEN_MINUTES,
+    path: "/api/auth"
+  });
+}
+function googleRoutes(db2, config, secure, fetchImpl = fetch, mailbox) {
+  const router = (0, import_express2.Router)();
+  const redirectUri = config ? `${config.origin}/api/auth/google/callback` : "";
+  router.get("/google/estado", (_req, res) => {
+    res.json({ enabled: !!config });
+  });
+  router.get("/google", async (req, res) => {
+    if (!config) throw new HttpError(503, "El ingreso con Google todav\xEDa no est\xE1 configurado.");
+    const state2 = randomBytes3(24).toString("base64url");
+    const role = req.query.rol === "emprendedor" ? "emprendedor" : "cliente";
+    const id = await saveState(db2, "google-state", {
+      state: state2,
+      role,
+      back: internalReturn(req.query.volver),
+      // Marcó «Acepto la Política de uso» en el registro antes de elegir Google.
+      terms: req.query.terminos === "1"
+    });
+    shortCookie(res, STATE_COOKIE, id, secure);
+    const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+    url.searchParams.set("client_id", config.clientId);
+    url.searchParams.set("redirect_uri", redirectUri);
+    url.searchParams.set("response_type", "code");
+    url.searchParams.set("scope", "openid email profile");
+    url.searchParams.set("state", state2);
+    url.searchParams.set("prompt", "select_account");
+    res.redirect(302, url.href);
+  });
+  router.get("/google/callback", async (req, res) => {
+    if (!config) throw new HttpError(503, "El ingreso con Google todav\xEDa no est\xE1 configurado.");
+    const saved = await takeState(db2, "google-state", readCookie(req, STATE_COOKIE));
+    res.clearCookie(STATE_COOKIE, { path: "/api/auth" });
+    if (!saved || typeof req.query.state !== "string" || req.query.state !== saved.state)
+      return res.redirect(302, "/ingresar/?google=error");
+    if (typeof req.query.code !== "string") return res.redirect(302, "/ingresar/?google=cancelado");
+    let profile;
+    try {
+      const tokenRes = await fetchImpl("https://oauth2.googleapis.com/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          code: req.query.code,
+          client_id: config.clientId,
+          client_secret: config.clientSecret,
+          redirect_uri: redirectUri,
+          grant_type: "authorization_code"
+        })
+      });
+      const token = await tokenRes.json();
+      if (!tokenRes.ok || !token.access_token) throw new Error("token");
+      const infoRes = await fetchImpl("https://openidconnect.googleapis.com/v1/userinfo", {
+        headers: { Authorization: `Bearer ${token.access_token}` }
+      });
+      if (!infoRes.ok) throw new Error("perfil");
+      profile = await infoRes.json();
+    } catch {
+      return res.redirect(302, "/ingresar/?google=error");
+    }
+    const email = profile.email?.toLowerCase() ?? "";
+    if (!email || profile.email_verified !== true)
+      return res.redirect(302, "/ingresar/?google=sin-correo");
+    const found = await findUserByEmail(db2, email);
+    if (found) {
+      if (!found.emailVerifiedAt)
+        await db2.prepare("UPDATE users SET emailVerifiedAt = ? WHERE id = ?").run((/* @__PURE__ */ new Date()).toISOString(), found.id);
+      const session2 = await createSession(db2, found.id);
+      setSessionCookie(res, session2.token, session2.expires, secure);
+      return res.redirect(302, saved.back || "/");
+    }
+    const user = await createUser(db2, {
+      email,
+      name: (profile.name ?? "").trim().slice(0, 80),
+      role: saved.role,
+      // Contraseña aleatoria que nadie conoce: se entra con Google (o se crea una con «Recuperar»).
+      passwordHash: await hashPassword(randomUUID7() + randomBytes3(16).toString("hex")),
+      // Si no aceptó la Política de uso en el registro, se le pide al completar el perfil.
+      termsVersion: saved.terms ? USER_TERMS_VERSION : void 0
+    });
+    await sendWelcome(db2, user);
+    const session = await createSession(db2, user.id);
+    setSessionCookie(res, session.token, session.expires, secure);
+    if (mailbox) {
+      try {
+        const { token, expiresAt } = await issueToken(db2, user.id, "verify");
+        await mailbox.send(user.email, "verify", token, expiresAt);
+      } catch {
+        console.warn("No se pudo entregar un correo de verificaci\xF3n (Google).");
+      }
+    }
+    res.redirect(302, "/verificar-correo/");
+  });
+  return router;
+}
+
+// server/index.ts
+import { resolve as resolve3 } from "node:path";
+import { fileURLToPath } from "node:url";
+
+// server/images.ts
+import { createHash as createHash7, randomUUID as randomUUID8 } from "node:crypto";
+import {
+  existsSync,
+  mkdirSync as mkdirSync2,
+  readFileSync as readFileSync2,
+  renameSync,
+  unlinkSync as unlinkSync2,
+  writeFileSync as writeFileSync2
+} from "node:fs";
+import { join as join2 } from "node:path";
+import sharp from "sharp";
+var MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+var MAX_ACCOUNT_BYTES = 128 * 1024 * 1024;
+var imageId = (url) => /^\/api\/imagenes\/([a-f0-9]{64})\.webp$/.exec(url)?.[1];
+function designImages(d) {
+  return [
+    d.logo,
+    d.content.heroImage,
+    d.content.storyImage,
+    ...d.products.flatMap((p) => [p.image, ...p.gallery ?? []])
+  ];
+}
+var THUMB_SIZE = 480;
+var encodeMain = (s) => s.resize({ width: 1200, height: 1200, fit: "inside", withoutEnlargement: true }).webp({ quality: 75, effort: 6, smartSubsample: true });
+var encodeThumb = (s) => s.resize({ width: THUMB_SIZE, height: THUMB_SIZE, fit: "inside", withoutEnlargement: true }).webp({ quality: 72, effort: 6, smartSubsample: true });
+var PUBLIC_CACHE_MS = 2e4;
+var ImageStorage = class {
+  db;
+  dir;
+  constructor(db2, dir) {
+    this.db = db2;
+    this.dir = dir;
+  }
+  row(id) {
+    return this.db.prepare("SELECT * FROM images WHERE id = ?").get(id);
+  }
+  path(id, thumb = false) {
+    if (!/^[a-f0-9]{64}$/.test(id)) throw new HttpError(404, "Imagen no encontrada.");
+    return join2(this.dir ?? "", thumb ? `${id}-${THUMB_SIZE}.webp` : `${id}.webp`);
+  }
+  // Fotos públicas (las de negocios publicados y domiciliarios aprobados). Calcularlas exige leer
+  // todos los diseños publicados: se guarda unos segundos para no hacerlo en CADA foto pedida.
+  publicCache = null;
+  /** Olvida la lista de fotos públicas (al publicar o retirar un negocio en este proceso). */
+  invalidate() {
+    this.publicCache = null;
+  }
+  async publicReferences(fresh = false) {
+    const now3 = Date.now();
+    if (fresh || !this.publicCache || now3 - this.publicCache.at > PUBLIC_CACHE_MS)
+      this.publicCache = { at: now3, counts: await this.allReferences(true) };
+    return this.publicCache.counts;
+  }
+  /** ¿La foto es pública? Un «no» se confirma con datos frescos (pudo publicarse hace un momento). */
+  async isPublic(id) {
+    const url = `/api/imagenes/${id}.webp`;
+    if (((await this.publicReferences()).get(url) ?? 0) > 0) return true;
+    return ((await this.publicReferences(true)).get(url) ?? 0) > 0;
+  }
+  /** Miniatura guardada; si la foto es anterior a las miniaturas, se crea ahora y se guarda. */
+  async readThumb(id) {
+    if (this.dir) {
+      if (existsSync(this.path(id, true))) return readFileSync2(this.path(id, true));
+    } else {
+      const row = await this.db.prepare("SELECT data FROM image_thumbs WHERE id = ?").get(id);
+      if (row) return Buffer.from(row.data);
+    }
+    const main = await this.readFile(id);
+    if (!main) return void 0;
+    const thumb = await encodeThumb(sharp(main)).toBuffer();
+    await this.saveThumb(id, thumb);
+    return thumb;
+  }
+  async saveThumb(id, data) {
+    if (this.dir) {
+      mkdirSync2(this.dir, { recursive: true });
+      if (!existsSync(this.path(id, true))) {
+        const temporary = join2(this.dir, `${id}-${randomUUID8()}.tmp`);
+        try {
+          writeFileSync2(temporary, data, { flag: "wx", mode: 384 });
+          renameSync(temporary, this.path(id, true));
+        } finally {
+          if (existsSync(temporary)) unlinkSync2(temporary);
+        }
+      }
+    } else
+      await this.db.prepare("INSERT OR IGNORE INTO image_thumbs (id, data) VALUES (?, ?)").run(id, data);
+  }
+  async hasFile(id) {
+    if (this.dir) return existsSync(this.path(id));
+    return !!await this.db.prepare("SELECT 1 AS ok FROM image_data WHERE id = ?").get(id);
+  }
+  async readFile(id) {
+    if (this.dir) return existsSync(this.path(id)) ? readFileSync2(this.path(id)) : void 0;
+    const row = await this.db.prepare("SELECT data FROM image_data WHERE id = ?").get(id);
+    return row ? Buffer.from(row.data) : void 0;
+  }
+  /** ¿Es una foto guardada en la biblioteca de esa cuenta? */
+  async owns(owner, url) {
+    const id = imageId(url);
+    return !!id && (await this.row(id))?.owner_id === owner && await this.hasFile(id);
+  }
+  /** Todas las fotos usadas por tiendas (borradores y versiones), domiciliarios, entregas y anuncios. */
+  async allReferences(publishedOnly) {
+    const [designs, avatars, historical, announcements] = await Promise.all([
+      publishedOnly ? this.db.prepare(
+        "SELECT v.design AS design FROM stores s JOIN store_versions v ON v.id = s.published_version_id"
+      ).all() : this.db.prepare(
+        "SELECT draft AS design FROM stores UNION ALL SELECT review_design AS design FROM stores WHERE review_design IS NOT NULL UNION ALL SELECT design FROM store_versions"
+      ).all(),
+      this.db.prepare(
+        `SELECT avatar FROM couriers WHERE avatar != '' ${publishedOnly ? "AND approved=1" : ""}`
+      ).all(),
+      publishedOnly ? Promise.resolve([]) : this.db.prepare(
+        "SELECT json_extract(payload,'$.courierAvatar') AS avatar FROM operations WHERE json_extract(payload,'$.courierAvatar') != ''"
+      ).all(),
+      // Las de los anuncios las ven todas las cuentas que los recibieron.
+      this.db.prepare("SELECT image FROM broadcasts WHERE image IS NOT NULL").all()
+    ]);
+    const counts = /* @__PURE__ */ new Map();
+    const add = (url) => counts.set(url, (counts.get(url) ?? 0) + 1);
+    for (const row of designs)
+      for (const url of new Set(designImages(JSON.parse(row.design))))
+        add(url);
+    for (const row of [...avatars, ...historical]) add(row.avatar);
+    for (const row of announcements) add(row.image);
+    return counts;
+  }
+  /** Busca referencias exactas; incluye versiones para poder restaurarlas sin perder fotos. */
+  async references(url, publishedOnly = false) {
+    return (await this.allReferences(publishedOnly)).get(url) ?? 0;
+  }
+  async list(owner) {
+    const [counts, rows] = await Promise.all([
+      this.allReferences(false),
+      this.db.prepare("SELECT * FROM images WHERE owner_id = ? ORDER BY created_at DESC").all(owner)
+    ]);
+    return rows.map((row) => ({
+      id: row.id,
+      url: `/api/imagenes/${row.id}.webp`,
+      bytes: row.bytes,
+      width: row.width,
+      height: row.height,
+      createdAt: row.created_at,
+      references: counts.get(`/api/imagenes/${row.id}.webp`) ?? 0
+    }));
+  }
+  async upload(owner, data) {
+    const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(data);
+    if (!match) throw new HttpError(400, "Elige una imagen JPG, PNG o WebP v\xE1lida.");
+    if (match[2].length > Math.ceil(MAX_IMAGE_BYTES / 3) * 4)
+      throw new HttpError(413, "La imagen debe pesar como m\xE1ximo 8 MB.");
+    const input = Buffer.from(match[2], "base64");
+    if (!input.length || input.length > MAX_IMAGE_BYTES || input.toString("base64") !== match[2])
+      throw new HttpError(400, "La imagen no es v\xE1lida.");
+    let output;
+    try {
+      const pipeline = sharp(input, { limitInputPixels: 4e7, failOn: "warning" });
+      const metadata = await pipeline.metadata();
+      if (metadata.format !== match[1] || (metadata.pages ?? 1) > 1)
+        throw new Error("Formato inv\xE1lido");
+      output = await encodeMain(pipeline.rotate()).toBuffer({ resolveWithObject: true });
+    } catch {
+      throw new HttpError(
+        400,
+        "No se pudo leer la imagen. Usa un JPG, PNG o WebP est\xE1tico de hasta 40 megap\xEDxeles."
+      );
+    }
+    const id = createHash7("sha256").update(owner).update("\0").update(output.data).digest("hex");
+    if (!await this.row(id)) {
+      const quota2 = await this.db.prepare(
+        "SELECT COUNT(*) AS count, COALESCE(SUM(bytes), 0) AS bytes FROM images WHERE owner_id = ?"
+      ).get(owner);
+      if ((quota2?.count ?? 0) >= 500 || (quota2?.bytes ?? 0) + output.data.length > MAX_ACCOUNT_BYTES)
+        throw new HttpError(
+          409,
+          "Tu biblioteca est\xE1 llena. Elimina im\xE1genes que ya no uses (m\xE1ximo 500 im\xE1genes o 128 MB)."
+        );
+    }
+    const insertRow = (db2) => db2.prepare(
+      "INSERT OR IGNORE INTO images (id, owner_id, bytes, width, height, created_at) VALUES (?, ?, ?, ?, ?, ?)"
+    ).run(
+      id,
+      owner,
+      output.data.length,
+      output.info.width,
+      output.info.height,
+      (/* @__PURE__ */ new Date()).toISOString()
+    );
+    if (this.dir) {
+      mkdirSync2(this.dir, { recursive: true });
+      if (!existsSync(this.path(id))) {
+        const temporary = join2(this.dir, `${id}-${randomUUID8()}.tmp`);
+        try {
+          writeFileSync2(temporary, output.data, { flag: "wx", mode: 384 });
+          renameSync(temporary, this.path(id));
+        } finally {
+          if (existsSync(temporary)) unlinkSync2(temporary);
+        }
+      }
+      await insertRow(this.db);
+    } else
+      await this.db.transaction(async (tx) => {
+        await insertRow(tx);
+        await tx.prepare("INSERT OR IGNORE INTO image_data (id, data) VALUES (?, ?)").run(id, output.data);
+      });
+    try {
+      await this.saveThumb(id, await encodeThumb(sharp(output.data)).toBuffer());
+    } catch {
+    }
+    return {
+      id,
+      url: `/api/imagenes/${id}.webp`,
+      bytes: output.data.length,
+      width: output.info.width,
+      height: output.info.height
+    };
+  }
+  async externalize(owner, design) {
+    const copy = structuredClone(design);
+    const convert = async (url) => {
+      if (url.startsWith("data:")) return (await this.upload(owner, url)).url;
+      const id = imageId(url);
+      if (id && (await this.row(id))?.owner_id !== owner)
+        throw new HttpError(400, "Esta imagen no pertenece a tu cuenta. S\xFAbela a tu biblioteca.");
+      if (id && !await this.hasFile(id))
+        throw new HttpError(400, "Falta el archivo de una imagen. Vuelve a subirla.");
+      return url;
+    };
+    copy.logo = await convert(copy.logo);
+    copy.content.heroImage = await convert(copy.content.heroImage);
+    copy.content.storyImage = await convert(copy.content.storyImage);
+    for (const product of copy.products) product.image = await convert(product.image);
+    for (const url of designImages(copy)) {
+      const id = imageId(url);
+      if (id && ((await this.row(id))?.owner_id !== owner || !await this.hasFile(id)))
+        throw new HttpError(400, "Una imagen ya no est\xE1 disponible. Vuelve a subirla.");
+    }
+    return copy;
+  }
+  async remove(owner, id) {
+    if ((await this.row(id))?.owner_id !== owner) throw new HttpError(404, "Imagen no encontrada.");
+    if (await this.references(`/api/imagenes/${id}.webp`))
+      throw new HttpError(
+        409,
+        "Esta imagen est\xE1 en un borrador, publicaci\xF3n, versi\xF3n guardada o anuncio. Si la quitas de la biblioteca, dejar\xEDa de verse ah\xED."
+      );
+    if (this.dir && existsSync(this.path(id))) unlinkSync2(this.path(id));
+    if (this.dir && existsSync(this.path(id, true))) unlinkSync2(this.path(id, true));
+    await this.db.prepare("DELETE FROM images WHERE id = ?").run(id);
+  }
+  /** Devuelve la foto y si es pública (publicada): las públicas se pueden guardar en caché. */
+  async read(id, userId, thumb = false) {
+    const row = await this.row(id);
+    if (!row) throw new HttpError(404, "Imagen no encontrada.");
+    const isPublic = row.owner_id === userId ? ((await this.publicReferences()).get(`/api/imagenes/${id}.webp`) ?? 0) > 0 : await this.isPublic(id);
+    let allowed = isPublic || row.owner_id === userId;
+    if (!allowed && userId) {
+      const url = `/api/imagenes/${id}.webp`;
+      const [reviewer, participant] = await Promise.all([
+        // La administración revisa la foto de cada domiciliario y las de cada negocio aún sin
+        // publicar (logo, portada y catálogo del registro enviado o del borrador).
+        this.db.prepare(
+          "SELECT 1 AS ok FROM users WHERE id=? AND role='admin' AND (EXISTS(SELECT 1 FROM couriers WHERE avatar=?) OR EXISTS(SELECT 1 FROM stores WHERE review_design LIKE ? OR draft LIKE ?))"
+        ).get(userId, url, `%${url}%`, `%${url}%`),
+        this.db.prepare(
+          "SELECT 1 AS ok FROM operations WHERE json_extract(payload,'$.courierAvatar')=? AND (client_id=? OR json_extract(payload,'$.ownerId')=? OR json_extract(payload,'$.courierId')=?) LIMIT 1"
+        ).get(`/api/imagenes/${id}.webp`, userId, userId, userId)
+      ]);
+      allowed = !!reviewer || !!participant;
+    }
+    const data = allowed ? await (thumb ? this.readThumb(id) : this.readFile(id)) : void 0;
+    if (!data) throw new HttpError(404, "Imagen no encontrada.");
+    return { data, isPublic };
+  }
+};
+async function migrateImages(storage) {
+  const rows = await storage.db.prepare(
+    "SELECT id, owner_id, draft FROM stores WHERE draft LIKE '%data:image/%' OR id IN (SELECT store_id FROM store_versions WHERE design LIKE '%data:image/%')"
+  ).all();
+  let migrated = 0;
+  let skipped = 0;
+  for (const row of rows) {
+    const versions = await storage.db.prepare("SELECT id, design FROM store_versions WHERE store_id = ?").all(row.id);
+    try {
+      const draft = await storage.externalize(
+        row.owner_id,
+        JSON.parse(row.draft)
+      );
+      const converted = [];
+      for (const version of versions)
+        converted.push({
+          id: version.id,
+          design: await storage.externalize(
+            row.owner_id,
+            JSON.parse(version.design)
+          )
+        });
+      await storage.db.transaction(async (tx) => {
+        await tx.prepare("UPDATE stores SET draft = ? WHERE id = ?").run(JSON.stringify(draft), row.id);
+        for (const version of converted)
+          await tx.prepare("UPDATE store_versions SET design = ? WHERE id = ?").run(JSON.stringify(version.design), version.id);
+      });
+      migrated++;
+    } catch {
+      skipped++;
+    }
+  }
+  return { migrated, skipped };
+}
+
+// server/db.ts
+import { mkdirSync as mkdirSync3 } from "node:fs";
+import { dirname as dirname2 } from "node:path";
+
+// server/db-ssl.ts
+var supabaseRootCA = `-----BEGIN CERTIFICATE-----
+MIIDxDCCAqygAwIBAgIUbLxMod62P2ktCiAkxnKJwtE9VPYwDQYJKoZIhvcNAQEL
+BQAwazELMAkGA1UEBhMCVVMxEDAOBgNVBAgMB0RlbHdhcmUxEzARBgNVBAcMCk5l
+dyBDYXN0bGUxFTATBgNVBAoMDFN1cGFiYXNlIEluYzEeMBwGA1UEAwwVU3VwYWJh
+c2UgUm9vdCAyMDIxIENBMB4XDTIxMDQyODEwNTY1M1oXDTMxMDQyNjEwNTY1M1ow
+azELMAkGA1UEBhMCVVMxEDAOBgNVBAgMB0RlbHdhcmUxEzARBgNVBAcMCk5ldyBD
+YXN0bGUxFTATBgNVBAoMDFN1cGFiYXNlIEluYzEeMBwGA1UEAwwVU3VwYWJhc2Ug
+Um9vdCAyMDIxIENBMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqQXW
+QyHOB+qR2GJobCq/CBmQ40G0oDmCC3mzVnn8sv4XNeWtE5XcEL0uVih7Jo4Dkx1Q
+DmGHBH1zDfgs2qXiLb6xpw/CKQPypZW1JssOTMIfQppNQ87K75Ya0p25Y3ePS2t2
+GtvHxNjUV6kjOZjEn2yWEcBdpOVCUYBVFBNMB4YBHkNRDa/+S4uywAoaTWnCJLUi
+cvTlHmMw6xSQQn1UfRQHk50DMCEJ7Cy1RxrZJrkXXRP3LqQL2ijJ6F4yMfh+Gyb4
+O4XajoVj/+R4GwywKYrrS8PrSNtwxr5StlQO8zIQUSMiq26wM8mgELFlS/32Uclt
+NaQ1xBRizkzpZct9DwIDAQABo2AwXjALBgNVHQ8EBAMCAQYwHQYDVR0OBBYEFKjX
+uXY32CztkhImng4yJNUtaUYsMB8GA1UdIwQYMBaAFKjXuXY32CztkhImng4yJNUt
+aUYsMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggEBAB8spzNn+4VU
+tVxbdMaX+39Z50sc7uATmus16jmmHjhIHz+l/9GlJ5KqAMOx26mPZgfzG7oneL2b
+VW+WgYUkTT3XEPFWnTp2RJwQao8/tYPXWEJDc0WVQHrpmnWOFKU/d3MqBgBm5y+6
+jB81TU/RG2rVerPDWP+1MMcNNy0491CTL5XQZ7JfDJJ9CCmXSdtTl4uUQnSuv/Qx
+Cea13BX2ZgJc7Au30vihLhub52De4P/4gonKsNHYdbWjg7OWKwNv/zitGDVDB9Y2
+CMTyZKG3XEu5Ghl1LEnI3QmEKsqaCLv12BnVjbkSeZsMnevJPs1Ye6TjjJwdik5P
+o/bKiIz+Fq8=
+-----END CERTIFICATE-----
+`;
+function sslFor(url, env2 = process.env) {
+  let host2 = "";
+  try {
+    host2 = new URL(url).hostname;
+  } catch {
+    host2 = "";
+  }
+  if (["localhost", "127.0.0.1", "::1"].includes(host2)) return void 0;
+  if (env2.DATABASE_SSL === "no-verify") return { rejectUnauthorized: false };
+  if (env2.DATABASE_CA?.trim())
+    return { ca: env2.DATABASE_CA.replace(/\\n/g, "\n"), rejectUnauthorized: true };
+  if (/(^|\.)supabase\.(co|com)$/.test(host2))
+    return { ca: supabaseRootCA, rejectUnauthorized: true };
+  return { rejectUnauthorized: true };
+}
+
+// server/db.ts
+var migrations = [
+  `
+  CREATE TABLE users (
+    id TEXT PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    password_hash TEXT NOT NULL,
+    role TEXT NOT NULL CHECK (role IN ('cliente', 'emprendedor', 'admin')),
+    created_at TEXT NOT NULL
+  );
+  CREATE TABLE sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at TEXT NOT NULL
+  );
+  CREATE INDEX sessions_user ON sessions(user_id);
+  CREATE TABLE stores (
+    id TEXT PRIMARY KEY,
+    owner_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    draft TEXT NOT NULL,
+    published_version_id TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+  CREATE INDEX stores_owner ON stores(owner_id);
+  CREATE TABLE store_versions (
+    id TEXT PRIMARY KEY,
+    store_id TEXT NOT NULL REFERENCES stores(id) ON DELETE CASCADE,
+    design TEXT NOT NULL,
+    published_at TEXT NOT NULL
+  );
+  CREATE INDEX versions_store ON store_versions(store_id, published_at);
+  `,
+  `
+  ALTER TABLE users ADD COLUMN emailVerifiedAt TEXT;
+  CREATE TABLE account_tokens (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    purpose TEXT NOT NULL CHECK (purpose IN ('reset', 'verify')),
+    expires_at TEXT NOT NULL
+  );
+  CREATE INDEX account_tokens_user ON account_tokens(user_id, purpose);
+  `,
+  `
+  CREATE TABLE images (
+    id TEXT PRIMARY KEY,
+    owner_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    bytes INTEGER NOT NULL,
+    width INTEGER NOT NULL,
+    height INTEGER NOT NULL,
+    created_at TEXT NOT NULL
+  );
+  CREATE INDEX images_owner ON images(owner_id);
+  `,
+  `
+  CREATE TABLE store_settings (store_id TEXT PRIMARY KEY REFERENCES stores(id) ON DELETE CASCADE, payload TEXT NOT NULL);
+  CREATE TABLE inventory (store_id TEXT NOT NULL REFERENCES stores(id) ON DELETE CASCADE, product_id TEXT NOT NULL, quantity INTEGER NOT NULL CHECK(quantity >= 0), PRIMARY KEY(store_id, product_id));
+  CREATE TABLE operations (id TEXT PRIMARY KEY, store_id TEXT NOT NULL REFERENCES stores(id), client_id TEXT NOT NULL REFERENCES users(id), kind TEXT NOT NULL, status TEXT NOT NULL, slot TEXT, idempotency TEXT NOT NULL, request_hash TEXT NOT NULL, payload TEXT NOT NULL, UNIQUE(client_id, idempotency));
+  CREATE INDEX operations_store ON operations(store_id, status);
+  CREATE INDEX operations_client ON operations(client_id);
+  CREATE UNIQUE INDEX unique_booking ON operations(store_id, slot) WHERE kind = 'booking' AND status IN ('pending', 'accepted');
+  CREATE TABLE favorites (user_id TEXT NOT NULL REFERENCES users(id), store_id TEXT NOT NULL REFERENCES stores(id) ON DELETE CASCADE, PRIMARY KEY(user_id,store_id));
+  CREATE TABLE points_ledger (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), amount INTEGER NOT NULL, note TEXT NOT NULL, created_at TEXT NOT NULL);
+  CREATE TABLE promotions (id TEXT PRIMARY KEY, store_id TEXT NOT NULL REFERENCES stores(id), payload TEXT NOT NULL);
+  CREATE TABLE coupons (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), store_id TEXT NOT NULL REFERENCES stores(id), used INTEGER NOT NULL DEFAULT 0, payload TEXT NOT NULL);
+  CREATE TABLE notifications (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), title TEXT NOT NULL, link TEXT NOT NULL, is_read INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL);
+  CREATE INDEX notifications_user ON notifications(user_id,created_at);
+  CREATE TABLE learning (user_id TEXT NOT NULL REFERENCES users(id), lesson_id TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(user_id, lesson_id));
+  CREATE TABLE couriers (user_id TEXT PRIMARY KEY REFERENCES users(id), phone TEXT NOT NULL, municipality TEXT NOT NULL, approved INTEGER NOT NULL DEFAULT 0);
+  CREATE TABLE reviews (id TEXT PRIMARY KEY, operation_id TEXT NOT NULL UNIQUE REFERENCES operations(id), store_id TEXT NOT NULL REFERENCES stores(id), user_id TEXT NOT NULL REFERENCES users(id), rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5), comment TEXT NOT NULL, created_at TEXT NOT NULL);
+  CREATE TABLE store_views (store_id TEXT NOT NULL REFERENCES stores(id) ON DELETE CASCADE, product_id TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY(store_id,product_id));
+  CREATE TABLE admin_audit (id TEXT PRIMARY KEY, actor_id TEXT NOT NULL REFERENCES users(id), action TEXT NOT NULL, target TEXT NOT NULL, note TEXT NOT NULL, created_at TEXT NOT NULL);
+  `,
+  `
+  ALTER TABLE couriers ADD COLUMN avatar TEXT NOT NULL DEFAULT '';
+  ALTER TABLE reviews ADD COLUMN courier_rating INTEGER CHECK(courier_rating BETWEEN 1 AND 5);
+  `,
+  `CREATE TABLE certificates (id TEXT PRIMARY KEY, user_id TEXT NOT NULL UNIQUE REFERENCES users(id), name TEXT NOT NULL, lessons INTEGER NOT NULL, created_at TEXT NOT NULL);`,
+  `CREATE INDEX points_user ON points_ledger(user_id);
+  CREATE INDEX coupons_user ON coupons(user_id);
+  CREATE INDEX reviews_store ON reviews(store_id);
+  CREATE INDEX operations_courier ON operations(json_extract(payload,'$.courierId'),status);`,
+  `CREATE TABLE referral_codes (user_id TEXT PRIMARY KEY REFERENCES users(id), code TEXT NOT NULL UNIQUE);
+  CREATE TABLE referrals (user_id TEXT PRIMARY KEY REFERENCES users(id), inviter_id TEXT NOT NULL REFERENCES users(id), created_at TEXT NOT NULL);
+  CREATE INDEX referrals_inviter ON referrals(inviter_id);
+  CREATE TABLE events (id TEXT PRIMARY KEY, title TEXT NOT NULL, place TEXT NOT NULL, municipality TEXT NOT NULL, date TEXT NOT NULL, points INTEGER NOT NULL CHECK(points BETWEEN 1 AND 100), code_hash TEXT NOT NULL, created_by TEXT NOT NULL REFERENCES users(id), created_at TEXT NOT NULL);
+  CREATE TABLE event_attendance (event_id TEXT NOT NULL REFERENCES events(id) ON DELETE CASCADE, user_id TEXT NOT NULL REFERENCES users(id), created_at TEXT NOT NULL, PRIMARY KEY(event_id, user_id));`,
+  // Fotos dentro de la base (Vercel no conserva archivos). En disco siguen funcionando.
+  `CREATE TABLE image_data (id TEXT PRIMARY KEY REFERENCES images(id) ON DELETE CASCADE, data BLOB NOT NULL);`,
+  // Postgres no tiene «rowid»: se agrega una columna con ese nombre al final de las tablas que
+  // se ordenan por orden de inserción (los INSERT por posición siguen funcionando).
+  {
+    sqlite: "SELECT 1;",
+    postgres: [
+      "store_versions",
+      "admin_audit",
+      "operations",
+      "points_ledger",
+      "notifications",
+      "reviews"
+    ].map((t) => `ALTER TABLE ${t} ADD COLUMN rowid BIGSERIAL;`).join("\n")
+  },
+  // Logística estilo Uber: vehículo, disponibilidad y última ubicación del domiciliario.
+  `ALTER TABLE couriers ADD COLUMN vehicle TEXT NOT NULL DEFAULT '';
+  ALTER TABLE couriers ADD COLUMN available INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE couriers ADD COLUMN lat REAL;
+  ALTER TABLE couriers ADD COLUMN lng REAL;
+  ALTER TABLE couriers ADD COLUMN location_at TEXT;`,
+  // Varias citas a la misma hora (cupo del negocio): la comprobación se hace en la transacción.
+  `DROP INDEX unique_booking;
+  CREATE INDEX booking_slots ON operations(store_id, slot);`,
+  `ALTER TABLE users ADD COLUMN document_number TEXT;
+   ALTER TABLE users ADD COLUMN home_address TEXT;
+   ALTER TABLE stores ADD COLUMN registration TEXT NOT NULL DEFAULT 'pending';
+   UPDATE stores SET registration='approved' WHERE published_version_id IS NOT NULL;
+   ALTER TABLE stores ADD COLUMN review_design TEXT;
+   ALTER TABLE stores ADD COLUMN terms_version TEXT;
+   ALTER TABLE stores ADD COLUMN terms_at TEXT;
+   CREATE TABLE pqrs (id TEXT PRIMARY KEY, kind TEXT NOT NULL, user_id TEXT NOT NULL REFERENCES users(id), message TEXT NOT NULL, created_at TEXT NOT NULL);`,
+  // Documentos del registro previo (revisados por la administración) y respuesta a las PQRS.
+  `CREATE TABLE store_documents (store_id TEXT NOT NULL REFERENCES stores(id) ON DELETE CASCADE, kind TEXT NOT NULL, name TEXT NOT NULL, mime TEXT NOT NULL, data TEXT NOT NULL, uploaded_at TEXT NOT NULL, PRIMARY KEY(store_id, kind));
+   ALTER TABLE stores ADD COLUMN legal_type TEXT NOT NULL DEFAULT 'natural';
+   ALTER TABLE pqrs ADD COLUMN status TEXT NOT NULL DEFAULT 'open';
+   ALTER TABLE pqrs ADD COLUMN response TEXT;
+   ALTER TABLE pqrs ADD COLUMN responded_at TEXT;`,
+  // Compras que se cierran por WhatsApp: queda el registro para el cliente y el negocio.
+  `CREATE TABLE whatsapp_orders (id TEXT PRIMARY KEY, store_id TEXT NOT NULL REFERENCES stores(id) ON DELETE CASCADE, client_id TEXT NOT NULL REFERENCES users(id), payload TEXT NOT NULL, created_at TEXT NOT NULL);
+   CREATE INDEX whatsapp_orders_client ON whatsapp_orders(client_id, created_at);
+   CREATE INDEX whatsapp_orders_store ON whatsapp_orders(store_id, created_at);`,
+  // Estados temporales del ingreso con Google (anti-CSRF y cuenta nueva por completar).
+  `CREATE TABLE oauth_states (id TEXT PRIMARY KEY, kind TEXT NOT NULL, payload TEXT NOT NULL, expires_at TEXT NOT NULL);`,
+  // Flujo de cuenta: correo confirmado → datos personales. Las cuentas que ya existían quedan
+  // como confirmadas y completas (se crearon con el flujo anterior).
+  `ALTER TABLE users ADD COLUMN profile_completed_at TEXT;
+   UPDATE users SET profile_completed_at = created_at;
+   UPDATE users SET emailVerifiedAt = created_at WHERE emailVerifiedAt IS NULL;
+   DELETE FROM oauth_states WHERE kind = 'google-pending';`,
+  // Valoración de cada producto: una por persona y producto (la puede cambiar), solo de quien
+  // lo compró o lo contrató.
+  `CREATE TABLE product_reviews (id TEXT PRIMARY KEY, store_id TEXT NOT NULL REFERENCES stores(id) ON DELETE CASCADE, product_id TEXT NOT NULL, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5), comment TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(store_id, product_id, user_id));
+   CREATE INDEX product_reviews_product ON product_reviews(store_id, product_id);`,
+  // PQRS como conversación: cada caso tiene mensajes de la persona y de la administración.
+  // Estados: pending (espera a la administración), answered (caso abierto: respondido y la
+  // persona puede contestar) y closed (resuelto y cerrado por la administración).
+  `CREATE TABLE pqrs_messages (id TEXT PRIMARY KEY, pqrs_id TEXT NOT NULL REFERENCES pqrs(id) ON DELETE CASCADE, author_id TEXT NOT NULL REFERENCES users(id), from_admin INTEGER NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL);
+   CREATE INDEX pqrs_messages_case ON pqrs_messages(pqrs_id, created_at);
+   ALTER TABLE pqrs ADD COLUMN closed_at TEXT;
+   ALTER TABLE pqrs ADD COLUMN updated_at TEXT;
+   UPDATE pqrs SET updated_at = COALESCE(responded_at, created_at);
+   UPDATE pqrs SET status = 'pending' WHERE status = 'open';
+   INSERT INTO pqrs_messages (id, pqrs_id, author_id, from_admin, body, created_at)
+     SELECT id || '-r', id, user_id, 1, response, responded_at FROM pqrs WHERE response IS NOT NULL AND responded_at IS NOT NULL;
+   CREATE INDEX pqrs_user ON pqrs(user_id, created_at);`,
+  // Miniaturas (480 px) de las fotos guardadas en la base: tarjetas y listas cargan mucho menos.
+  `CREATE TABLE image_thumbs (id TEXT PRIMARY KEY REFERENCES images(id) ON DELETE CASCADE, data BLOB NOT NULL);`,
+  // Reseña directa del negocio (botón «Añadir reseña»): la escribe un cliente sin operación de
+  // por medio. operation_id pasa a ser opcional y cada cliente tiene una sola directa por negocio.
+  {
+    sqlite: `CREATE TABLE reviews_new (id TEXT PRIMARY KEY, operation_id TEXT UNIQUE REFERENCES operations(id), store_id TEXT NOT NULL REFERENCES stores(id), user_id TEXT NOT NULL REFERENCES users(id), rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5), comment TEXT NOT NULL, created_at TEXT NOT NULL, courier_rating INTEGER CHECK(courier_rating BETWEEN 1 AND 5));
+      INSERT INTO reviews_new (id, operation_id, store_id, user_id, rating, comment, created_at, courier_rating)
+        SELECT id, operation_id, store_id, user_id, rating, comment, created_at, courier_rating FROM reviews ORDER BY rowid;
+      DROP TABLE reviews;
+      ALTER TABLE reviews_new RENAME TO reviews;
+      CREATE INDEX reviews_store ON reviews(store_id);
+      CREATE UNIQUE INDEX reviews_direct ON reviews(store_id, user_id) WHERE operation_id IS NULL;`,
+    postgres: `ALTER TABLE reviews ALTER COLUMN operation_id DROP NOT NULL;
+      CREATE UNIQUE INDEX reviews_direct ON reviews(store_id, user_id) WHERE operation_id IS NULL;`
+  },
+  // Confirmar la cuenta por mensaje de texto (Onurix) además de por correo. emailVerifiedAt sigue
+  // siendo «cuenta confirmada»; verify_channel dice por dónde se confirma. El código de 6 dígitos
+  // se guarda solo como hash, vence a los 10 minutos y admite pocos intentos.
+  `ALTER TABLE users ADD COLUMN phone TEXT;
+   ALTER TABLE users ADD COLUMN verify_channel TEXT NOT NULL DEFAULT 'email';
+   CREATE TABLE sms_codes (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, phone TEXT NOT NULL, code_hash TEXT NOT NULL, expires_at TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, sent_at TEXT NOT NULL);`,
+  // Archivo adjunto de las PQRS (foto o PDF, máx. 5 MB), solo visible para su autor y la
+  // administración.
+  `CREATE TABLE pqrs_files (id TEXT PRIMARY KEY, pqrs_id TEXT NOT NULL REFERENCES pqrs(id) ON DELETE CASCADE, message_id TEXT, name TEXT NOT NULL, mime TEXT NOT NULL, size INTEGER NOT NULL, data TEXT NOT NULL, created_at TEXT NOT NULL);
+   CREATE INDEX pqrs_files_case ON pqrs_files(pqrs_id);`,
+  // Política de uso y condiciones generales: cuándo y qué versión aceptó cada cuenta al
+  // registrarse (o al completar su perfil, si entró con Google). Solo agrega columnas.
+  `ALTER TABLE users ADD COLUMN terms_accepted_at TEXT;
+   ALTER TABLE users ADD COLUMN terms_version TEXT;`,
+  // Cupones con código de cada negocio (panel «Promociones y reseñas»). Tabla nueva.
+  `CREATE TABLE store_coupons (id TEXT PRIMARY KEY, store_id TEXT NOT NULL REFERENCES stores(id) ON DELETE CASCADE, code TEXT NOT NULL, percent INTEGER NOT NULL, expires TEXT, max_uses INTEGER, uses INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, UNIQUE(store_id, code));
+   CREATE INDEX store_coupons_store ON store_coupons(store_id);`,
+  // Seguimiento privado. Conteos agregados por día y sección.
+  `CREATE TABLE site_traffic (day TEXT NOT NULL, page TEXT NOT NULL, views INTEGER NOT NULL CHECK(views > 0), PRIMARY KEY (day, page));
+   CREATE TABLE operations_settings (id INTEGER PRIMARY KEY CHECK(id = 1), payload TEXT NOT NULL);`,
+  // Mensajes de la administración a los dueños de negocios. Tabla nueva.
+  `CREATE TABLE broadcasts (id TEXT PRIMARY KEY, actor_id TEXT NOT NULL REFERENCES users(id), message TEXT NOT NULL, created_at TEXT NOT NULL, finished_at TEXT, notified INTEGER NOT NULL DEFAULT 0, recipients INTEGER NOT NULL DEFAULT 0, sent INTEGER NOT NULL DEFAULT 0, failed INTEGER NOT NULL DEFAULT 0, error TEXT);`,
+  // Ventana única para aceptar noticias por WhatsApp: cuándo respondió cada cuenta.
+  `ALTER TABLE users ADD COLUMN news_prompted_at TEXT;`,
+  // A quién se envió cada mensaje: dueños de negocios, clientes o todas las cuentas.
+  `ALTER TABLE broadcasts ADD COLUMN audience TEXT NOT NULL DEFAULT 'owners';`,
+  // Tarjeta del anuncio (estilo, título y foto), y qué hizo cada cuenta con él. Solo agrega columnas.
+  `ALTER TABLE broadcasts ADD COLUMN card TEXT;
+   ALTER TABLE broadcasts ADD COLUMN title TEXT;
+   ALTER TABLE broadcasts ADD COLUMN image TEXT;
+   ALTER TABLE notifications ADD COLUMN broadcast_id TEXT REFERENCES broadcasts(id);
+   ALTER TABLE notifications ADD COLUMN seen_at TEXT;
+   ALTER TABLE notifications ADD COLUMN liked INTEGER NOT NULL DEFAULT 0;
+   CREATE INDEX notifications_broadcast ON notifications(broadcast_id);`
+];
+var sqlOf = (m, dialect) => typeof m === "string" ? m : m[dialect];
+async function migrate(db2) {
+  await db2.exec("CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL)");
+  const row = await db2.prepare("SELECT version FROM schema_version").get();
+  if (!row) await db2.prepare("INSERT INTO schema_version (version) VALUES (0)").run();
+  for (let version = row?.version ?? 0; version < migrations.length; version++)
+    await db2.transaction(async (tx) => {
+      await tx.exec(sqlOf(migrations[version], tx.dialect));
+      await tx.prepare("UPDATE schema_version SET version = ?").run(version + 1);
+    });
+}
+async function openDb(target) {
+  if (target === "pglite:" || target === ":memory:" && process.env.SUCREIA_TEST_DB === "pglite")
+    return openPglite();
+  const db2 = /^postgres(ql)?:\/\//.test(target) ? await openPostgres(target) : await openSqlite(target);
+  await migrate(db2);
+  return db2;
+}
+async function openSqlite(path) {
+  const { DatabaseSync } = await import("node:sqlite");
+  if (path !== ":memory:") mkdirSync3(dirname2(path), { recursive: true });
+  const raw = new DatabaseSync(path);
+  raw.exec("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;");
+  let queue = Promise.resolve();
+  const values = (params) => params;
+  const db2 = {
+    dialect: "sqlite",
+    prepare(sql) {
+      const statement = raw.prepare(sql);
+      return {
+        get: async (...p) => statement.get(...values(p)),
+        all: async (...p) => statement.all(...values(p)),
+        run: async (...p) => ({ changes: Number(statement.run(...values(p)).changes) })
+      };
+    },
+    async exec(sql) {
+      raw.exec(sql);
+    },
+    transaction(fn) {
+      const run = queue.then(async () => {
+        raw.exec("BEGIN IMMEDIATE");
+        try {
+          const result = await fn(db2);
+          raw.exec("COMMIT");
+          return result;
+        } catch (error) {
+          raw.exec("ROLLBACK");
+          throw error;
+        }
+      });
+      queue = run.catch(() => void 0);
+      return run;
+    },
+    async close() {
+      raw.close();
+    }
+  };
+  return db2;
+}
+function toPostgres(sql) {
+  let text2 = sql.replace(/json_extract\(\s*([\w.]+)\s*,\s*'\$\.(\w+)'\s*\)/g, "($1::jsonb->>'$2')").replace(/\bBEGIN IMMEDIATE\b/g, "BEGIN");
+  const ignore = /\bINSERT OR IGNORE INTO\b/i.test(text2);
+  if (ignore) text2 = text2.replace(/\bINSERT OR IGNORE INTO\b/gi, "INSERT INTO");
+  let out = "";
+  let n = 0;
+  for (const part of text2.split(/('(?:[^']|'')*')/)) {
+    if (part.startsWith("'")) {
+      out += part;
+      continue;
+    }
+    out += part.replace(/\?/g, () => `$${++n}`).replace(/\bBLOB\b/g, "BYTEA").replace(/\bREAL\b/g, "DOUBLE PRECISION").replace(/(?<!["\w$])([a-z][a-z0-9]*[A-Z][A-Za-z0-9]*)\b/g, '"$1"');
+  }
+  if (ignore) out = out.replace(/;?\s*$/, " ON CONFLICT DO NOTHING");
+  return out;
+}
+function postgresDb(driver) {
+  const cache2 = /* @__PURE__ */ new Map();
+  const sqlFor = (sql) => {
+    let t = cache2.get(sql);
+    if (!t) cache2.set(sql, t = toPostgres(sql));
+    return t;
+  };
+  const make = (conn, inTransaction) => ({
+    dialect: "postgres",
+    prepare(sql) {
+      const text2 = sqlFor(sql);
+      return {
+        get: async (...p) => (await conn.query(text2, p)).rows[0],
+        all: async (...p) => (await conn.query(text2, p)).rows,
+        run: async (...p) => ({ changes: (await conn.query(text2, p)).rowCount })
+      };
+    },
+    exec: (sql) => conn.exec(toPostgres(sql)),
+    transaction(fn) {
+      if (inTransaction) return fn(make(conn, true));
+      return driver.withTransaction(async (c) => {
+        await c.query("SELECT pg_advisory_xact_lock(4242)");
+        return fn(make(c, true));
+      });
+    },
+    close: async () => {
+      if (!inTransaction) await driver.end();
+    }
+  });
+  return make(driver, false);
+}
+function withoutSslParams(url) {
+  return url.replace(/([?&])(sslmode|sslcert|sslkey|sslrootcert|uselibpqcompat)=[^&]*/g, "$1").replace(/&{2,}/g, "&").replace(/\?&/, "?").replace(/[?&]+$/, "");
+}
+async function openPostgres(url) {
+  const pg2 = (await Promise.resolve().then(() => (init_esm(), esm_exports))).default;
+  pg2.types.setTypeParser(20, (v) => Number.parseInt(v, 10));
+  pg2.types.setTypeParser(1700, (v) => Number.parseFloat(v));
+  const pool = new pg2.Pool({
+    // Los parámetros ssl* de la URL reemplazarían la verificación de abajo: se quitan.
+    connectionString: withoutSslParams(url),
+    max: Number(process.env.DATABASE_POOL ?? 3),
+    // Cifrada y verificada con el certificado de Supabase (ver db-ssl.ts).
+    ssl: sslFor(url),
+    // Conexiones inactivas se cierran pronto: Supabase admite pocos clientes a la vez.
+    idleTimeoutMillis: 5e3
+  });
+  const wrap = (q) => ({
+    query: async (text2, values) => {
+      const r = await q.query(text2, values);
+      return { rows: r.rows, rowCount: r.rowCount ?? 0 };
+    },
+    exec: async (sql) => {
+      await q.query(sql);
+    }
+  });
+  return postgresDb({
+    ...wrap(pool),
+    async withTransaction(fn) {
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        const result = await fn(wrap(client));
+        await client.query("COMMIT");
+        return result;
+      } catch (error) {
+        await client.query("ROLLBACK").catch(() => void 0);
+        throw error;
+      } finally {
+        client.release();
+      }
+    },
+    end: () => pool.end()
+  });
+}
+async function openPglite() {
+  const { PGlite } = await import("@electric-sql/pglite");
+  const pgl = new PGlite({
+    parsers: {
+      20: (v) => Number.parseInt(v, 10),
+      1700: (v) => Number.parseFloat(v)
+    }
+  });
+  let queue = Promise.resolve();
+  const conn = {
+    query: async (text2, values) => {
+      const r = await pgl.query(text2, values);
+      return { rows: r.rows, rowCount: r.affectedRows ?? 0 };
+    },
+    exec: async (sql) => {
+      await pgl.exec(sql);
+    }
+  };
+  const db2 = postgresDb({
+    ...conn,
+    withTransaction(fn) {
+      const run = queue.then(async () => {
+        await pgl.exec("BEGIN");
+        try {
+          const result = await fn(conn);
+          await pgl.exec("COMMIT");
+          return result;
+        } catch (error) {
+          await pgl.exec("ROLLBACK");
+          throw error;
+        }
+      });
+      queue = run.catch(() => void 0);
+      return run;
+    },
+    end: () => pgl.close()
+  });
+  await migrate(db2);
+  return db2;
+}
+
+// server/app.ts
+var import_express10 = __toESM(require_express2(), 1);
+import { existsSync as existsSync2 } from "node:fs";
+import { join as join3, resolve as resolve2 } from "node:path";
+
+// server/routes/images.ts
+var import_express3 = __toESM(require_express2(), 1);
+function imageRoutes(storage) {
+  const router = (0, import_express3.Router)();
+  router.get("/", async (_req, res) => {
+    const user = requireUser(res);
+    res.json({ images: await storage.list(user.id) });
+  });
+  router.post("/", async (req, res) => {
+    const user = requireUser(res);
+    if (typeof req.body?.data !== "string") throw new HttpError(400, "Selecciona una imagen.");
+    res.status(201).json({ image: await storage.upload(user.id, req.body.data) });
+  });
+  router.get("/:file", async (req, res) => {
+    const match = /^([a-f0-9]{64})(-480)?\.webp$/.exec(req.params.file);
+    if (!match) throw new HttpError(404, "Imagen no encontrada.");
+    const { data, isPublic } = await storage.read(match[1], currentUser(res)?.id, !!match[2]);
+    res.setHeader("Cache-Control", isPublic ? "public, max-age=86400" : "private, no-store");
+    res.type("image/webp").send(data);
+  });
+  router.delete("/:id", async (req, res) => {
+    await storage.remove(requireUser(res).id, req.params.id);
+    res.status(204).end();
+  });
+  return router;
+}
+
+// src/domain/access.ts
+function requiresSession(path) {
+  const clean = path.replace(/\/+$/, "") || "/";
+  return [
+    "/inicio",
+    "/notificaciones",
+    "/asistente",
+    "/panel",
+    "/registro-negocio",
+    "/perfil",
+    "/carrito",
+    "/pedidos",
+    "/solicitudes",
+    "/favoritos",
+    "/puntos",
+    "/logistica",
+    "/escuela",
+    "/recomendaciones",
+    "/domiciliario",
+    "/admin",
+    "/equipo"
+  ].some((base) => clean === base || clean.startsWith(base + "/"));
+}
+
+// src/domain/roles.ts
+var recursos = {
+  href: "/recursos-de-apoyo",
+  label: "Recursos de apoyo",
+  icon: "book"
+};
+var recursosCorto = { ...recursos, label: "Recursos" };
+var principal = {
+  id: "principal",
+  title: "",
+  items: [
+    { href: "/", label: "Buscar negocios", icon: "search", also: ["/buscar"] },
+    { href: "/mapa", label: "Mapa de emprendimientos", icon: "map" },
+    { href: "/pedidos", label: "Mis compras", icon: "cart" },
+    { href: "/solicitudes", label: "Mis reservas", icon: "calendar" },
+    { href: "/favoritos", label: "Favoritos", icon: "heart" }
+  ]
+};
+var principalCliente = {
+  ...principal,
+  items: [
+    ...principal.items,
+    { href: "/emprender", label: "\xBFQuieres montar tu propio emprendimiento?", icon: "rocket" }
+  ]
+};
+var registrar = {
+  href: "/panel/configurar",
+  label: "Registrar emprendimiento",
+  icon: "wand"
+};
+var registrarPrimero = { ...registrar, label: "Registra tu emprendimiento" };
+var canBuyRole = (role) => role === "cliente" || role === "emprendedor";
+function roleHome(_role) {
+  return "/";
+}
+function requiredRole(path) {
+  const clean = path.replace(/\/+$/, "") || "/";
+  if (/^\/(admin|equipo)(\/|$)/.test(clean)) return "admin";
+  if (/^\/(panel|registro-negocio)(\/|$)/.test(clean)) return "emprendedor";
+  if (/^\/(pedidos|solicitudes|favoritos|carrito)(\/|$)/.test(clean)) return "cliente";
+  return null;
+}
+
+// server/routes/platform.ts
+var import_express5 = __toESM(require_express2(), 1);
+import { randomUUID as randomUUID10 } from "node:crypto";
+
 // server/routes/pqrs.ts
+var import_express4 = __toESM(require_express2(), 1);
+import { randomUUID as randomUUID9 } from "node:crypto";
 var ADMIN_NAME = "Administraci\xF3n de SucreIA";
 var signatures = {
   "application/pdf": (b) => b.subarray(0, 5).toString("latin1") === "%PDF-",
@@ -32761,7 +33147,7 @@ function readFile(raw) {
   return { name, mime: match[1], base64: match[2], size: bytes.length };
 }
 function pqrsRoutes(db2) {
-  const r = (0, import_express3.Router)();
+  const r = (0, import_express4.Router)();
   const now3 = () => (/* @__PURE__ */ new Date()).toISOString();
   async function casesWhere(where, ...args) {
     const rows = await db2.prepare(
@@ -32778,21 +33164,21 @@ function pqrsRoutes(db2) {
     ).all(...ids);
     const filesByCase = /* @__PURE__ */ new Map();
     for (const f of fileRows) {
-      const list = filesByCase.get(String(f.pqrs_id)) ?? [];
-      list.push({
+      const list2 = filesByCase.get(String(f.pqrs_id)) ?? [];
+      list2.push({
         id: String(f.id),
         name: String(f.name),
         mime: String(f.mime),
         size: Number(f.size),
         messageId: f.message_id ? String(f.message_id) : null
       });
-      filesByCase.set(String(f.pqrs_id), list);
+      filesByCase.set(String(f.pqrs_id), list2);
     }
     const byCase = /* @__PURE__ */ new Map();
     for (const m of messages) {
-      const list = byCase.get(String(m.pqrs_id)) ?? [];
+      const list2 = byCase.get(String(m.pqrs_id)) ?? [];
       const fromAdmin = Number(m.from_admin) === 1;
-      list.push({
+      list2.push({
         id: String(m.id),
         fromAdmin,
         // Quien responde por la administración no se identifica con su nombre.
@@ -32800,7 +33186,7 @@ function pqrsRoutes(db2) {
         body: String(m.body),
         createdAt: String(m.created_at)
       });
-      byCase.set(String(m.pqrs_id), list);
+      byCase.set(String(m.pqrs_id), list2);
     }
     return rows.map((row) => ({
       id: String(row.id),
@@ -32949,6 +33335,119 @@ function pqrsRoutes(db2) {
     res.status(204).end();
   });
   return r;
+}
+
+// src/domain/geo.ts
+var centers = {
+  Buenavista: [9.3211, -74.9722],
+  Caimito: [8.7892, -75.1164],
+  Chal\u00E1n: [9.5458, -75.3117],
+  Colos\u00F3: [9.4939, -75.3533],
+  Corozal: [9.3183, -75.2933],
+  Cove\u00F1as: [9.4044, -75.6797],
+  "El Roble": [9.1017, -75.195],
+  Galeras: [9.1611, -75.0481],
+  Guaranda: [8.4675, -74.5369],
+  "La Uni\xF3n": [8.8547, -75.2783],
+  "Los Palmitos": [9.3794, -75.2681],
+  Majagual: [8.5414, -74.6283],
+  Morroa: [9.3333, -75.3053],
+  Ovejas: [9.5264, -75.2272],
+  Palmito: [9.3331, -75.5408],
+  Sampu\u00E9s: [9.1836, -75.3817],
+  "San Benito Abad": [8.9294, -75.0272],
+  "San Juan de Betulia": [9.2731, -75.2408],
+  "San Marcos": [8.6608, -75.1347],
+  "San Onofre": [9.7372, -75.5267],
+  "San Pedro": [9.3953, -75.0647],
+  "Santiago de Tol\xFA": [9.5244, -75.5814],
+  Sincelejo: [9.3047, -75.3978],
+  Sinc\u00E9: [9.2436, -75.1467],
+  Sucre: [8.8114, -74.7211],
+  "Tol\xFA Viejo": [9.4517, -75.44]
+};
+function nearestMunicipality(lat, lng) {
+  const [name, km2] = Object.entries(centers).map(([m, c]) => [m, distanceKm([lat, lng], c)]).reduce((a, b) => b[1] < a[1] ? b : a);
+  return km2 <= 30 ? name : null;
+}
+function distanceKm(a, b) {
+  const rad = (d) => d * Math.PI / 180;
+  const dLat = rad(b[0] - a[0]), dLng = rad(b[1] - a[1]);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
+// server/geocode.ts
+var SUCRE_BOX = "-76.0,10.0,-74.4,8.1";
+var HOST = "https://nominatim.openstreetmap.org";
+var cache = /* @__PURE__ */ new Map();
+var last = 0;
+async function waitTurn() {
+  const wait = last + 1100 - Date.now();
+  if (wait > 8e3) throw new Error("mapa ocupado");
+  last = Math.max(Date.now(), last + 1100);
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+}
+async function ask(path, params) {
+  await waitTurn();
+  const query = new URLSearchParams({ ...params, format: "jsonv2", "accept-language": "es" });
+  const res = await fetch(`${HOST}/${path}?${query}`, {
+    headers: { "User-Agent": "SucreIA/1.0 (+https://sucreia.site)" },
+    signal: AbortSignal.timeout(8e3)
+  });
+  return res.ok ? res.json() : null;
+}
+async function search(query) {
+  const rows = await ask("search", {
+    q: query,
+    limit: "1",
+    countrycodes: "co",
+    viewbox: SUCRE_BOX,
+    bounded: "1"
+  }) ?? [];
+  const lat = Number(rows[0]?.lat);
+  const lng = Number(rows[0]?.lon);
+  return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+}
+async function geocodeAddress(address, municipality) {
+  const key = `${address.toLowerCase()}|${municipality.toLowerCase()}`;
+  if (cache.has(key)) return cache.get(key);
+  const place = `${municipality}, Sucre, Colombia`;
+  let found = await search(`${address}, ${place}`);
+  const street = address.split("#")[0].trim();
+  if (!found && street && street !== address) found = await search(`${street}, ${place}`);
+  if (cache.size > 2e3) cache.clear();
+  cache.set(key, found);
+  return found;
+}
+var plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+var aliases2 = {
+  tolu: "Santiago de Tol\xFA",
+  toluviejo: "Tol\xFA Viejo",
+  "san antonio de palmito": "Palmito",
+  betulia: "San Juan de Betulia",
+  "san luis de since": "Sinc\xE9",
+  "san jose de ovejas": "Ovejas"
+};
+function municipalityNamed(name) {
+  if (!name) return null;
+  const key = plain(name);
+  return aliases2[key] ?? Object.keys(centers).find((m) => plain(m) === key) ?? null;
+}
+async function placeAt(lat, lng) {
+  const nearest = nearestMunicipality(lat, lng);
+  if (!nearest) return null;
+  let a = {};
+  try {
+    const found = await ask("reverse", { lat: String(lat), lon: String(lng), zoom: "18" });
+    a = found?.address ?? {};
+  } catch {
+  }
+  if (a.state && plain(a.state) !== "sucre") return null;
+  const municipality = [a.county, a.municipality, a.city, a.town, a.village].map(municipalityNamed).find(Boolean) ?? nearest;
+  const street = [a.road, a.house_number && `# ${a.house_number}`].filter(Boolean).join(" ");
+  const area = a.neighbourhood ?? a.suburb ?? a.quarter ?? a.hamlet;
+  return { municipality, address: [street, area].filter(Boolean).join(", ").slice(0, 160) };
 }
 
 // src/domain/designs.ts
@@ -33452,21 +33951,12 @@ function toBusiness(p) {
   };
 }
 function registrationErrors(d) {
-  const real = (src) => !!src && !src.startsWith("/art/");
   const errors = [];
   if (!d.name.trim()) errors.push("Falta el nombre del negocio.");
-  if (!d.address.trim()) errors.push("Falta la direcci\xF3n del negocio.");
-  if (!/^\+?[1-9]\d{9,14}$/.test(d.whatsapp))
-    errors.push("Falta un WhatsApp v\xE1lido con c\xF3digo de pa\xEDs.");
-  if (!real(d.logo)) errors.push("Falta el logo.");
-  if (!real(d.content.heroImage)) errors.push("Falta la foto de portada.");
-  if (d.products.length < 1) errors.push("Agrega al menos un producto o servicio.");
-  if (d.products.some((p) => !p.description.trim()))
-    errors.push("Cada producto o servicio necesita una descripci\xF3n.");
-  if (d.products.some((p) => !real(p.image)))
-    errors.push("Cada producto o servicio necesita su foto.");
-  if (d.mode === "products" && d.products.some((p) => !(p.price > 0)))
-    errors.push("Cada producto necesita su precio.");
+  if (!d.products.some((p) => p.name.trim()))
+    errors.push("Agrega al menos un producto o servicio con su nombre.");
+  if (d.whatsapp && !/^\+?[1-9]\d{9,14}$/.test(d.whatsapp))
+    errors.push("Revisa el WhatsApp: debe incluir el c\xF3digo de pa\xEDs.");
   return errors;
 }
 function businessHref(id) {
@@ -33556,7 +34046,7 @@ var documentKinds = [
   }
 ];
 function requiredDocuments(_type) {
-  return ["identidad"];
+  return [];
 }
 var documentMimes = ["application/pdf", "image/png", "image/jpeg", "image/webp"];
 var documentMaxBytes = 4 * 1024 * 1024;
@@ -33565,44 +34055,6 @@ var formatsFor = (kind) => kind === "identidad" ? "PDF" : "PDF, JPG, PNG o WEBP"
 function missingDocuments(type, docs) {
   const have = new Set(docs.map((d) => d.kind));
   return requiredDocuments(type).filter((k) => !have.has(k));
-}
-
-// src/domain/rules.ts
-var currency = (value) => new Intl.NumberFormat("es-CO", {
-  style: "currency",
-  currency: "COP",
-  maximumFractionDigits: 0
-}).format(value);
-
-// src/domain/whatsapp-order.ts
-function whatsappDigits(phone) {
-  if (!phone || !/^\+?[1-9]\d{9,14}$/.test(phone)) return null;
-  return /^3\d{9}$/.test(phone) ? "57" + phone : phone.replace("+", "");
-}
-var orderCode = (id) => id.slice(0, 6).toUpperCase();
-function orderMessage(order2) {
-  const lines = order2.lines.map(
-    (l) => `\u2022 ${l.quantity} \xD7 ${l.name} \u2014 ${currency(l.price * l.quantity)}`
-  );
-  return [
-    `Hola, ${order2.storeName} \u{1F44B}`,
-    "Quiero hacer este pedido que arm\xE9 en SucreIA:",
-    "",
-    ...lines,
-    "",
-    ...order2.discount ? [
-      `Subtotal: ${currency(order2.subtotal ?? order2.total + order2.discount)}`,
-      `${order2.discountLabel || "Descuento"}: \u2212${currency(order2.discount)}`
-    ] : [],
-    `*Total: ${currency(order2.total)}*`,
-    ...order2.note.trim() ? ["", `Nota: ${order2.note.trim()}`] : [],
-    "",
-    `Pedido ${orderCode(order2.id)}. \xBFMe confirmas disponibilidad, forma de pago y entrega?`
-  ].join("\n");
-}
-function orderLink(phone, message) {
-  const digits = whatsappDigits(phone);
-  return digits ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}` : null;
 }
 
 // server/routes/platform.ts
@@ -33615,8 +34067,8 @@ function requireClient(res) {
     );
   return user;
 }
-function platformRoutes(db2, images, assistant2) {
-  const r = (0, import_express4.Router)();
+function platformRoutes(db2, images, assistant2, orderAlerts) {
+  const r = (0, import_express5.Router)();
   r.use((req, _res, next) => {
     if (["POST", "PUT"].includes(req.method)) {
       if (req.body !== void 0 && (!req.body || typeof req.body !== "object" || Array.isArray(req.body)))
@@ -33626,6 +34078,30 @@ function platformRoutes(db2, images, assistant2) {
     next();
   });
   r.get("/estado", async (_req, res) => res.json(await state(db2, requireUser(res))));
+  r.get("/ubicar", async (req, res) => {
+    requireUser(res);
+    const address = typeof req.query.direccion === "string" ? req.query.direccion.trim() : "";
+    const municipality = typeof req.query.municipio === "string" ? req.query.municipio.trim() : "";
+    if (!address || address.length > 180 || !municipality || municipality.length > 60)
+      throw new HttpError(400, "Escribe la direcci\xF3n y el municipio.");
+    let found = null;
+    try {
+      found = await geocodeAddress(address, municipality);
+    } catch {
+      found = null;
+    }
+    if (!found) throw new HttpError(404, "No encontramos esa direcci\xF3n en el mapa.");
+    res.json(found);
+  });
+  r.get("/ubicar/cerca", async (req, res) => {
+    requireUser(res);
+    const lat = Number(req.query.lat || NaN), lng = Number(req.query.lng || NaN);
+    if (!(Math.abs(lat) <= 90) || !(Math.abs(lng) <= 180))
+      throw new HttpError(400, "Revisa la ubicaci\xF3n.");
+    const place = await placeAt(lat, lng);
+    if (!place) throw new HttpError(404, "Tu ubicaci\xF3n actual est\xE1 fuera de Sucre.");
+    res.json(place);
+  });
   r.get("/negocios/:id", async (req, res) => {
     const store = await getStore(db2, req.params.id);
     if (!store || !store.published && store.ownerId !== currentUser(res)?.id)
@@ -33713,6 +34189,14 @@ function platformRoutes(db2, images, assistant2) {
   });
   r.post("/notificaciones/leidas", async (_req, res) => {
     await db2.prepare("UPDATE notifications SET is_read=1 WHERE user_id=?").run(requireUser(res).id);
+    res.status(204).end();
+  });
+  r.post("/anuncios/:id", async (req, res) => {
+    const user = requireUser(res);
+    if (typeof req.body.liked !== "boolean")
+      throw new HttpError(400, "Indica si te gust\xF3 el anuncio.");
+    if (!await answerAnnouncement(db2, user.id, req.params.id, req.body.liked))
+      throw new HttpError(404, "Anuncio no encontrado.");
     res.status(204).end();
   });
   r.post("/lecciones/:id", async (req, res) => {
@@ -33960,6 +34444,81 @@ Ejercicio: ${lesson.exercise}`, mode = "guia-local";
     });
     res.json(await commerceStore(db2, store.id));
   });
+  const alertPhones = (store) => ({
+    pedidos: whatsappDigits(store.published?.design.whatsapp),
+    noticias: whatsappDigits((store.published?.design ?? store.draft).whatsapp)
+  });
+  const newsAnswered = (userId) => db2.prepare("UPDATE users SET news_prompted_at=? WHERE id=? AND news_prompted_at IS NULL").run((/* @__PURE__ */ new Date()).toISOString(), userId);
+  const alertStatus = async (store) => {
+    const phones = alertPhones(store);
+    const cfg = await settings(db2, store.id);
+    const phone = phones.pedidos ?? phones.noticias;
+    return {
+      available: !!orderAlerts,
+      phone: phone ? `+${phone}` : null,
+      active: !!phones.pedidos && cfg.orderAlerts?.phone === phones.pedidos,
+      news: !!phones.noticias && cfg.newsAlerts?.phone === phones.noticias
+    };
+  };
+  r.get("/negocios/:id/avisos-whatsapp", async (req, res) => {
+    res.json(await alertStatus(await owned(db2, requireUser(res), req.params.id)));
+  });
+  r.put("/negocios/:id/avisos-whatsapp", async (req, res) => {
+    const store = await owned(db2, requireUser(res), req.params.id);
+    const { active, tipo = "pedidos" } = req.body;
+    if (typeof active !== "boolean" || tipo !== "pedidos" && tipo !== "noticias")
+      throw new HttpError(400, "Indica qu\xE9 avisos quieres recibir.");
+    const phone = alertPhones(store)[tipo];
+    if (active && !orderAlerts)
+      throw new HttpError(409, "Los avisos por WhatsApp a\xFAn no est\xE1n disponibles.");
+    if (active && !phone)
+      throw new HttpError(409, "Agrega un WhatsApp a tu negocio para recibir los avisos.");
+    await setSettings(db2, store.id, {
+      ...await settings(db2, store.id),
+      [tipo === "pedidos" ? "orderAlerts" : "newsAlerts"]: active && phone ? { phone, acceptedAt: (/* @__PURE__ */ new Date()).toISOString() } : null
+    });
+    if (tipo === "noticias") await newsAnswered(store.ownerId);
+    res.json(await alertStatus(store));
+  });
+  const newsStores = async (ownerId) => {
+    const rows = await db2.prepare("SELECT id FROM stores WHERE owner_id=?").all(ownerId);
+    const stores = await Promise.all(rows.map((row) => getStore(db2, String(row.id))));
+    return stores.flatMap((store) => {
+      const phone = store && alertPhones(store).noticias;
+      return phone ? [{ id: store.id, phone }] : [];
+    });
+  };
+  r.get("/noticias", async (_req, res) => {
+    const user = requireUser(res);
+    const phones = [];
+    if (orderAlerts && user.role === "emprendedor") {
+      const row = await db2.prepare("SELECT news_prompted_at AS at FROM users WHERE id=?").get(user.id);
+      if (!row?.at) {
+        const stores = await newsStores(user.id);
+        const accepted = await Promise.all(
+          stores.map(async (s) => (await settings(db2, s.id)).newsAlerts?.phone === s.phone)
+        );
+        if (!accepted.some(Boolean)) phones.push(...new Set(stores.map((s) => `+${s.phone}`)));
+      }
+    }
+    res.json({ ask: phones.length > 0, phones });
+  });
+  r.post("/noticias", async (req, res) => {
+    const user = requireUser(res);
+    if (typeof req.body.accept !== "boolean") throw new HttpError(400, "Responde s\xED o no.");
+    if (req.body.accept) {
+      if (!orderAlerts)
+        throw new HttpError(409, "Los avisos por WhatsApp a\xFAn no est\xE1n disponibles.");
+      const acceptedAt = (/* @__PURE__ */ new Date()).toISOString();
+      for (const { id, phone } of await newsStores(user.id))
+        await setSettings(db2, id, {
+          ...await settings(db2, id),
+          newsAlerts: { phone, acceptedAt }
+        });
+    }
+    await newsAnswered(user.id);
+    res.status(204).end();
+  });
   r.put("/negocios/:id/inventario", async (req, res) => {
     const store = await owned(db2, requireUser(res), req.params.id);
     const productId = string(req.body?.productId, 100, "el producto");
@@ -34175,6 +34734,9 @@ Ejercicio: ${lesson.exercise}`, mode = "guia-local";
       "/panel"
     );
     res.status(201).json({ order: order2, url, message });
+    void sendOrderAlert(db2, orderAlerts, order2, user.id, design.whatsapp).catch(
+      (error) => console.warn(`No se envi\xF3 el aviso del pedido: ${error.message}`)
+    );
   });
   r.get("/compras-whatsapp", async (_req, res) => {
     const user = requireUser(res);
@@ -34255,6 +34817,73 @@ Ejercicio: ${lesson.exercise}`, mode = "guia-local";
     );
     res.send(Buffer.from(String(doc.data), "base64"));
   });
+  r.get("/admin/mensajes", async (_req, res) => {
+    const admin = requireUser(res, "admin");
+    const panel = {
+      available: !!orderAlerts,
+      people: await audienceCounts(db2, admin.id),
+      subscribers: (await broadcastPhones(db2, admin.id)).length,
+      dailyLimit: META_DAILY_LIMIT,
+      history: await listBroadcasts(db2)
+    };
+    res.json(panel);
+  });
+  r.post("/admin/mensajes", async (req, res) => {
+    const admin = requireUser(res, "admin");
+    const id = string(req.body.id, 60, "el identificador");
+    const message = string(req.body.message, BROADCAST_LENGTH[1], "el mensaje");
+    if (message.length < BROADCAST_LENGTH[0])
+      throw new HttpError(400, `Escribe al menos ${BROADCAST_LENGTH[0]} caracteres.`);
+    const { channel } = req.body;
+    if (channel !== "app" && channel !== "whatsapp")
+      throw new HttpError(400, "Elige si lo env\xEDas en la plataforma o por WhatsApp.");
+    let audience = "owners";
+    let phones = [];
+    let announcement = null;
+    if (channel === "whatsapp") {
+      if (!orderAlerts)
+        throw new HttpError(409, "WhatsApp a\xFAn no est\xE1 configurado en el servidor.");
+      phones = (await broadcastPhones(db2, admin.id)).slice(0, META_DAILY_LIMIT);
+      if (!phones.length)
+        throw new HttpError(409, "Ning\xFAn due\xF1o ha aceptado noticias por WhatsApp todav\xEDa.");
+    } else {
+      if (!Object.hasOwn(audienceNames, String(req.body.audience)))
+        throw new HttpError(400, "Elige a qui\xE9n le llega el mensaje.");
+      audience = req.body.audience;
+      if (!(await audienceCounts(db2, admin.id))[audience])
+        throw new HttpError(409, "Todav\xEDa no hay cuentas en ese grupo.");
+      if (!Object.hasOwn(announcementStyles, String(req.body.card)))
+        throw new HttpError(400, "Elige la tarjeta del anuncio.");
+      const card = req.body.card;
+      const title = string(req.body.title, ANNOUNCEMENT_TITLE_LENGTH[1], "el t\xEDtulo");
+      if (title.length < ANNOUNCEMENT_TITLE_LENGTH[0])
+        throw new HttpError(
+          400,
+          `Escribe un t\xEDtulo de al menos ${ANNOUNCEMENT_TITLE_LENGTH[0]} caracteres.`
+        );
+      const image = card === "photo" ? String(req.body.image ?? "") : "";
+      if (card === "photo" && !await images.owns(admin.id, image))
+        throw new HttpError(400, "Agrega la foto del anuncio.");
+      announcement = { card, title, image };
+    }
+    const created = await createBroadcast(db2, {
+      id,
+      actorId: admin.id,
+      message,
+      audience,
+      recipients: phones.length,
+      announcement
+    });
+    if (!created) throw new HttpError(409, "Este mensaje ya se envi\xF3.");
+    await db2.prepare(
+      "INSERT INTO admin_audit (id,actor_id,action,target,note,created_at) VALUES (?,?,?,?,?,?)"
+    ).run(randomUUID10(), admin.id, `mensaje:${channel}`, id, message, (/* @__PURE__ */ new Date()).toISOString());
+    res.status(202).json({ history: await listBroadcasts(db2) });
+    if (orderAlerts && phones.length)
+      void deliverBroadcast(db2, orderAlerts, id, message, phones).catch(
+        (error) => console.warn(`No se complet\xF3 el mensaje masivo: ${error.message}`)
+      );
+  });
   r.get("/admin", async (_req, res) => {
     requireUser(res, "admin");
     const ids = (await db2.prepare("SELECT id FROM stores").all()).map((row) => row.id);
@@ -34265,6 +34894,7 @@ Ejercicio: ${lesson.exercise}`, mode = "guia-local";
           id: s.id,
           name: s.published?.design.name || s.draft.name,
           registration: s.registration,
+          createdAt: s.createdAt,
           // Lo que se revisa: el diseño enviado a revisión (o el borrador si no hay envío).
           details: await (async () => {
             const row = await db2.prepare("SELECT review_design FROM stores WHERE id=?").get(s.id);
@@ -34345,6 +34975,20 @@ Ejercicio: ${lesson.exercise}`, mode = "guia-local";
           cfg.suspended ? "Tu publicaci\xF3n fue retirada. Revisa el motivo." : "Ya puedes volver a publicar tu negocio.",
           "/panel/configuracion"
         );
+      } else if (req.params.type === "eliminar") {
+        const store = await getStore(db3, req.params.id);
+        if (!store) throw new HttpError(404, "Negocio no encontrado.");
+        await deleteStore(
+          db3,
+          store.id,
+          "Para que no aparezca en SucreIA, entra a \xABRevisar\xBB y retira su publicaci\xF3n."
+        );
+        await notify(
+          db3,
+          store.ownerId,
+          `La administraci\xF3n elimin\xF3 tu negocio \xAB${store.draft.name || "Sin nombre"}\xBB. ${note}`,
+          "/panel/negocios"
+        );
       } else if (req.params.type === "negocios") {
         const store = await getStore(db3, req.params.id);
         if (!store) throw new HttpError(404, "Negocio no encontrado.");
@@ -34386,7 +35030,7 @@ Ejercicio: ${lesson.exercise}`, mode = "guia-local";
 }
 
 // server/routes/auth.ts
-var import_express5 = __toESM(require_express2(), 1);
+var import_express6 = __toESM(require_express2(), 1);
 
 // src/domain/password.ts
 var PASSWORD_MIN = 8;
@@ -34471,7 +35115,7 @@ function attemptLimiter(max = 10) {
   };
 }
 function authRoutes(db2, secureCookies, mailbox, registrationLimit = 60, linkLimit = 10, sms, loginIpLimit = 50) {
-  const router = (0, import_express5.Router)();
+  const router = (0, import_express6.Router)();
   const limit = attemptLimiter();
   const limitAccount = attemptLimiter(20);
   const limitLoginIp = attemptLimiter(loginIpLimit);
@@ -34486,8 +35130,8 @@ function authRoutes(db2, secureCookies, mailbox, registrationLimit = 60, linkLim
         503,
         "La confirmaci\xF3n por mensaje de texto todav\xEDa no est\xE1 activa. Elige confirmar por correo."
       );
-    const last = await db2.prepare("SELECT sent_at FROM sms_codes WHERE user_id=?").get(user.id);
-    if (last && Date.now() - Date.parse(last.sent_at) < 6e4)
+    const last2 = await db2.prepare("SELECT sent_at FROM sms_codes WHERE user_id=?").get(user.id);
+    if (last2 && Date.now() - Date.parse(last2.sent_at) < 6e4)
       throw new HttpError(429, "Espera un minuto antes de pedir otro c\xF3digo.");
     limitSms(`sms|${user.id}`);
     const code = newCode();
@@ -34652,6 +35296,7 @@ function authRoutes(db2, secureCookies, mailbox, registrationLimit = 60, linkLim
       passwordHash: await hashPassword(password),
       termsVersion: USER_TERMS_VERSION
     });
+    await sendWelcome(db2, user);
     await registerReferral(db2, user.id, req.body?.referido);
     let verificationSent = false;
     if (phone) {
@@ -34765,7 +35410,7 @@ function authRoutes(db2, secureCookies, mailbox, registrationLimit = 60, linkLim
 }
 
 // server/routes/tiendas.ts
-var import_express6 = __toESM(require_express2(), 1);
+var import_express7 = __toESM(require_express2(), 1);
 var MAX_STORES = 30;
 var TERMS_VERSION = "2026-11-23";
 function readDesign(body) {
@@ -34774,7 +35419,7 @@ function readDesign(body) {
   return design;
 }
 function publicStoreRoutes(db2) {
-  const router = (0, import_express6.Router)();
+  const router = (0, import_express7.Router)();
   router.get("/", async (_req, res) => {
     const published = await listPublishedStores(db2);
     const summaries = await storeSummaries(
@@ -34793,7 +35438,7 @@ function publicStoreRoutes(db2) {
   return router;
 }
 function ownerStoreRoutes(db2, images) {
-  const router = (0, import_express6.Router)();
+  const router = (0, import_express7.Router)();
   const owned2 = async (res, id) => {
     const user = requireUser(res, "emprendedor", "admin");
     const store = await getStore(db2, id);
@@ -34877,22 +35522,21 @@ function ownerStoreRoutes(db2, images) {
   });
   router.delete("/:id", async (req, res) => {
     const store = await owned2(res, req.params.id);
-    if (await db2.prepare("SELECT id FROM operations WHERE store_id=? LIMIT 1").get(store.id) || await db2.prepare("SELECT id FROM promotions WHERE store_id=? LIMIT 1").get(store.id))
-      throw new HttpError(
-        409,
-        "Este negocio tiene operaciones o bonos. Retira su publicaci\xF3n para conservar el historial."
-      );
-    await deleteStore(db2, store.id);
+    await deleteStore(
+      db2,
+      store.id,
+      "Para que no aparezca en SucreIA, entra a \xABDatos del negocio\xBB y toca \xABRetirar publicaci\xF3n\xBB."
+    );
     res.status(204).end();
   });
   return router;
 }
 
 // server/routes/asistente.ts
-var import_express7 = __toESM(require_express2(), 1);
+var import_express8 = __toESM(require_express2(), 1);
 
 // src/domain/brain/text.ts
-function plain(text2) {
+function plain2(text2) {
   return text2.toLowerCase().replace(/ñ/g, "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\u0001/g, "\xF1");
 }
 var stopwords = new Set(
@@ -34909,7 +35553,7 @@ function stem(word) {
   return w;
 }
 function words(text2) {
-  return plain(text2).split(/[^a-z0-9ñ]+/).filter((w) => w.length > 1 && !stopwords.has(w) && !/^\d+$/.test(w)).map(stem);
+  return plain2(text2).split(/[^a-z0-9ñ]+/).filter((w) => w.length > 1 && !stopwords.has(w) && !/^\d+$/.test(w)).map(stem);
 }
 var groups = [
   ["torta", "pastel", "ponque", "queque", "bizcocho", "reposteria", "pasteleria", "cake"],
@@ -34994,7 +35638,7 @@ var groups = [
 ];
 var synonymMap = /* @__PURE__ */ new Map();
 for (const group of groups) {
-  const roots = group.map((g) => plain(g).split(/\s+/).map(stem).join(" "));
+  const roots = group.map((g) => plain2(g).split(/\s+/).map(stem).join(" "));
   for (const r of roots) {
     const set = synonymMap.get(r) ?? /* @__PURE__ */ new Set();
     for (const other of roots) if (other !== r) set.add(other);
@@ -35011,7 +35655,7 @@ function trigrams(word) {
   return set;
 }
 function phonetic(word) {
-  return plain(word).replace(/ch/g, "1").replace(/h/g, "").replace(/qu/g, "k").replace(/c([eiy])/g, "s$1").replace(/c/g, "k").replace(/z/g, "s").replace(/g([ei])/g, "j$1").replace(/ll/g, "y").replace(/v/g, "b").replace(/w/g, "u").replace(/(.)\1+/g, "$1");
+  return plain2(word).replace(/ch/g, "1").replace(/h/g, "").replace(/qu/g, "k").replace(/c([eiy])/g, "s$1").replace(/c/g, "k").replace(/z/g, "s").replace(/g([ei])/g, "j$1").replace(/ll/g, "y").replace(/v/g, "b").replace(/w/g, "u").replace(/(.)\1+/g, "$1");
 }
 function editDistance(a, b) {
   if (a === b) return 0;
@@ -35066,10 +35710,10 @@ var numberWords = {
   cien: 100
 };
 function readAmount(raw, scale) {
-  const t = plain(raw).trim();
+  const t = plain2(raw).trim();
   const n = numberWords[t] ?? Number(t.replace(/[.,](?=\d{3}\b)/g, "").replace(",", "."));
   if (!Number.isFinite(n)) return NaN;
-  const s = plain(scale ?? "");
+  const s = plain2(scale ?? "");
   if (/^(mil|k|lucas?|barras?)$/.test(s)) return n * 1e3;
   if (/^(millon|millones|palo|palos)$/.test(s)) return n * 1e6;
   return n;
@@ -35088,7 +35732,7 @@ var dayIndex = {
 var order = [1, 2, 3, 4, 5, 6, 0];
 var dayLabel = ["domingo", "lunes", "martes", "mi\xE9rcoles", "jueves", "viernes", "s\xE1bado"];
 function daysIn(text2) {
-  const t = plain(text2);
+  const t = plain2(text2);
   if (/todos los dias|toda la semana|diario|24 ?\/ ?7|lunes a domingo/.test(t)) return [...order];
   const found = [...t.matchAll(/(lunes|martes|miercoles|jueves|viernes|sabado|domingo)/g)].map(
     (m) => dayIndex[m[1]]
@@ -35108,7 +35752,7 @@ function daysIn(text2) {
   return [...days];
 }
 function hoursIn(text2) {
-  const t = plain(text2).replace(/\s+/g, " ");
+  const t = plain2(text2).replace(/\s+/g, " ");
   const times = [
     ...t.matchAll(
       /(\d{1,2})(?:[:.](\d{2}))?\s*(a\.? ?m\.?|p\.? ?m\.?|m\.?(?![a-z])|del mediodia|de la tarde|de la noche|de la manana|h\b|hrs?\b)?/g
@@ -35122,11 +35766,11 @@ function hoursIn(text2) {
     if (/^a|manana/.test(s) && h >= 12) h -= 12;
     return h;
   };
-  const last = times[times.length - 1];
+  const last2 = times[times.length - 1];
   const open = toHour(times[0]);
-  let close = toHour(last);
+  let close = toHour(last2);
   if (close === 0) close = 24;
-  if (close <= open && !last[3]) close += 12;
+  if (close <= open && !last2[3]) close += 12;
   return open < close ? [open, close] : null;
 }
 function parseHours(text2) {
@@ -35176,7 +35820,7 @@ function clock(hour) {
 function servesFrom(texts) {
   for (const t of texts) {
     const m = /(\d{1,3})\s*(porcion|porciones|personas?|pax|invitados|und|unidades|piezas|puestos)/.exec(
-      plain(t)
+      plain2(t)
     );
     if (m) return Number(m[1]);
   }
@@ -35200,11 +35844,11 @@ function buildKnowledge(stores) {
     for (const w of words(text2)) {
       if (seen.has(w)) continue;
       seen.add(w);
-      const list = index.get(w) ?? [];
-      const last = list[list.length - 1];
-      if (last?.doc === doc) last.weight = Math.max(last.weight, weight);
-      else list.push({ doc, weight });
-      index.set(w, list);
+      const list2 = index.get(w) ?? [];
+      const last2 = list2[list2.length - 1];
+      if (last2?.doc === doc) last2.weight = Math.max(last2.weight, weight);
+      else list2.push({ doc, weight });
+      index.set(w, list2);
     }
   };
   stores.forEach((s, si) => {
@@ -35229,7 +35873,7 @@ function buildKnowledge(stores) {
     vocab: [...index.keys()],
     names: stores.map((s, si) => ({
       store: si,
-      text: plain(s.name).replace(/[^a-z0-9ñ ]+/g, " ").replace(/\s+/g, " ").trim(),
+      text: plain2(s.name).replace(/[^a-z0-9ñ ]+/g, " ").replace(/\s+/g, " ").trim(),
       roots: words(s.name)
     }))
   };
@@ -35251,7 +35895,7 @@ function expandTerm(k, term) {
     }
   return [...out];
 }
-function search(k, terms) {
+function search2(k, terms) {
   const total = k.docs.length || 1;
   const perDoc = /* @__PURE__ */ new Map();
   for (const term of terms) {
@@ -35296,7 +35940,7 @@ function search(k, terms) {
   return hits;
 }
 function storeNamed(k, question) {
-  const q = ` ${plain(question).replace(/[^a-z0-9ñ ]+/g, " ").replace(/\s+/g, " ")} `;
+  const q = ` ${plain2(question).replace(/[^a-z0-9ñ ]+/g, " ").replace(/\s+/g, " ")} `;
   let top = null;
   for (const n of k.names) {
     if (n.text.length >= 4 && q.includes(` ${n.text} `)) {
@@ -35352,7 +35996,7 @@ var ambiguousSubcategories = /* @__PURE__ */ new Set([
   "joyerias"
 ]);
 function understand(question) {
-  const q = plain(question).replace(/[¿?¡!.,;:]+/g, " ").replace(/\s+/g, " ").trim();
+  const q = plain2(question).replace(/[¿?¡!.,;:]+/g, " ").replace(/\s+/g, " ").trim();
   const query = {
     terms: [],
     town: "",
@@ -35391,7 +36035,7 @@ function understand(question) {
     return { ...base, kind: "bye" };
   const placeWords = /* @__PURE__ */ new Set();
   for (const m of [...municipalities].sort((a, b) => b.length - a.length)) {
-    const pm = plain(m);
+    const pm = plain2(m);
     const hit = m === "Sucre" ? /municipio de sucre|sucre sucre/.test(q) : new RegExp(`\\b${pm}\\b`).test(q);
     if (hit) {
       query.town = m;
@@ -35401,7 +36045,7 @@ function understand(question) {
   }
   if (!query.town)
     for (const r of subregions) {
-      const pr = plain(r.id);
+      const pr = plain2(r.id);
       if (q.includes(pr) || pr.includes("golfo") && /\bgolfo\b/.test(q) || pr.includes("montes") && /\bmontes de maria\b/.test(q)) {
         query.region = r.id;
         pr.split(" ").forEach((w) => placeWords.add(w));
@@ -35417,8 +36061,8 @@ function understand(question) {
   const qRoots = new Set(q.split(" ").map(stem));
   for (const s of sectors) {
     for (const sub of subcategoriesFor(s.id)) {
-      if (ambiguousSubcategories.has(plain(sub))) continue;
-      const roots = plain(sub).split(/[^a-z0-9ñ]+/).filter((w) => w.length > 2 && !["de", "del", "los", "las", "para", "con", "y"].includes(w)).map(stem);
+      if (ambiguousSubcategories.has(plain2(sub))) continue;
+      const roots = plain2(sub).split(/[^a-z0-9ñ]+/).filter((w) => w.length > 2 && !["de", "del", "los", "las", "para", "con", "y"].includes(w)).map(stem);
       if (roots.length && roots.join("").length > 5 && roots.every((r) => qRoots.has(r))) {
         query.subcategory = sub;
         query.sector = s.id;
@@ -35765,7 +36409,7 @@ var topics = [
   }
 ];
 function answerHelp(question, role) {
-  const q = ` ${plain(question)} `;
+  const q = ` ${plain2(question)} `;
   let best2;
   for (const topic of topics) {
     if (!topic.roles.includes(role)) continue;
@@ -35780,7 +36424,7 @@ function answerHelp(question, role) {
 var PAGE = 4;
 var productHref = (storeId, productId) => `${businessHref(storeId)}&producto=${encodeURIComponent(productId)}`;
 var pesos = (n) => currency(n);
-var pick = (list, seed) => list[[...seed].reduce((n, c) => n + c.charCodeAt(0), 0) % list.length];
+var pick = (list2, seed) => list2[[...seed].reduce((n, c) => n + c.charCodeAt(0), 0) % list2.length];
 var km = (a, b) => {
   const r = (d) => d * Math.PI / 180;
   const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2;
@@ -35817,12 +36461,12 @@ function productsFor(s, q) {
 }
 function candidates(k, q, opts) {
   const now3 = opts.now ?? /* @__PURE__ */ new Date();
-  const hits = q.terms.length ? search(k, q.terms) : null;
+  const hits = q.terms.length ? search2(k, q.terms) : null;
   const out = [];
   k.stores.forEach((s, i) => {
     if (q.town && s.municipality !== q.town) return;
     if (q.region && s.region !== q.region) return;
-    const sameSub = !!q.subcategory && plain(s.subcategory) === plain(q.subcategory);
+    const sameSub = !!q.subcategory && plain2(s.subcategory) === plain2(q.subcategory);
     if (!q.terms.length) {
       if (q.subcategory && !sameSub) return;
       if (q.sector && !q.subcategory && s.category !== q.sector) return;
@@ -35872,8 +36516,8 @@ function candidates(k, q, opts) {
   });
   return out;
 }
-function best(list, q) {
-  return q.sort === "cheap" ? [...list].filter((p) => p.price > 0).sort((a, b) => a.price - b.price)[0] ?? list[0] : [...list].sort((a, b) => productQuality(b) - productQuality(a))[0];
+function best(list2, q) {
+  return q.sort === "cheap" ? [...list2].filter((p) => p.price > 0).sort((a, b) => a.price - b.price)[0] ?? list2[0] : [...list2].sort((a, b) => productQuality(b) - productQuality(a))[0];
 }
 var relaxers = [
   {
@@ -35933,7 +36577,7 @@ function why(c, q) {
   const p = c.product;
   if (p) {
     bits.push(p.price > 0 ? `${p.name} \xB7 ${pesos(p.price)}` : `${p.name} \xB7 a cotizar`);
-    if (p.serves && (q.people || /porci|persona/.test(plain(p.name)) === false))
+    if (p.serves && (q.people || /porci|persona/.test(plain2(p.name)) === false))
       bits.push(`rinde ${p.serves}`);
     if (p.ratingCount) bits.push(`\u2605 ${p.rating.toFixed(1)} el producto`);
   }
@@ -36048,11 +36692,11 @@ function storeFact(s, attribute, question, k, opts) {
     case "products": {
       const u = understand(question);
       const nameRoots = new Set(k.names.find((n) => k.stores[n.store] === s)?.roots ?? []);
-      const terms = u.query.terms.filter((t) => !nameRoots.has(t) && !plain(s.name).includes(t));
+      const terms = u.query.terms.filter((t) => !nameRoots.has(t) && !plain2(s.name).includes(t));
       let items = productsFor(s, u.query);
       if (terms.length) {
         const si = k.stores.indexOf(s);
-        const hit = si >= 0 ? search(k, terms).get(si) : void 0;
+        const hit = si >= 0 ? search2(k, terms).get(si) : void 0;
         const scored = hit ? [...hit.products].filter(([i]) => items.includes(s.products[i])) : [];
         const top = Math.max(0, ...scored.map(([, v]) => v));
         items = scored.filter(([, v]) => v > 0 && v >= top * 0.5).sort((x, y) => y[1] - x[1]).map(([i]) => s.products[i]);
@@ -36071,10 +36715,10 @@ function storeFact(s, attribute, question, k, opts) {
           ]
         };
       }
-      const list = items.slice(0, 6);
+      const list2 = items.slice(0, 6);
       return {
         text: `${terms.length ? "Esto encontr\xE9" : s.mode === "products" ? "Productos" : "Servicios"} en ${s.name}:`,
-        links: list.map((p) => ({
+        links: list2.map((p) => ({
           label: p.name,
           href: productHref(s.id, p.id),
           sub: [
@@ -36107,7 +36751,7 @@ function storeFact(s, attribute, question, k, opts) {
 }
 function answer(question, context, k, opts) {
   const u = understand(question);
-  const seed = plain(question);
+  const seed = plain2(question);
   const role = opts.role;
   const intro = (text2) => ({ reply: { text: text2 }, context });
   if (u.kind === "empty")
@@ -36139,7 +36783,7 @@ function answer(question, context, k, opts) {
     );
   if (u.kind === "thanks") return intro("\xA1Con gusto! Si necesitas algo m\xE1s, aqu\xED estoy. \u{1F60A}");
   if (u.kind === "bye") return intro("\xA1Hasta pronto! Que te vaya muy bien. \u{1F44B}");
-  const q0 = plain(question);
+  const q0 = plain2(question);
   if (opts.myStores && /\b(mi negocio|mis negocios|mi emprendimiento|mis emprendimientos|mi tienda|mi registro|estado de)\b/.test(
     q0
   ) && /\b(estado|como va|aprobad|revision|rechaz|publicad|como esta|en que va)\b/.test(q0)) {
@@ -36196,7 +36840,7 @@ function answer(question, context, k, opts) {
     };
   }
   const help = answerHelp(question, role);
-  if (help && (!u.query.terms.length || !search(k, u.query.terms).size))
+  if (help && (!u.query.terms.length || !search2(k, u.query.terms).size))
     return { reply: { ...help }, context };
   let q = u.query;
   let offset = 0;
@@ -36213,17 +36857,17 @@ function answer(question, context, k, opts) {
   if (q.near && !opts.location) {
     q = { ...q, near: false, sort: q.sort === "near" ? "relevance" : q.sort };
   }
-  let list = candidates(k, q, opts);
+  let list2 = candidates(k, q, opts);
   const relaxed = [];
   let tried = q;
   for (const r of relaxers) {
-    if (list.length) break;
+    if (list2.length) break;
     if (!r.when(tried)) continue;
     relaxed.push(r.say(tried));
     tried = r.relax(tried);
-    list = candidates(k, tried, opts);
+    list2 = candidates(k, tried, opts);
   }
-  if (!list.length) {
+  if (!list2.length) {
     const asked = describeQuery(q);
     return {
       reply: {
@@ -36234,14 +36878,14 @@ function answer(question, context, k, opts) {
       context: { ...context, query: q, results: [], shown: 0 }
     };
   }
-  const page = list.slice(offset, offset + PAGE);
+  const page = list2.slice(offset, offset + PAGE);
   if (!page.length)
     return {
       reply: { text: "Esos fueron todos los resultados. \xBFQuieres que busque algo diferente?" },
       context
     };
   const what = describeQuery(tried);
-  const total = list.length;
+  const total = list2.length;
   const lead = offset > 0 ? `M\xE1s opciones${what ? ` ${what}` : ""}:` : relaxed.length ? `No encontr\xE9 ${relaxed.join(" ni ")}, pero hay ${total} ${total === 1 ? "opci\xF3n" : "opciones"}${what ? ` ${what}` : ""}:` : `${pick(["Encontr\xE9", "Te encontr\xE9", "Hay"], seed)} ${total} ${total === 1 ? "opci\xF3n" : "opciones"}${what ? ` ${what}` : ""}${tried.sort === "cheap" ? ", de la m\xE1s barata a la m\xE1s cara" : tried.sort === "best" ? ", las mejor calificadas primero" : tried.sort === "near" ? ", las m\xE1s cercanas primero" : ""}:`;
   const shown = offset + page.length;
   const searchHref = `/buscar?q=${encodeURIComponent(q.terms.join(" "))}${tried.sector ? `&sector=${encodeURIComponent(tried.sector)}` : ""}${tried.town ? `&municipio=${encodeURIComponent(tried.town)}` : ""}`;
@@ -36318,7 +36962,7 @@ function cleanContext(raw) {
 }
 var statusLabel = (s) => s.registration === "rejected" ? "Registro rechazado" : s.registration !== "approved" ? s.publicationRequested ? "En revisi\xF3n" : "Registro incompleto" : s.published ? "Publicado" : "Inactivo";
 function assistantRoutes(db2, brain) {
-  const r = (0, import_express7.Router)();
+  const r = (0, import_express8.Router)();
   const limiter = attemptLimiter(40);
   r.post("/", async (req, res) => {
     try {
@@ -36365,7 +37009,7 @@ function assistantRoutes(db2, brain) {
 // server/brain.ts
 var TTL_MS = 12e4;
 function brainSource(db2) {
-  let cache = null;
+  let cache2 = null;
   let building = null;
   async function build() {
     const published = await listPublishedStores(db2);
@@ -36449,9 +37093,9 @@ function brainSource(db2) {
   return {
     /** Base de conocimiento actual (se arma una sola vez aunque lleguen varias preguntas a la vez). */
     async knowledge() {
-      if (cache && Date.now() - cache.at < TTL_MS) return cache.knowledge;
+      if (cache2 && Date.now() - cache2.at < TTL_MS) return cache2.knowledge;
       building ??= build().then((knowledge) => {
-        cache = { at: Date.now(), knowledge };
+        cache2 = { at: Date.now(), knowledge };
         return knowledge;
       }).finally(() => {
         building = null;
@@ -36460,7 +37104,7 @@ function brainSource(db2) {
     },
     /** Olvida lo armado (al publicar, retirar o aprobar un negocio). */
     invalidate() {
-      cache = null;
+      cache2 = null;
     }
   };
 }
@@ -36485,12 +37129,12 @@ var securityHeaders = {
   "X-Frame-Options": "SAMEORIGIN",
   "Content-Security-Policy": contentSecurityPolicy,
   // Cámara, micrófono y pagos del navegador no se usan; la ubicación sí (mapa y registro).
-  "Permissions-Policy": "camera=(), microphone=(), payment=(), geolocation=(self)"
+  "Permissions-Policy": "camera=(self), microphone=(), payment=(), geolocation=(self)"
 };
 var strictTransportSecurity = "max-age=31536000; includeSubDomains";
 
 // server/routes/seguimiento.ts
-var import_express8 = __toESM(require_express2(), 1);
+var import_express9 = __toESM(require_express2(), 1);
 
 // src/domain/operations-dashboard.ts
 var OPERATIONS_PATH = "/admin/seguimiento";
@@ -36518,7 +37162,7 @@ function operationsAccess(env2) {
 var dayMs = 864e5;
 var bogotaDay = (daysAgo = 0) => new Date(Date.now() - 5 * 36e5 - daysAgo * dayMs).toISOString().slice(0, 10);
 function siteTrafficRoutes(db2) {
-  const router = (0, import_express8.Router)();
+  const router = (0, import_express9.Router)();
   const limit = attemptLimiter(240);
   let prunedDay = "";
   router.post("/vista", async (req, res) => {
@@ -36599,7 +37243,7 @@ function quota(value) {
   };
 }
 function operationsRoutes(db2, canView, env2, doFetch) {
-  const router = (0, import_express8.Router)();
+  const router = (0, import_express9.Router)();
   const emailKey = env2.RESEND_USAGE_KEY?.trim() || env2.RESEND_API_KEY?.trim();
   const smsClient = env2.OPERATIONS_ONURIX_CLIENT?.trim();
   const smsKey = env2.OPERATIONS_ONURIX_KEY?.trim();
@@ -36704,13 +37348,27 @@ function operationsRoutes(db2, canView, env2, doFetch) {
 }
 
 // server/app.ts
-function sameOrigin(req, _res, next) {
+function allowApp(origins) {
+  return (req, res, next) => {
+    res.vary("Origin");
+    const origin = req.headers.origin;
+    if (!origin || !origins.has(origin)) return next();
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+    if (req.method !== "OPTIONS") return next();
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.setHeader("Access-Control-Max-Age", "600");
+    res.status(204).end();
+  };
+}
+var sameOrigin = (trusted) => (req, _res, next) => {
   if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
   const origin = req.headers.origin;
-  if (origin && new URL(origin).host !== req.headers.host)
+  if (origin && !trusted.has(origin) && new URL(origin).host !== req.headers.host)
     return next(new HttpError(403, "Origen no permitido."));
   next();
-}
+};
 function createApp({
   db: db2,
   secureCookies = false,
@@ -36718,6 +37376,8 @@ function createApp({
   localMail = false,
   mail: mail2,
   sms,
+  orderAlerts,
+  whatsappWebhook,
   assistant: assistant2,
   imagesDir: imagesDir2 = resolve2("server/data/images"),
   registrationLimit,
@@ -36726,11 +37386,12 @@ function createApp({
   trustProxy = false,
   google,
   googleFetch,
+  appOrigins = [],
   operationsEnv = process.env,
   operationsFetch = fetch
 }) {
   if (localMail && mail2) throw new Error("Elige correo local o SMTP, no ambos.");
-  const app = (0, import_express9.default)();
+  const app = (0, import_express10.default)();
   const canViewOperations = operationsAccess(operationsEnv);
   app.disable("x-powered-by");
   app.set(
@@ -36742,9 +37403,11 @@ function createApp({
     if (secureCookies) res.setHeader("Strict-Transport-Security", strictTransportSecurity);
     next();
   });
-  const api = import_express9.default.Router();
-  api.use(import_express9.default.json({ limit: "13mb" }));
-  api.use(sameOrigin);
+  const trusted = new Set(appOrigins);
+  const api = import_express10.default.Router();
+  api.use(allowApp(trusted));
+  api.use(import_express10.default.json({ limit: "13mb", verify: keepRawBody }));
+  api.use(sameOrigin(trusted));
   api.use(loadUser(db2));
   api.use((_req, res, next) => {
     res.setHeader("Cache-Control", "no-store");
@@ -36809,7 +37472,7 @@ function createApp({
       });
     next();
   });
-  api.use("/plataforma", platformRoutes(db2, images, assistant2));
+  api.use("/plataforma", platformRoutes(db2, images, assistant2, orderAlerts));
   api.use(
     "/auth",
     authRoutes(
@@ -36823,6 +37486,7 @@ function createApp({
     )
   );
   api.use("/auth", googleRoutes(db2, google, secureCookies, googleFetch, mail2 ?? mailbox));
+  api.use(whatsappWebhookRoutes(db2, whatsappWebhook));
   api.use("/tiendas", publicStoreRoutes(db2));
   api.use("/imagenes", imageRoutes(images));
   api.use("/asistente", assistantRoutes(db2, brain));
@@ -36866,7 +37530,7 @@ function createApp({
       const volver = returnTarget(url.pathname, url.pathname + url.search);
       res.redirect(302, `/ingresar/?volver=${encodeURIComponent(volver)}`);
     });
-    app.use(import_express9.default.static(staticDir2, { extensions: ["html"], dotfiles: "allow" }));
+    app.use(import_express10.default.static(staticDir2, { extensions: ["html"], dotfiles: "allow" }));
     app.use((_req, res) => {
       res.status(404).sendFile(join3(staticDir2, "404.html"), { dotfiles: "allow" });
     });
@@ -36930,6 +37594,10 @@ try {
     db,
     mail,
     sms: smsFromEnv(process.env),
+    orderAlerts: orderAlertsFromEnv(process.env),
+    whatsappWebhook: whatsappWebhookFromEnv(process.env),
+    // App del celular: su dirección interna (capacitor.config.ts). En desarrollo, el emulador.
+    appOrigins: production ? ["https://app.sucreia.site"] : ["http://localhost"],
     google: googleConfig(process.env),
     localMail: !mail && !production && (host === "127.0.0.1" || host === "::1"),
     // COOKIE_SECURE=false solo para probar el modo producción por http (pruebas e2e locales).
