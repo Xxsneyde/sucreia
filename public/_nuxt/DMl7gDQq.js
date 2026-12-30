@@ -1,0 +1,1 @@
+import"./BB_qv7Ra.js";import{x as e}from"./itOzzlss.js";import{ar as t}from"./DL3JmeCJ.js";var n=t({__name:`[...ruta]`,setup(t){throw e({statusCode:404,statusMessage:`Página no encontrada`,fatal:!0})}});export{n as default};

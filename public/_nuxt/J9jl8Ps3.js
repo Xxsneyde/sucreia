@@ -1,0 +1,1 @@
+function e(e){let t=Math.round((Date.now()-Date.parse(e))/6e4);if(t<1)return`Ahora`;if(t<60)return`Hace ${t} min`;let n=Math.round(t/60);return n<24?`Hace ${n} h`:n<48?`Ayer`:new Date(e).toLocaleDateString(`es-CO`,{day:`numeric`,month:`short`,timeZone:`America/Bogota`})}export{e as t};

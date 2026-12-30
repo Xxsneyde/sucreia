@@ -1,0 +1,1 @@
+import{n as e}from"./DBzoowVD.js";import{t}from"./B2hO1K4X.js";import{b as n}from"#entry";async function r(r){if(r.role!==`emprendedor`)return n(r.role);try{let{stores:i}=await e(`GET`,`/mis-tiendas`);return i.length?n(r.role):t}catch{return n(r.role)}}export{r as t};

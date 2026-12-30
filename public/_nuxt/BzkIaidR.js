@@ -1,0 +1,1 @@
+import"./BB_qv7Ra.js";import{D as e}from"#entry";import{Yn as t,ar as n,xr as r}from"./DL3JmeCJ.js";import{t as i}from"./sybSgHcT.js";var a=n({__name:`login`,setup(n){return e({title:`Ingresar`}),(e,n)=>(r(),t(i))}});export{a as default};

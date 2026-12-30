@@ -32948,8 +32948,10 @@ async function openPostgres(url) {
     max: Number(process.env.DATABASE_POOL ?? 3),
     // Cifrada y verificada con el certificado de Supabase (ver db-ssl.ts).
     ssl: sslFor(url),
-    // Conexiones inactivas se cierran pronto: Supabase admite pocos clientes a la vez.
-    idleTimeoutMillis: 5e3
+    // Abrir una conexión cifrada tarda varias veces más que una consulta: se conservan entre un
+    // toque y el siguiente. Son pocas (max) porque Supabase admite pocos clientes a la vez.
+    idleTimeoutMillis: 5 * 6e4,
+    keepAlive: true
   });
   const wrap = (q) => ({
     query: async (text2, values) => {
@@ -34103,10 +34105,12 @@ function platformRoutes(db2, images, assistant2, orderAlerts) {
     res.json(place);
   });
   r.get("/negocios/:id", async (req, res) => {
-    const store = await getStore(db2, req.params.id);
+    const [store, info] = await Promise.all([
+      getStore(db2, req.params.id),
+      commerceStore(db2, req.params.id)
+    ]);
     if (!store || !store.published && store.ownerId !== currentUser(res)?.id)
       throw new HttpError(404, "Negocio no encontrado.");
-    const info = await commerceStore(db2, store.id);
     if (store.ownerId !== currentUser(res)?.id) {
       info.views = {};
       info.settings.verificationNote = "";
@@ -37408,7 +37412,10 @@ function createApp({
   api.use(allowApp(trusted));
   api.use(import_express10.default.json({ limit: "13mb", verify: keepRawBody }));
   api.use(sameOrigin(trusted));
-  api.use(loadUser(db2));
+  const session = loadUser(db2);
+  api.use(
+    (req, res, next) => req.method === "GET" && /^\/tiendas(\/|$)/.test(req.path) ? next() : session(req, res, next)
+  );
   api.use((_req, res, next) => {
     res.setHeader("Cache-Control", "no-store");
     next();
@@ -37501,14 +37508,25 @@ function createApp({
       if (req.path.split("/").some((part) => part.startsWith("."))) res.status(404).end();
       else next();
     });
-    app.use(loadUser(db2), async (req, res, next) => {
+    const assets = join3(staticDir2, "_nuxt");
+    app.use("/_nuxt/builds", import_express10.default.static(join3(assets, "builds")));
+    app.use(
+      "/_nuxt",
+      import_express10.default.static(assets, { immutable: true, maxAge: "1y", index: false, redirect: false })
+    );
+    app.use(async (req, res, next) => {
       let decodedPath;
       try {
         decodedPath = decodeURIComponent(req.path).replace(/\/+/g, "/").toLowerCase();
       } catch {
         return res.status(400).end();
       }
-      if (decodedPath === OPERATIONS_PATH || decodedPath.startsWith(OPERATIONS_PATH + "/")) {
+      const operations = decodedPath === OPERATIONS_PATH || decodedPath.startsWith(OPERATIONS_PATH + "/");
+      if (!operations && /\.[a-z0-9]+$/i.test(req.path)) return next();
+      await new Promise(
+        (resolve4, reject) => session(req, res, (error) => error ? reject(error) : resolve4())
+      );
+      if (operations) {
         res.setHeader("Cache-Control", "private, no-store");
         if (!canViewOperations(currentUser(res)))
           return res.status(404).sendFile(join3(staticDir2, "404.html"), { dotfiles: "allow" });
@@ -37519,9 +37537,7 @@ function createApp({
         if (firstBusiness) return res.redirect(302, "/panel/configurar/");
         return next();
       }
-      const isFile = /\.[a-z0-9]+$/i.test(req.path);
-      if (!["GET", "HEAD"].includes(req.method) || isFile || !requiresSession(req.path))
-        return next();
+      if (!["GET", "HEAD"].includes(req.method) || !requiresSession(req.path)) return next();
       const user = currentUser(res);
       if (user && requiredRole(req.path) === "admin" && user.role !== "admin")
         return res.redirect(302, roleHome(user.role).replace(/\/?$/, "/"));

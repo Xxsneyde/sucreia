@@ -1,1 +1,0 @@
-import{D as e}from"#entry";var t=e(`/marca/sucreia-icono.webp`);export{t};

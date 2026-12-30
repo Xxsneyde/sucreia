@@ -1,0 +1,1 @@
+import{D as e}from"#entry";import{Yn as t,ar as n,xr as r}from"./DL3JmeCJ.js";import{t as i}from"./DwFXG4_o.js";var a=n({__name:`pedidos`,setup(n){return e({title:`Mis compras`}),(e,n)=>(r(),t(i,{kind:`compras`}))}});export{a as default};

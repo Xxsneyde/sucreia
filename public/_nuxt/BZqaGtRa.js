@@ -1,0 +1,1 @@
+import{D as e}from"#entry";import{Pr as t,Yn as n,ar as r,rr as i,xr as a}from"./DL3JmeCJ.js";import{t as o}from"./1TIwIxZH.js";import{t as s}from"./BUb_UGWx.js";var c=r({__name:`configurar`,setup(r){return e({title:`Registrar emprendimiento`}),(e,r)=>(a(),n(o,null,{default:t(()=>[i(s)]),_:1}))}});export{c as default};

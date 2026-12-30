@@ -1,0 +1,1 @@
+import{Hr as e}from"./DL3JmeCJ.js";var t=e(null),n=e(!1);function r(){return{store:t,open:n,setStore(e){t.value?.id!==e?.id&&(n.value=!1),t.value=e}}}export{r as t};

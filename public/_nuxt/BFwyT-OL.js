@@ -1,0 +1,1 @@
+import{o as e,s as t,x as n}from"./itOzzlss.js";import{n as r}from"./DBzoowVD.js";import{t as i}from"./CPATQBe9.js";var a=t(async()=>{let t=i();if(await t.load(),t.user&&!(await r(`GET`,`/seguimiento/acceso`).catch(()=>null))?.allowed)return e(n({statusCode:404}))});export{a as default};

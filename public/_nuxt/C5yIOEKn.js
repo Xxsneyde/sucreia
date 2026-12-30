@@ -1,0 +1,1 @@
+import"./BB_qv7Ra.js";import{D as e}from"#entry";import{Pr as t,Yn as n,ar as r,rr as i,xr as a}from"./DL3JmeCJ.js";import{t as o}from"./1TIwIxZH.js";import{t as s}from"./BUb_UGWx.js";var c=r({__name:`registro-negocio`,setup(r){return e({title:`Registro de tu emprendimiento`}),(e,r)=>(a(),n(o,null,{default:t(()=>[i(s,{standalone:``})]),_:1}))}});export{c as default};

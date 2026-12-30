@@ -1,1 +1,0 @@
-import{T as e}from"#entry";import{J as t,P as n,w as r}from"./_Lun8v-e.js";import{t as i}from"./CIBYw8hv.js";var a=n({__name:`favoritos`,setup(n){return e({title:`Favoritos`}),(e,n)=>(t(),r(i,{"favorites-only":``}))}});export{a as default};

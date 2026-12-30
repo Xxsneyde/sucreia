@@ -1,0 +1,1 @@
+import{a as e}from"./B2hEEbtE.js";import{Hr as t,gr as n,yr as r}from"./DL3JmeCJ.js";var i=`(width<=720px)`;function a(){let a=t(!e().isHydrating&&window.matchMedia(`(width<=720px)`).matches),o,s=()=>a.value=!!o?.matches;return r(()=>{o=window.matchMedia(i),o.addEventListener(`change`,s),s()}),n(()=>o?.removeEventListener(`change`,s)),a}export{a as t};

@@ -1,1 +1,0 @@
-import"./HKZRryT5.js";import{T as e}from"#entry";import{J as t,P as n,w as r}from"./_Lun8v-e.js";import{t as i}from"./CIBYw8hv.js";var a=n({__name:`index`,setup(n){return e({title:`Buscar negocios`}),(e,n)=>(t(),r(i))}});export{a as default};

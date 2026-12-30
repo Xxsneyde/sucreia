@@ -1,0 +1,1 @@
+import{D as e}from"#entry";import{Yn as t,ar as n,xr as r}from"./DL3JmeCJ.js";import{t as i}from"./BdgsIBnt.js";var a=n({__name:`favoritos`,setup(n){return e({title:`Favoritos`}),(e,n)=>(r(),t(i,{"favorites-only":``}))}});export{a as default};
